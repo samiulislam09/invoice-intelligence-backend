@@ -104,7 +104,7 @@ def ingest(job: dict) -> None:
             for start in range(0, len(cells), ROWS_PER_PAGE):
                 chunk = cells[start : start + ROWS_PER_PAGE]
                 number += 1
-                text = "\n".join("\t".join(r) for r in chunk)
+                text = "\n".join("\t".join(" ".join(c.split()) for c in r) for r in chunk)  # one line per row
                 rows.append((document["id"], number, name, "sheet", text, pack_rows(chunk), None, None))
         with tx() as conn:
             jobs.finish(conn, job)

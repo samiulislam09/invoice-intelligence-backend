@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from .. import jobs
 from ..config import settings
 from ..db import log_event, tx
-from ..pipeline import SHEETS, file_path
+from ..pipeline import ROWS_PER_PAGE, SHEETS, file_path
 from ..reading.detect import detect_kind
 from ..reading.errors import UnreadableFile
 from ..reading.pdf import render_page
@@ -138,13 +138,15 @@ def get_result(
 
 @router.get("/{document_id}/pages")
 def get_pages(document_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)) -> list[dict]:
-    """Extracted text."""
+    """Extracted text. For a spreadsheet, `first_row` is the sheet row that the text starts at."""
     with tx() as conn:
         _get(conn, document_id)
         return conn.execute(
-            """SELECT page_no, label, method, text, ocr_confidence, error FROM pages
-               WHERE document_id = %s ORDER BY page_no LIMIT %s OFFSET %s""",
-            (document_id, limit, offset),
+            """SELECT page_no, label, method, text, ocr_confidence, error,
+                      CASE WHEN method = 'sheet'
+                           THEN (row_number() OVER (PARTITION BY label ORDER BY page_no) - 1) * %s + 1 END AS first_row
+               FROM pages WHERE document_id = %s ORDER BY page_no LIMIT %s OFFSET %s""",
+            (ROWS_PER_PAGE, document_id, limit, offset),
         ).fetchall()
 
 

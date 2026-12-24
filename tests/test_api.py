@@ -253,6 +253,17 @@ def test_page_text_image_and_download(client, work):
     assert download.content == data and "attachment" in download.headers["content-disposition"]
 
 
+def test_later_parts_of_a_sheet_keep_their_row_numbers(client, work):
+    rows = "".join(f'N-{i},Foo,2026-01-02,"{i}\n",{i}\n' for i in range(2, 604))
+    document_id = process(client, work, "long.csv", f"Invoice No,Vendor,Date,Net,Total\n{rows}".encode())
+    first, second = client.get(f"/api/documents/{document_id}/pages").json()
+    assert (first["first_row"], second["first_row"]) == (1, 501)
+    late = client.get(f"/api/documents/{document_id}/result?limit=1&offset=550").json()["invoices"][0]
+    raw = late["evidence"]["invoice_number"]["raw"]
+    row = int(raw.split(":")[0].split("!A")[1])
+    assert late["page_from"] == 2 and second["text"].split("\n")[row - 501].startswith(f"N-{row}\t")
+
+
 def test_crosscheck_pdf_with_spreadsheet(client, work):
     pdf = process(client, work, data=pdf_bytes({"number": "A-100"}, {"number": "A-200"}))
     csv = b"Invoice No,Supplier,Total\nA-100,Northwind Supplies,220.00\nA-200,Northwind Supplies,230.00\nA-300,Northwind Supplies,1.00\n"
