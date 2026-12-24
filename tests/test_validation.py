@@ -48,6 +48,13 @@ def test_problems_are_flagged_for_review(changes, code):
     assert code in {i.code for i in issues} and status_for(issues) == "needs_review"
 
 
+def test_a_total_with_nothing_to_check_it_against_is_flagged():
+    lone = invoice(items=[], subtotal=None, tax=None)
+    assert codes(lone) == {"unverified_total"}
+    assert validate(lone, 0.7, TODAY, printed=False) == []  # normal in a register
+    assert "unverified_total" not in codes(invoice(subtotal=None, tax=None, items=[Item("All", D(1), D(120), D("120.00"))]))
+
+
 def test_ambiguous_date_names_both_readings():
     inv = invoice(invoice_date=None)
     inv.date_options, inv.date_raw = [dt.date(2026, 4, 3), dt.date(2026, 3, 4)], "03/04/2026"

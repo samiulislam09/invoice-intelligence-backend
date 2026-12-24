@@ -10,6 +10,7 @@ import xlwt
 from app.reading.detect import detect_kind
 from app.reading.errors import UnreadableFile
 from app.reading.layout import PageLayout
+from app.reading.ocr import fix_capital_i
 from app.reading.pdf import count_pages, read_pages, render_page
 from app.reading.sheets import read_sheets
 
@@ -87,6 +88,13 @@ def test_digital_pdf_is_read_without_ocr(tmp_path):
 def test_reads_only_requested_pages(tmp_path):
     path = save(tmp_path, pdf_bytes({}, {}, {}))
     assert [p.page_no for p in read_pages(path, "pdf", 2, 3)] == [2, 3]
+
+
+@pytest.mark.parametrize("read,expected", [
+    ("lronbridge", "Ironbridge"), ("lnvoice", "Invoice"), ("lamp", "lamp"), ("lbs", "lbs"), ("ltrs", "ltrs"), ("l5000", "l5000"),
+])  # fmt: skip
+def test_capital_i_read_as_l(read, expected):
+    assert fix_capital_i(read) == expected
 
 
 def test_scanned_pdf_uses_ocr(tmp_path):

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     api_key: str = ""
 
     data_dir: Path = ROOT / ".data"
-    max_upload_mb: int = 200
+    max_upload_mb: int = 500
     max_files_per_upload: int = 50
     max_pages: int = 5000
     max_sheet_rows: int = 200_000

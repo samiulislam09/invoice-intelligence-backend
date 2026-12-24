@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import lru_cache
 from itertools import product
 
 from ..reading.layout import Cell, Line, PageLayout, Word
@@ -126,7 +127,7 @@ COLUMN_ROLES: list[tuple[str, re.Pattern]] = [
 NOT_A_NAME = re.compile(
     r"^(?:(?:tax\s+|commercial\s+|sales\s+|pro\s?forma\s+)?(?:invoice|receipt|bill|statement)|original|copy|duplicate|"
     r"page\b.*|date\b.*|tel\b.*|phone\b.*|email\b.*|www\..*|http.*|vat\b.*|tax\b.*|gst.*|paid|unpaid|logo|"
-    r"thank you.*|cash receipt|welcome.*)\W*$",
+    r"thank you.*|cash receipt|welcome.*|(?:invoice|due|order|delivery)\s+(?:date|no|number)\b.*)\W*$",
     re.I,
 )
 COMPANY = re.compile(
@@ -174,7 +175,7 @@ def _below(page: Page, line_index: int, cell: Cell, depth: int = 3) -> list[Cell
     for below in page.lines[line_index + 1 : line_index + 1 + depth]:
         for c in below.cells:
             overlaps = c.x0 < cell.x1 and c.x1 > cell.x0
-            starts_in_column = cell.x0 - 2 * height <= c.x0 < next_x - height
+            starts_in_column = cell.x0 - 2 * height <= c.x0 < min(next_x - height, cell.x1 + 3 * height)
             if (overlaps or starts_in_column) and starts_in_column and c.y0 - previous_bottom < 3.5 * height:
                 found.append(c)
                 previous_bottom = c.y1
@@ -292,7 +293,7 @@ def _find_party(pages: list[Page], label: re.Pattern, base: float) -> Value | No
 
 def _letterhead(page: Page) -> Value | None:
     """The supplier is often only named at the top of the page, usually in the largest type."""
-    limit = page.layout.height * 0.28
+    limit = max((line.y1 for line in page.lines), default=0) * 0.3
     best: tuple[float, Cell, str, float] | None = None
     for order, line in enumerate(page.lines[:12]):
         if line.y0 > limit:
@@ -317,7 +318,18 @@ def _letterhead(page: Page) -> Value | None:
 # ---------------------------------------------------------------- line items
 
 
+@lru_cache(20_000)
+def _column_role(text: str) -> str | None:
+    return next((role for role, pattern in COLUMN_ROLES if pattern.match(text)), None)
+
+
 def _header_columns(line: Line) -> list[Column] | None:
+    if line.header is False:
+        line.header = _find_columns(line)
+    return line.header
+
+
+def _find_columns(line: Line) -> list[Column] | None:
     words = [w for c in line.cells for w in c.words]
     if len(words) > 30:
         return None
@@ -329,7 +341,7 @@ def _header_columns(line: Line) -> list[Column] | None:
             if len(group) < n:
                 continue
             text = " ".join(w.text for w in group).strip(":|")
-            role = next((r for r, p in COLUMN_ROLES if p.match(text)), None)
+            role = _column_role(text)
             if role:
                 columns.append(Column(role, group[0].x0, group[-1].x1))
                 matched += n

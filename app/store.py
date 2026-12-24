@@ -6,7 +6,7 @@ from psycopg.types.json import Jsonb
 
 from .config import settings
 from .extract.types import FIELDS, Invoice, Item, Value
-from .validate import find_duplicates, number_key, status_for, supplier_key, validate
+from .validate import find_duplicates, is_printed, number_key, status_for, supplier_key, validate
 
 # Two documents holding the same invoice must not be checked at the same moment,
 # or neither would see the other.
@@ -93,7 +93,8 @@ def load_invoice(conn, invoice_id) -> tuple[dict, Invoice] | None:
 def check_invoice(conn, invoice_id, invoice: Invoice, keep_approval: bool = False) -> None:
     """Validate, look for duplicates and store the outcome."""
     conn.execute(_DUPLICATE_LOCK)
-    issues = validate(invoice, settings.review_confidence) + find_duplicates(conn, invoice_id, invoice)
+    printed = is_printed(conn, invoice_id)
+    issues = validate(invoice, settings.review_confidence, printed=printed) + find_duplicates(conn, invoice_id, invoice, printed)
     conn.execute("DELETE FROM validation_issues WHERE invoice_id = %s", (invoice_id,))
     if issues:
         with conn.cursor() as cur:

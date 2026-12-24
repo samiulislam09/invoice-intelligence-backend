@@ -52,6 +52,7 @@ class Cell:
 @dataclass(slots=True)
 class Line:
     cells: list[Cell]
+    header: object = False  # cache for the table header check, which several steps need
 
     @property
     def text(self) -> str:
@@ -104,26 +105,28 @@ class PageLayout:
 
 
 def group_lines(words: list[Word]) -> list[Line]:
+    """Words share a line when their centres are level. Columns are often offset by half a line."""
     rows: list[list[Word]] = []
-    bounds: list[tuple[float, float]] = []
     for w in sorted(words, key=lambda w: (w.y0 + w.y1) / 2):
         middle, height = (w.y0 + w.y1) / 2, w.y1 - w.y0
-        for i in range(len(rows) - 1, max(-1, len(rows) - 5), -1):
-            top, bottom = bounds[i]
-            overlap = min(bottom, w.y1) - max(top, w.y0)
-            if overlap > 0.5 * min(height, bottom - top) and top <= middle <= bottom:
-                rows[i].append(w)
-                break
-        else:
+        best, best_distance = None, 0.0
+        for row in rows[-6:]:
+            near = min(row, key=lambda o: abs(o.x0 - w.x0))  # nearest word, so a slight slope does no harm
+            distance = abs((near.y0 + near.y1) / 2 - middle)
+            if distance <= 0.36 * min(height, near.y1 - near.y0) and (best is None or distance < best_distance):
+                best, best_distance = row, distance
+        if best is None:
             rows.append([w])
-            bounds.append((w.y0, w.y1))
-    rows.sort(key=lambda r: sum(w.y0 for w in r) / len(r))
+        else:
+            best.append(w)
+    rows.sort(key=lambda r: sum(w.y0 + w.y1 for w in r) / len(r))
     return [Line(_split_cells(sorted(r, key=lambda w: w.x0))) for r in rows]
 
 
 def _split_cells(row: list[Word]) -> list[Cell]:
+    # Words without tall letters have low boxes, so measure the line by its taller words.
     heights = sorted(w.y1 - w.y0 for w in row)
-    gap = heights[len(heights) // 2] * 0.95
+    gap = heights[int((len(heights) - 1) * 0.8)] * 0.95
     cells = [[row[0]]]
     for prev, w in zip(row, row[1:], strict=False):
         if w.x0 - prev.x1 > gap:

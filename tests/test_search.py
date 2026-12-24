@@ -48,6 +48,15 @@ def test_semantic_search_finds_meaning(library, q, expected):
     assert find(library, q=q, mode="semantic")[0] == expected
 
 
+def test_semantic_search_in_pdfs(client, work):
+    boring = [("Ledger paper", "1", "1.00", "1.00")]
+    pages = [{"number": f"P-{n}", "items": boring} for n in range(8)]
+    pages[5] = {"number": "P-55", "items": [("Safety gloves size L", "1", "1.00", "1.00")]}
+    client.post("/api/documents", files=[("files", ("many.pdf", pdf_bytes(*pages)))])
+    work()
+    assert find(client, q="hand protection", mode="semantic")[0] == "P-55"
+
+
 def test_hybrid_puts_exact_matches_first(library):
     assert find(library, q="K-103")[0] == "K-103"
 

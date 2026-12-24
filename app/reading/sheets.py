@@ -54,12 +54,11 @@ def _text(value) -> str:
 
 
 def _xlsx(path: Path) -> Iterator[tuple[str, Iterator]]:
-    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    try:
+    # Given a path, openpyxl insists on an .xlsx extension, which stored files don't have.
+    with path.open("rb") as f:
+        book = openpyxl.load_workbook(f, read_only=True, data_only=True)
         for sheet in book.worksheets:
             yield sheet.title, sheet.iter_rows(values_only=True)
-    finally:
-        book.close()
 
 
 def _xls(path: Path) -> Iterator[tuple[str, Iterator]]:

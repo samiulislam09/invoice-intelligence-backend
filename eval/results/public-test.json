@@ -1,0 +1,227 @@
+{
+ "name": "public-test",
+ "documents": 26,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "b843484afd5cdcf9",
+ "upload_seconds": 0.21,
+ "seconds_until_everything_done": 7.4,
+ "unexpected_failures": 0,
+ "unreadable_files": 0,
+ "unreadable_files_refused": 0,
+ "planted_mistakes": {
+  "expected": 0,
+  "found": 0
+ },
+ "correct_invoices": 22,
+ "correct_invoices_flagged": 1,
+ "groups": {
+  "Public invoices": {
+   "documents": 26,
+   "read": 26,
+   "perfect": 22,
+   "invoices": 26,
+   "pages": 26,
+   "field_accuracy": 0.978,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.022,
+   "wrong_values_flagged": 3,
+   "wrong_values_not_flagged": 1,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 26,
+     "missing": 0,
+     "wrong": 0,
+     "of": 26
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 26,
+     "missing": 0,
+     "wrong": 0,
+     "of": 26
+    },
+    "supplier_name": {
+     "accuracy": 0.9615,
+     "correct": 25,
+     "missing": 0,
+     "wrong": 1,
+     "of": 26
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 26,
+     "missing": 0,
+     "wrong": 0,
+     "of": 26
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 26,
+     "missing": 0,
+     "wrong": 0,
+     "of": 26
+    },
+    "tax": {
+     "accuracy": 0.9231,
+     "correct": 24,
+     "missing": 0,
+     "wrong": 2,
+     "of": 26
+    },
+    "total": {
+     "accuracy": 0.9615,
+     "correct": 25,
+     "missing": 0,
+     "wrong": 1,
+     "of": 26
+    },
+    "line_items": {
+     "accuracy": 0.99,
+     "correct": 99,
+     "missing": 1,
+     "wrong": 1,
+     "of": 100
+    }
+   },
+   "seconds_median": 3.18,
+   "seconds_max": 5.44
+  }
+ },
+ "all": {
+  "documents": 26,
+  "read": 26,
+  "perfect": 22,
+  "invoices": 26,
+  "pages": 26,
+  "field_accuracy": 0.978,
+  "missing_rate": 0.0,
+  "wrong_rate": 0.022,
+  "wrong_values_flagged": 3,
+  "wrong_values_not_flagged": 1,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_number": {
+    "accuracy": 1.0,
+    "correct": 26,
+    "missing": 0,
+    "wrong": 0,
+    "of": 26
+   },
+   "invoice_date": {
+    "accuracy": 1.0,
+    "correct": 26,
+    "missing": 0,
+    "wrong": 0,
+    "of": 26
+   },
+   "supplier_name": {
+    "accuracy": 0.9615,
+    "correct": 25,
+    "missing": 0,
+    "wrong": 1,
+    "of": 26
+   },
+   "customer_name": {
+    "accuracy": 1.0,
+    "correct": 26,
+    "missing": 0,
+    "wrong": 0,
+    "of": 26
+   },
+   "subtotal": {
+    "accuracy": 1.0,
+    "correct": 26,
+    "missing": 0,
+    "wrong": 0,
+    "of": 26
+   },
+   "tax": {
+    "accuracy": 0.9231,
+    "correct": 24,
+    "missing": 0,
+    "wrong": 2,
+    "of": 26
+   },
+   "total": {
+    "accuracy": 0.9615,
+    "correct": 25,
+    "missing": 0,
+    "wrong": 1,
+    "of": 26
+   },
+   "line_items": {
+    "accuracy": 0.99,
+    "correct": 99,
+    "missing": 1,
+    "wrong": 1,
+    "of": 100
+   }
+  },
+  "seconds_median": 3.18,
+  "seconds_max": 5.44
+ },
+ "misses": [
+  {
+   "file": "public-test-02.jpg",
+   "field": "false flag",
+   "got": [
+    "Currency was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "public-test-04.jpg",
+   "field": "line_items",
+   "expected": [
+    "65.00",
+    "1199.97",
+    "34.00",
+    "59.96",
+    "85.00",
+    "399.80",
+    "210.00"
+   ],
+   "got": [
+    "65.00",
+    null,
+    "34.00",
+    "59.96",
+    "85.00",
+    "399.80",
+    "210.00"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "public-test-11.jpg",
+   "field": "tax",
+   "expected": "1114.73",
+   "got": "12261.98",
+   "flagged": true
+  },
+  {
+   "file": "public-test-13.jpg",
+   "field": "tax",
+   "expected": "14357.22",
+   "got": "157929.37",
+   "flagged": true
+  },
+  {
+   "file": "public-test-13.jpg",
+   "field": "total",
+   "expected": "1579929.37",
+   "got": "157929.37",
+   "flagged": true
+  },
+  {
+   "file": "public-test-22.jpg",
+   "field": "supplier_name",
+   "expected": "907-77-8965",
+   "got": "George, Casey and Harris",
+   "flagged": false
+  }
+ ]
+}

@@ -22,7 +22,7 @@ def _embedder():
 
 
 def embed_passages(texts: list[str]) -> list:
-    # The model reads about 500 tokens. search_text starts with the fields and line items.
+    # The model reads about 500 tokens.
     return list(_embedder().passage_embed([t[:2000] for t in texts], batch_size=16))
 
 

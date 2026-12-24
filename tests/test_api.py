@@ -63,6 +63,15 @@ def test_every_format_from_upload_to_result(client, work):
     assert listing["total"] == 1 and listing["documents"][0]["pages_done"] == 1
 
 
+def test_excel_files_from_upload_to_result(client, work):
+    from eval.generate import xls, xlsx
+
+    rows = [["Invoice No", "Supplier", "Total"], ["E-1", "Foo", 12.5]]
+    results = upload(client, ("a.xlsx", xlsx({"S": rows})), ("b.xls", xls([*rows[:1], ["E-2", "Foo", 7]])))
+    work()
+    assert [invoices(client, r["document_id"])[0]["total"] for r in results] == ["12.50", "7.00"]
+
+
 def test_progress_and_history(client, work):
     (r,) = upload(client, ("long.pdf", pdf_bytes(*[{"number": f"L-{n}"} for n in range(25)])))
     url = f"/api/documents/{r['document_id']}"
@@ -185,6 +194,17 @@ def test_duplicate_invoice_is_flagged_and_cleared_when_the_other_is_deleted(clie
     assert client.delete(f"/api/documents/{first}").status_code == 204
     assert client.get(f"/api/documents/{second}").json()["status"] == "completed"
     assert client.get(f"/api/documents/{first}").status_code == 404 and not pipeline.file_path(first).exists()
+
+
+def test_register_listing_a_pdf_invoice_is_not_a_duplicate(client, work):
+    pdf = process(client, work)
+    register = (
+        b"Invoice No,Supplier,Total,Invoice Date,Customer,Currency\nINV-2041,Northwind Supplies Ltd,220.00,2026-03-14,Acme,GBP\n"
+    )
+    sheet = process(client, work, "register.csv", register)
+    assert [invoices(client, d)[0]["status"] for d in (pdf, sheet)] == ["valid", "valid"]
+    again = process(client, work, "copy.csv", register + b"\n")
+    assert invoices(client, again)[0]["issues"][0]["code"] == "duplicate_invoice"
 
 
 def test_correcting_a_value_revalidates_and_keeps_history(client, work):

@@ -1,0 +1,905 @@
+{
+ "name": "synthetic",
+ "documents": 121,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "610523428ac16c03",
+ "upload_seconds": 0.73,
+ "seconds_until_everything_done": 25.3,
+ "unexpected_failures": 0,
+ "unreadable_files": 5,
+ "unreadable_files_refused": 5,
+ "planted_mistakes": {
+  "expected": 20,
+  "found": 19
+ },
+ "correct_invoices": 186,
+ "correct_invoices_flagged": 5,
+ "groups": {
+  "PDF, digital": {
+   "documents": 38,
+   "read": 38,
+   "perfect": 38,
+   "invoices": 57,
+   "pages": 57,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 238,
+     "missing": 0,
+     "wrong": 0,
+     "of": 238
+    }
+   },
+   "seconds_median": 0.75,
+   "seconds_max": 18.73
+  },
+  "Scan or photo, good quality": {
+   "documents": 25,
+   "read": 25,
+   "perfect": 23,
+   "invoices": 27,
+   "pages": 27,
+   "field_accuracy": 0.9861,
+   "missing_rate": 0.0139,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "invoice_date": {
+     "accuracy": 0.963,
+     "correct": 26,
+     "missing": 1,
+     "wrong": 0,
+     "of": 27
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "customer_name": {
+     "accuracy": 0.963,
+     "correct": 26,
+     "missing": 1,
+     "wrong": 0,
+     "of": 27
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "tax": {
+     "accuracy": 0.963,
+     "correct": 26,
+     "missing": 1,
+     "wrong": 0,
+     "of": 27
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 115,
+     "missing": 0,
+     "wrong": 0,
+     "of": 115
+    }
+   },
+   "seconds_median": 2.43,
+   "seconds_max": 17.72
+  },
+  "Scan or photo, poor quality": {
+   "documents": 24,
+   "read": 24,
+   "perfect": 10,
+   "invoices": 24,
+   "pages": 24,
+   "field_accuracy": 0.849,
+   "missing_rate": 0.0781,
+   "wrong_rate": 0.0729,
+   "wrong_values_flagged": 13,
+   "wrong_values_not_flagged": 1,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 0.8333,
+     "correct": 20,
+     "missing": 3,
+     "wrong": 1,
+     "of": 24
+    },
+    "invoice_date": {
+     "accuracy": 0.9583,
+     "correct": 23,
+     "missing": 1,
+     "wrong": 0,
+     "of": 24
+    },
+    "supplier_name": {
+     "accuracy": 0.7083,
+     "correct": 17,
+     "missing": 0,
+     "wrong": 7,
+     "of": 24
+    },
+    "customer_name": {
+     "accuracy": 0.7917,
+     "correct": 19,
+     "missing": 1,
+     "wrong": 4,
+     "of": 24
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 24,
+     "missing": 0,
+     "wrong": 0,
+     "of": 24
+    },
+    "subtotal": {
+     "accuracy": 0.75,
+     "correct": 18,
+     "missing": 5,
+     "wrong": 1,
+     "of": 24
+    },
+    "tax": {
+     "accuracy": 0.8333,
+     "correct": 20,
+     "missing": 4,
+     "wrong": 0,
+     "of": 24
+    },
+    "total": {
+     "accuracy": 0.9167,
+     "correct": 22,
+     "missing": 1,
+     "wrong": 1,
+     "of": 24
+    },
+    "line_items": {
+     "accuracy": 0.8065,
+     "correct": 75,
+     "missing": 18,
+     "wrong": 8,
+     "of": 93
+    }
+   },
+   "seconds_median": 12.63,
+   "seconds_max": 23.57
+  },
+  "Excel and CSV": {
+   "documents": 9,
+   "read": 9,
+   "perfect": 9,
+   "invoices": 94,
+   "pages": 10,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 100,
+     "missing": 0,
+     "wrong": 0,
+     "of": 100
+    }
+   },
+   "seconds_median": 0.13,
+   "seconds_max": 0.18
+  },
+  "Planted mistakes": {
+   "documents": 20,
+   "read": 20,
+   "perfect": 20,
+   "invoices": 20,
+   "pages": 20,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 75,
+     "missing": 0,
+     "wrong": 0,
+     "of": 75
+    }
+   },
+   "seconds_median": 17.98,
+   "seconds_max": 18.32
+  }
+ },
+ "all": {
+  "documents": 116,
+  "read": 116,
+  "perfect": 100,
+  "invoices": 222,
+  "pages": 138,
+  "field_accuracy": 0.982,
+  "missing_rate": 0.0101,
+  "wrong_rate": 0.0079,
+  "wrong_values_flagged": 13,
+  "wrong_values_not_flagged": 1,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_number": {
+    "accuracy": 0.982,
+    "correct": 218,
+    "missing": 3,
+    "wrong": 1,
+    "of": 222
+   },
+   "invoice_date": {
+    "accuracy": 0.991,
+    "correct": 220,
+    "missing": 2,
+    "wrong": 0,
+    "of": 222
+   },
+   "supplier_name": {
+    "accuracy": 0.9685,
+    "correct": 215,
+    "missing": 0,
+    "wrong": 7,
+    "of": 222
+   },
+   "customer_name": {
+    "accuracy": 0.973,
+    "correct": 216,
+    "missing": 2,
+    "wrong": 4,
+    "of": 222
+   },
+   "currency": {
+    "accuracy": 1.0,
+    "correct": 222,
+    "missing": 0,
+    "wrong": 0,
+    "of": 222
+   },
+   "subtotal": {
+    "accuracy": 0.973,
+    "correct": 216,
+    "missing": 5,
+    "wrong": 1,
+    "of": 222
+   },
+   "tax": {
+    "accuracy": 0.9775,
+    "correct": 217,
+    "missing": 5,
+    "wrong": 0,
+    "of": 222
+   },
+   "total": {
+    "accuracy": 0.991,
+    "correct": 220,
+    "missing": 1,
+    "wrong": 1,
+    "of": 222
+   },
+   "line_items": {
+    "accuracy": 0.971,
+    "correct": 603,
+    "missing": 18,
+    "wrong": 8,
+    "of": 621
+   }
+  },
+  "seconds_median": 2.84,
+  "seconds_max": 23.57
+ },
+ "misses": [
+  {
+   "file": "scan-good-classic-08.png",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Only \"$\" is printed, so USD is assumed."
+   ]
+  },
+  {
+   "file": "scan-good-receipt-15.tiff",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "scan-good-classic-16.pdf",
+   "field": "invoice_date",
+   "expected": "2025-05-30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-good-classic-16.pdf",
+   "field": "customer_name",
+   "expected": "Greenway Cafe",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-good-continental-22.jpg",
+   "field": "tax",
+   "expected": "6221.30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-classic-00.pdf",
+   "field": "customer_name",
+   "expected": "Fairview School District",
+   "got": "Fairview Schoo! District",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-02.pdf",
+   "field": "subtotal",
+   "expected": "3752.67",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-02.pdf",
+   "field": "line_items",
+   "expected": [
+    "3002.37",
+    "750.30"
+   ],
+   "got": [
+    "3002.37",
+    "750.30",
+    "3752.67"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "supplier_name",
+   "expected": "Castellan Security Services",
+   "got": "Servic es",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "customer_name",
+   "expected": "Fairview School District",
+   "got": "Fa: ivi ew School Distr t",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "subtotal",
+   "expected": "9989.26",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "tax",
+   "expected": "499.46",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "line_items",
+   "expected": [
+    "5125.64",
+    "4863.62"
+   ],
+   "got": [
+    "6125.64",
+    "4863.62",
+    "989.26",
+    "499.46"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-06.jpg",
+   "field": "line_items",
+   "expected": [
+    "3673.08",
+    "2116.80",
+    "2875.73",
+    "4847.40",
+    "8329.60",
+    "5491.60",
+    "821.80"
+   ],
+   "got": [
+    "3673.08",
+    "2116.80",
+    "2875.73",
+    "4.85",
+    "8329.60",
+    "5491.60",
+    "821.80"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "invoice_number",
+   "expected": "2025-1063",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "supplier_name",
+   "expected": "Quarry Road Building Supplies",
+   "got": "Sieh Road Building Supplies",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "tax",
+   "expected": "708.69",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "line_items",
+   "expected": [
+    "3063.06",
+    "480.40"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-sidebar-09.png",
+   "field": "false flag",
+   "got": [
+    "Line 4: 16 x 407.76 = 6524.16, not 6116.40."
+   ]
+  },
+  {
+   "file": "scan-poor-continental-10.png",
+   "field": "subtotal",
+   "expected": "24649.40",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-10.png",
+   "field": "line_items",
+   "expected": [
+    "789.60",
+    "7612.80",
+    "359.84",
+    "15887.16"
+   ],
+   "got": [
+    "789.60",
+    "7612.80",
+    "359.84",
+    "15887.16",
+    "24649.40"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-11.png",
+   "field": "subtotal",
+   "expected": "38790.44",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-classic-12.tiff",
+   "field": "customer_name",
+   "expected": "Greenway Cafe",
+   "got": "Greenway Cals",
+   "flagged": false
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "invoice_number",
+   "expected": "A1071",
+   "got": "Ai071",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "supplier_name",
+   "expected": "Pemberton Tools",
+   "got": "Penibarton Tools",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "line_items",
+   "expected": [
+    "1671.04",
+    "7143.60",
+    "12329.28",
+    "17180.18",
+    "1161.44",
+    "14471.80"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-classic-16.pdf",
+   "field": "false flag",
+   "got": [
+    "Line 2: 16 x 116.58 = 1865.28, not 1748.70."
+   ]
+  },
+  {
+   "file": "scan-poor-continental-18.pdf",
+   "field": "supplier_name",
+   "expected": "Bluepeak Logistics Inc",
+   "got": "Biuepeak Logistics Inc",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-18.pdf",
+   "field": "subtotal",
+   "expected": "14257.26",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-18.pdf",
+   "field": "tax",
+   "expected": "2851.45",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-18.pdf",
+   "field": "line_items",
+   "expected": [
+    "7528.18",
+    "3358.44",
+    "3370.64"
+   ],
+   "got": [
+    "7528.18",
+    null,
+    "3370.64"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "invoice_number",
+   "expected": "INV-1075",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "invoice_date",
+   "expected": "2025-01-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "customer_name",
+   "expected": "Acme Retail Inc",
+   "got": "Acme Reta Inc.",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "subtotal",
+   "expected": "56088.60",
+   "got": "656088.60",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "tax",
+   "expected": "5608.86",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "total",
+   "expected": "61697.46",
+   "got": "46.00",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "line_items",
+   "expected": [
+    "1693.68",
+    "8292.24",
+    "16530.15",
+    "11079.28",
+    "13258.05",
+    "5235.20"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-sidebar-21.jpg",
+   "field": "supplier_name",
+   "expected": "Halden & Frost GmbH",
+   "got": "Haiden & Frost GmbH",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-sidebar-21.jpg",
+   "field": "line_items",
+   "expected": [
+    "14557.29",
+    "171.85",
+    "7172.75",
+    "1604.70",
+    "3355.01"
+   ],
+   "got": [
+    "14587.29",
+    "171.85",
+    "7172.75",
+    "1604.70",
+    "3355.01"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-22.jpg",
+   "field": "supplier_name",
+   "expected": "Copperfield Interiors",
+   "got": "Interiors",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "invoice_number",
+   "expected": "7553",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "supplier_name",
+   "expected": "Quarry Road Building Supplies",
+   "got": "Building Supplies",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "customer_name",
+   "expected": "Fairview School District",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "total",
+   "expected": "20594.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "original-3.pdf",
+   "field": "false flag",
+   "got": [
+    "The same invoice number and supplier are in resent-3.pdf, page 1."
+   ]
+  }
+ ]
+}

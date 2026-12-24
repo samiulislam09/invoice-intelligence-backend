@@ -11,6 +11,7 @@ from app.extract.rules import Page, extract_document
 from app.extract.sheets import extract_sheet
 from app.extract.types import Invoice, Value
 from app.extract.values import find_currency, parse_amount, parse_date
+from app.reading.layout import Word, group_lines
 from app.reading.ocr import ocr_image
 from app.reading.pdf import read_pages
 
@@ -138,6 +139,26 @@ def test_table_continues_on_the_next_page(tmp_path):
     (invoice,) = extract_document([Page.of(p.page_no, p.layout) for p in read_pages(tmp_path / "t.pdf", "pdf", 1, 2)])
     assert [i.description for i in invoice.items] == ["Part 0", "Part 1", "Part 2", "Part 3"]
     assert (invoice.page_from, invoice.page_to, invoice.get("total")) == (1, 2, D(40))
+
+
+def test_columns_at_different_heights_are_not_mixed():
+    def word(x, y, text):
+        return Word(x, y, x + 10 * len(text), y + 26, text)
+
+    words = [
+        word(178, 480, "Fairview"),
+        word(266, 480, "School"),
+        word(336, 481, "District"),
+        word(1255, 468, "Due"),
+        word(1295, 468, "Date:"),
+    ]
+    assert [line.text for line in group_lines(words)] == ["Due Date:", "Fairview School District"]
+
+
+def test_supplier_of_an_enlarged_scan():
+    layout, _ = ocr_image(invoice_image(80, supplier="Halden & Frost GmbH"))
+    (invoice,) = extract_document([Page.of(1, layout)])
+    assert invoice.get("supplier_name") == "Halden & Frost GmbH"
 
 
 def test_a_letter_is_not_an_invoice(tmp_path):

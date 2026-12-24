@@ -50,7 +50,8 @@ def supplier_key(name: str | None) -> str | None:
     return short or re.sub(r"\s+", "", text) or None
 
 
-def validate(invoice: Invoice, threshold: float, today: dt.date | None = None) -> list[Issue]:
+def validate(invoice: Invoice, threshold: float, today: dt.date | None = None, printed: bool = True) -> list[Issue]:
+    """`printed` is false for spreadsheets, where a list of invoices often has nothing but totals."""
     issues: list[Issue] = []
     today = today or dt.date.today()
 
@@ -102,6 +103,8 @@ def validate(invoice: Invoice, threshold: float, today: dt.date | None = None) -
             add("missing_field", "warning", "tax", "Tax was not found.")
     elif total is not None and tax is not None and subtotal is None:
         add("missing_field", "warning", "subtotal", "Subtotal was not found, so the total can't be checked.")
+    elif total is not None and printed and not invoice.items:
+        add("unverified_total", "warning", "total", "Only the total was found, so it can't be checked against other amounts.")
 
     for position, item in enumerate(invoice.items, start=1):
         if item.amount is None:
@@ -130,18 +133,30 @@ def status_for(issues: list[Issue]) -> str:
     return "needs_review" if any(i.severity != "info" for i in issues) else "valid"
 
 
-def find_duplicates(conn, invoice_id, invoice: Invoice) -> list[Issue]:
-    """Compare with every other invoice in the database."""
+def is_printed(conn, invoice_id) -> bool:
+    """PDFs and images, as opposed to spreadsheets."""
+    return conn.execute(
+        "SELECT d.kind IN ('pdf', 'image') AS printed FROM invoices i JOIN documents d ON d.id = i.document_id WHERE i.id = %s",
+        (invoice_id,),
+    ).fetchone()["printed"]
+
+
+def find_duplicates(conn, invoice_id, invoice: Invoice, printed: bool) -> list[Issue]:
+    """Compare with every other invoice in the database.
+
+    A register in Excel lists invoices that also exist as PDFs. That is what cross-checking is for, not a
+    duplicate, so spreadsheets are compared with spreadsheets, and PDFs and images with each other.
+    """
     number, supplier = number_key(invoice.get("invoice_number")), supplier_key(invoice.get("supplier_name"))
     total, date = invoice.get("total"), invoice.get("invoice_date")
     issues = []
     if number:
         row = conn.execute(
             """SELECT d.filename, i.page_from FROM invoices i JOIN documents d ON d.id = i.document_id
-               WHERE i.number_key = %(n)s AND i.id <> %(id)s
+               WHERE i.number_key = %(n)s AND i.id <> %(id)s AND (d.kind IN ('pdf', 'image')) = %(printed)s
                  AND (i.supplier_key = %(s)s OR i.supplier_key IS NULL OR %(s)s::text IS NULL)
                ORDER BY i.created_at, i.seq LIMIT 1""",
-            {"n": number, "id": invoice_id, "s": supplier},
+            {"n": number, "id": invoice_id, "s": supplier, "printed": printed},
         ).fetchone()
         if row:
             message = f"The same invoice number and supplier are in {row['filename']}, page {row['page_from']}."
@@ -151,9 +166,9 @@ def find_duplicates(conn, invoice_id, invoice: Invoice) -> list[Issue]:
         row = conn.execute(
             """SELECT d.filename, i.invoice_number FROM invoices i JOIN documents d ON d.id = i.document_id
                WHERE i.supplier_key = %s AND i.total = %s AND i.invoice_date = %s AND i.id <> %s
-                 AND i.number_key IS DISTINCT FROM %s
+                 AND i.number_key IS DISTINCT FROM %s AND (d.kind IN ('pdf', 'image')) = %s
                ORDER BY i.created_at LIMIT 1""",
-            (supplier, total, date, invoice_id, number),
+            (supplier, total, date, invoice_id, number, printed),
         ).fetchone()
         if row:
             message = f"Same supplier, date and total as {row['invoice_number'] or 'an invoice'} in {row['filename']}."

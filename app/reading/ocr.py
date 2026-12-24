@@ -1,6 +1,7 @@
 """OCR with Tesseract running in-process, plus the image clean-up poor scans need."""
 
 import os
+import re
 
 os.environ.setdefault("OMP_THREAD_LIMIT", "1")  # parallelism comes from worker processes
 
@@ -15,6 +16,8 @@ from .layout import PageLayout, Word
 GOOD_ENOUGH = 0.80
 MAX_SIDE = 4200
 _api: tesserocr.PyTessBaseAPI | None = None
+
+_L_FOR_I = re.compile(r"l[bcdfghjkmnpqrstvwxz][a-z]{3}")
 
 
 def _tesseract() -> tesserocr.PyTessBaseAPI:
@@ -118,6 +121,11 @@ def _rotate(gray: np.ndarray, turns: int) -> tuple[np.ndarray, np.ndarray]:
     return np.ascontiguousarray(np.rot90(gray, turns)), np.array(m, dtype=float)
 
 
+def fix_capital_i(word: str) -> str:
+    """Tesseract reads "Invoice" as "lnvoice" in many fonts. No English word of this length starts with l and a consonant."""
+    return "I" + word[1:] if _L_FOR_I.match(word) else word
+
+
 def _recognise(gray: np.ndarray, mode: int = tesserocr.PSM.AUTO) -> tuple[list[Word], float]:
     api = _tesseract()
     api.SetPageSegMode(mode)
@@ -132,11 +140,11 @@ def _recognise(gray: np.ndarray, mode: int = tesserocr.PSM.AUTO) -> tuple[list[W
             continue
         text, conf = cols[11].strip(), float(cols[10]) / 100
         x, y, w, h = (int(v) for v in cols[6:10])
-        if not text or conf < 0.1 or not any(c.isalnum() or c in "$€£₹¥%#-" for c in text):
+        if not text or conf < 0.1 or not any(c.isalnum() or c in "$€£₹¥%#&+-" for c in text):
             continue
         if h > height * 0.2 or w > width * 0.9:
             continue  # borders and shading read as text
-        words.append(Word(x, y, x + w, y + h, text, conf))
+        words.append(Word(x, y, x + w, y + h, fix_capital_i(text), conf))
         weight += len(text)
         total += len(text) * conf
     api.Clear()

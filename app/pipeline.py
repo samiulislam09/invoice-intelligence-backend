@@ -280,10 +280,14 @@ def index(job: dict) -> None:
     with tx() as conn:
         document = _document(conn, job)
         rows = conn.execute(
-            "SELECT id, updated_at, search_text FROM invoices WHERE document_id = %s AND embedding IS NULL ORDER BY seq LIMIT %s",
+            # What was bought and from whom. Addresses and payment terms would only blur the meaning.
+            """SELECT i.id, i.updated_at, coalesce(
+                 (SELECT string_agg(l.description, '; ' ORDER BY l.position) FROM line_items l WHERE l.invoice_id = i.id)
+                 || '. Supplier: ' || coalesce(i.supplier_name, 'unknown'), left(i.search_text, 1000)) AS meaning
+               FROM invoices i WHERE i.document_id = %s AND i.embedding IS NULL ORDER BY i.seq LIMIT %s""",
             (document["id"], EMBED_BATCH),
         ).fetchall()
-    vectors = embed_passages([r["search_text"] for r in rows]) if rows else []
+    vectors = embed_passages([r["meaning"] for r in rows]) if rows else []
     with tx() as conn:
         jobs.finish(conn, job)
         for r, vector in zip(rows, vectors, strict=True):

@@ -1,0 +1,1354 @@
+{
+ "name": "large",
+ "documents": 2,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "7a7e9f68b1ebdcab",
+ "upload_seconds": 2.63,
+ "seconds_until_everything_done": 154.4,
+ "unexpected_failures": 0,
+ "unreadable_files": 0,
+ "unreadable_files_refused": 0,
+ "planted_mistakes": {
+  "expected": 0,
+  "found": 0
+ },
+ "correct_invoices": 1000,
+ "correct_invoices_flagged": 0,
+ "groups": {
+  "1,000 pages, digital": {
+   "documents": 1,
+   "read": 1,
+   "perfect": 1,
+   "invoices": 1000,
+   "pages": 1000,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 4048,
+     "missing": 0,
+     "wrong": 0,
+     "of": 4048
+    }
+   },
+   "seconds_median": 5.27,
+   "seconds_max": 5.27
+  },
+  "1,000 pages, scanned": {
+   "documents": 1,
+   "read": 1,
+   "perfect": 0,
+   "invoices": 1000,
+   "pages": 1000,
+   "field_accuracy": 0.9908,
+   "missing_rate": 0.0036,
+   "wrong_rate": 0.0056,
+   "wrong_values_flagged": 45,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "invoice_date": {
+     "accuracy": 0.997,
+     "correct": 997,
+     "missing": 3,
+     "wrong": 0,
+     "of": 1000
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "customer_name": {
+     "accuracy": 0.954,
+     "correct": 954,
+     "missing": 3,
+     "wrong": 43,
+     "of": 1000
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 1000,
+     "missing": 0,
+     "wrong": 0,
+     "of": 1000
+    },
+    "subtotal": {
+     "accuracy": 0.989,
+     "correct": 989,
+     "missing": 10,
+     "wrong": 1,
+     "of": 1000
+    },
+    "tax": {
+     "accuracy": 0.99,
+     "correct": 990,
+     "missing": 9,
+     "wrong": 1,
+     "of": 1000
+    },
+    "total": {
+     "accuracy": 0.996,
+     "correct": 996,
+     "missing": 4,
+     "wrong": 0,
+     "of": 1000
+    },
+    "line_items": {
+     "accuracy": 0.9921,
+     "correct": 4016,
+     "missing": 32,
+     "wrong": 30,
+     "of": 4048
+    }
+   },
+   "seconds_median": 129.1,
+   "seconds_max": 129.1
+  }
+ },
+ "all": {
+  "documents": 2,
+  "read": 2,
+  "perfect": 1,
+  "invoices": 2000,
+  "pages": 2000,
+  "field_accuracy": 0.9954,
+  "missing_rate": 0.0018,
+  "wrong_rate": 0.0028,
+  "wrong_values_flagged": 45,
+  "wrong_values_not_flagged": 0,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_number": {
+    "accuracy": 1.0,
+    "correct": 2000,
+    "missing": 0,
+    "wrong": 0,
+    "of": 2000
+   },
+   "invoice_date": {
+    "accuracy": 0.9985,
+    "correct": 1997,
+    "missing": 3,
+    "wrong": 0,
+    "of": 2000
+   },
+   "supplier_name": {
+    "accuracy": 1.0,
+    "correct": 2000,
+    "missing": 0,
+    "wrong": 0,
+    "of": 2000
+   },
+   "customer_name": {
+    "accuracy": 0.977,
+    "correct": 1954,
+    "missing": 3,
+    "wrong": 43,
+    "of": 2000
+   },
+   "currency": {
+    "accuracy": 1.0,
+    "correct": 2000,
+    "missing": 0,
+    "wrong": 0,
+    "of": 2000
+   },
+   "subtotal": {
+    "accuracy": 0.9945,
+    "correct": 1989,
+    "missing": 10,
+    "wrong": 1,
+    "of": 2000
+   },
+   "tax": {
+    "accuracy": 0.995,
+    "correct": 1990,
+    "missing": 9,
+    "wrong": 1,
+    "of": 2000
+   },
+   "total": {
+    "accuracy": 0.998,
+    "correct": 1996,
+    "missing": 4,
+    "wrong": 0,
+    "of": 2000
+   },
+   "line_items": {
+    "accuracy": 0.996,
+    "correct": 8064,
+    "missing": 32,
+    "wrong": 30,
+    "of": 8096
+   }
+  },
+  "seconds_median": 67.18,
+  "seconds_max": 129.1
+ },
+ "misses": [
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "5070.05",
+    "5407.80",
+    "1882.58",
+    "15004.54",
+    "11772.75",
+    "772.90"
+   ],
+   "got": [
+    "5070.05",
+    "5407.80",
+    "1882.58",
+    "15004.54",
+    null,
+    "772.90"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "9591.12",
+    "15910.56",
+    "2062.80",
+    "13503.10",
+    "13202.84"
+   ],
+   "got": [
+    null,
+    "15910.56",
+    "2062.80",
+    "13503.10",
+    "13202.84"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "25791.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "1275.30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "2377.21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "10639.35",
+    "11066.38",
+    "16751.88",
+    "9986.73",
+    "15262.50"
+   ],
+   "got": [
+    "10639.35",
+    "11066.38",
+    null,
+    "9986.73",
+    "15262.50"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "1907.64",
+    "3818.78",
+    "188.93",
+    "4504.72",
+    "2498.25"
+   ],
+   "got": [
+    "1907.64",
+    "3818.78",
+    "188.93",
+    "4504.72",
+    "2.50"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "total",
+   "expected": "39.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "5386.05",
+    "14501.41"
+   ],
+   "got": [
+    "5386.05",
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "19021.82",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2112.12"
+   ],
+   "got": [
+    "211212.00"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "5270.14",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "113.71",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "5523.77",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "7017.84",
+    "2667.86",
+    "2762.50",
+    "2535.25",
+    "2101.92",
+    "5396.82"
+   ],
+   "got": [
+    "7017.84",
+    "2667.86",
+    "2762.50",
+    "2535.25",
+    "2101.92",
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Fairview School District",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "7551.33",
+    "1298.64",
+    "3814.38"
+   ],
+   "got": [
+    "7.55",
+    "1298.64",
+    "3814.38"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Acme Retail Inc",
+   "got": "12 Market Street",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Harcourt Hotels Ltd",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "6005.22",
+    "9256.96",
+    "7857.64",
+    "7194.24",
+    "9851.14"
+   ],
+   "got": [
+    "6005.22",
+    "9256.96",
+    null,
+    "7194.24",
+    "9851.14"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "5883.03",
+    "1677.44",
+    "10432.11",
+    "3588.32",
+    "6406.20",
+    "2104.83"
+   ],
+   "got": [
+    "5883.03",
+    "1677.44",
+    "10432.11",
+    null,
+    "6406.20",
+    "2104.83"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "2961.53",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "6610.00",
+    "340.45",
+    "8541.37",
+    "3879.36",
+    "4762.56",
+    "4184.46",
+    "1297.10"
+   ],
+   "got": [
+    "6610.00",
+    "340.45",
+    "8.54",
+    "3879.36",
+    "4762.56",
+    "4184.46",
+    "1297.10"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "625.26",
+    "2241.92",
+    "1040.52",
+    "1588.08",
+    "13812.05",
+    "3107.28"
+   ],
+   "got": [
+    "625.26",
+    null,
+    "1040.52",
+    "1588.08",
+    "13812.05",
+    "3107.28"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "10595.18",
+    "2606.20",
+    "1127.28",
+    "4497.68",
+    "1379.14",
+    "3815.46",
+    "1286.40"
+   ],
+   "got": [
+    "10595.18",
+    "2606.20",
+    null,
+    "4497.68",
+    "1379.14",
+    "3815.46",
+    "1286.40"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "33227.94",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "total",
+   "expected": "39541.25",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2841.23",
+    "1756.78",
+    "310.42",
+    "7227.00",
+    "2934.12"
+   ],
+   "got": [
+    "2.84",
+    "1756.78",
+    "310.42",
+    "7227.00",
+    "2934.12"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2163.68",
+    "2219.20",
+    "7757.70",
+    "16796.88"
+   ],
+   "got": [
+    "2163.68",
+    "2219.20",
+    null,
+    "16796.88"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "22521.62",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "5107.72",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "1079.70",
+    "3820.32",
+    "188.32",
+    "1932.84",
+    "13148.24"
+   ],
+   "got": [
+    "1079.70",
+    "3820.32",
+    "188.32",
+    "1932.84",
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "total",
+   "expected": "4341.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2177.70"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "3451.86",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Pinecrest Dental",
+   "got": "480 Harbour Road",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "1201.66",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "860.25",
+    "88.44",
+    "695.16",
+    "4148.32",
+    "3650.70"
+   ],
+   "got": [
+    "860.25",
+    "88.44",
+    "695.16",
+    null,
+    "3650.70"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "24749.37",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "invoice_date",
+   "expected": "2025-07-18",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Greenway Cafe",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Lumen Studio",
+   "got": "Studio",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "44923.23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "7727.15",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "911.49",
+    "1731.76",
+    "839.55"
+   ],
+   "got": [
+    "911.49",
+    null,
+    "839.55"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "815.49",
+    "2568.00",
+    "2221.59",
+    "4405.52",
+    "10234.38",
+    "8108.66"
+   ],
+   "got": [
+    "815.49",
+    "2568.00",
+    null,
+    "4405.52",
+    "10234.38",
+    "8108.66"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Acme Retail Inc",
+   "got": "12 Market Street",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2996.24",
+    "244.09",
+    "8880.57",
+    "111.24",
+    "384.28",
+    "6556.61",
+    "4484.16"
+   ],
+   "got": [
+    "3.00",
+    "244.09",
+    "8880.57",
+    "111.24",
+    "384.28",
+    "6556.61",
+    "4484.16"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "total",
+   "expected": "23594.42",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "invoice_date",
+   "expected": "2025-05-12",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "3467.80",
+    "4232.80",
+    "3912.12",
+    "2802.60",
+    "7605.80",
+    "12497.80"
+   ],
+   "got": [
+    "3467.80",
+    "4232.80",
+    null,
+    "2802.60",
+    "7605.80",
+    "12497.80"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "5355.75",
+    "4411.99",
+    "7380.66"
+   ],
+   "got": [
+    null,
+    "4411.99",
+    "7380.66"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Pinecrest Dental",
+   "got": "480 Harbour Road",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "7115.16"
+   ],
+   "got": [
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "6099.80",
+    "11508.72",
+    "2758.59"
+   ],
+   "got": [
+    "6099.80",
+    "11508.72",
+    "2798.59"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Lumen Studio",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2775.00",
+    "17617.18",
+    "3721.68",
+    "7907.76",
+    "11758.72"
+   ],
+   "got": [
+    "2775.00",
+    "17617.18",
+    "3721.68",
+    "7907.76",
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "1655.82",
+    "14821.95",
+    "4879.68",
+    "9852.15",
+    "14853.96"
+   ],
+   "got": [
+    "1655.82",
+    null,
+    "4879.68",
+    "9852.15",
+    "14853.96"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "17971.15",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "25848.92",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "4992.80",
+    "6425.46",
+    "2641.32"
+   ],
+   "got": [
+    "4992.80",
+    "6425.46",
+    "2.64"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2599.52",
+    "30.15",
+    "3397.60"
+   ],
+   "got": [
+    "2599.52",
+    null,
+    "3397.60"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "35 Station Lane",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "24951.38",
+   "got": "24.95",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "4910.64",
+    "1167.10",
+    "11707.52",
+    "2867.20",
+    "1115.16",
+    "2275.84",
+    "4923.45"
+   ],
+   "got": [
+    "4910.64",
+    "1167.10",
+    "11707.52",
+    "2867.20",
+    "1115516.00",
+    "2275.84",
+    "4923.45"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "1007.72",
+    "2606.31",
+    "252.13",
+    "5863.50",
+    "6116.76"
+   ],
+   "got": [
+    "1007.72",
+    "2606.31",
+    "20213.00",
+    "5863.50",
+    "6116.76"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "invoice_date",
+   "expected": "2025-04-16",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Pinecrest Dental",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "subtotal",
+   "expected": "14631.03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "line_items",
+   "expected": [
+    "2060.64",
+    "1764.34",
+    "7597.17"
+   ],
+   "got": [
+    "2060.64",
+    "1764.34"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": "7 Elm Court",
+   "flagged": true
+  },
+  {
+   "file": "scanned-1000-pages.pdf",
+   "field": "tax",
+   "expected": "1377.79",
+   "got": "1977.79",
+   "flagged": true
+  }
+ ]
+}
