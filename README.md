@@ -16,7 +16,7 @@ with confidence.
 | [Test results](docs/test-results.md) | The automated tests, one by one |
 | [AI prompts and disclosure](docs/ai-disclosure.md) | The prompt, its safeguards, and how AI was used to build this |
 | [Walkthrough script](docs/walkthrough.md) | For the recording |
-| [Frontend](../frontend/README.md) | Web interface |
+| [Frontend](https://github.com/samiulislam09/invoice-intelligence-frontend) | Web interface |
 
 ## Set up
 
@@ -24,24 +24,27 @@ You need [uv](https://docs.astral.sh/uv/), Node 20+, and PostgreSQL 17 with
 [pgvector](https://github.com/pgvector/pgvector#installation) installed (it does not have to be running).
 
 ```bash
-cd backend
+git clone https://github.com/samiulislam09/invoice-intelligence-backend.git
+cd invoice-intelligence-backend
 ./scripts/setup.sh      # packages, OCR and embedding models, .env with random secrets, own database on port 5433
 ./scripts/dev.sh        # API on http://127.0.0.1:8000 and the workers
 
-cd ../frontend          # in a second terminal
+# in a second terminal, next to the backend folder
+git clone https://github.com/samiulislam09/invoice-intelligence-frontend.git
+cd invoice-intelligence-frontend
 npm install
-cp .env.example .env.local      # set API_KEY to the value in backend/.env
+cp .env.example .env.local      # set API_KEY to the value in the backend's .env
 npm run build && npm start      # http://127.0.0.1:3210
 ```
 
-The setup creates a separate Postgres cluster in `backend/.data/pg`. An existing Postgres is not touched. To use your own
+The setup creates a separate Postgres cluster in `.data/pg`. An existing Postgres is not touched. To use your own
 database instead, set `DATABASE_URL` in `.env` and run both scripts with `SKIP_LOCAL_DB=1`.
 
 **pgvector on an Intel Mac:** Homebrew has no build for Postgres 17, so build it once:
 `git clone --branch v0.8.1 https://github.com/pgvector/pgvector && cd pgvector && make && make install`, with
 `PG_CONFIG` pointing at Postgres 17.
 
-**Gemini:** create a free key at [Google AI Studio](https://aistudio.google.com/apikey), put it in `backend/.env` as
+**Gemini:** create a free key at [Google AI Studio](https://aistudio.google.com/apikey), put it in `.env` as
 `GEMINI_API_KEY`, and restart. Google may use free-tier content to improve its products, so don't send confidential
 documents. Set `LLM_REQUESTS_PER_MINUTE` and `LLM_REQUESTS_PER_DAY` to the limits AI Studio shows for your account.
 

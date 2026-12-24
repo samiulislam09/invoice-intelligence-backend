@@ -13,7 +13,7 @@ from .db import close_pool, migrate, tx
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if len(settings.api_key) < 16 or settings.api_key == "change-me":
-        raise RuntimeError("Set API_KEY in backend/.env (scripts/setup.sh creates one).")
+        raise RuntimeError("Set API_KEY in .env (scripts/setup.sh creates one).")
     migrate()
     yield
     close_pool()
