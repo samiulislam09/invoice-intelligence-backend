@@ -5,8 +5,8 @@
  "gemini": false,
  "machine": "Darwin x86_64, 16 threads",
  "dataset_sha256": "c61dbd6dd875b9e3",
- "upload_seconds": 0.72,
- "seconds_until_everything_done": 26.8,
+ "upload_seconds": 0.74,
+ "seconds_until_everything_done": 26.7,
  "unexpected_failures": 0,
  "unreadable_files": 5,
  "unreadable_files_refused": 5,
@@ -94,8 +94,8 @@
      "of": 213
     }
    },
-   "seconds_median": 0.72,
-   "seconds_max": 19.09
+   "seconds_median": 0.63,
+   "seconds_max": 19.81
   },
   "Scan or photo, good quality": {
    "documents": 25,
@@ -174,8 +174,8 @@
      "of": 112
     }
    },
-   "seconds_median": 2.33,
-   "seconds_max": 19.38
+   "seconds_median": 2.36,
+   "seconds_max": 20.38
   },
   "Scan or photo, poor quality": {
    "documents": 24,
@@ -254,8 +254,8 @@
      "of": 93
     }
    },
-   "seconds_median": 13.11,
-   "seconds_max": 24.89
+   "seconds_median": 13.22,
+   "seconds_max": 24.81
   },
   "Excel and CSV": {
    "documents": 9,
@@ -334,8 +334,8 @@
      "of": 104
     }
    },
-   "seconds_median": 0.07,
-   "seconds_max": 0.25
+   "seconds_median": 0.06,
+   "seconds_max": 0.19
   },
   "Planted mistakes": {
    "documents": 20,
@@ -414,8 +414,8 @@
      "of": 70
     }
    },
-   "seconds_median": 18.27,
-   "seconds_max": 18.59
+   "seconds_median": 19.24,
+   "seconds_max": 19.47
   }
  },
  "all": {
@@ -495,8 +495,8 @@
     "of": 592
    }
   },
-  "seconds_median": 2.6,
-  "seconds_max": 24.89
+  "seconds_median": 2.65,
+  "seconds_max": 24.81
  },
  "misses": [
   {

@@ -130,6 +130,12 @@ NOT_A_NAME = re.compile(
     r"thank you.*|cash receipt|welcome.*|(?:invoice|due|order|delivery)\s+(?:date|no|number)\b.*)\W*$",
     re.I,
 )
+# When OCR loses a faint name, the address is the next line. It must not be taken for the name.
+STREET = re.compile(
+    r"^\d{1,5}[a-z]?[\s,]+(?:[\w'.-]+\s+){0,4}(?:street|st|road|rd|lane|ln|avenue|ave|way|court|ct|drive|dr|boulevard|blvd|"
+    r"square|place|highway|parkway)\.?(?:\s*,.*)?$",
+    re.I,
+)
 COMPANY = re.compile(
     r"\b(?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co|company|group|pvt|llp|sarl|s\.?a|bv|ag|"
     r"supplies|solutions|services|traders|trading|enterprises?|industries|store|shop|and sons)\b\.?",
@@ -266,7 +272,7 @@ def _find_date(pages: list[Page], day_first: bool | None, invoice: Invoice) -> N
 def _clean_name(text: str) -> str | None:
     text = re.sub(r"\s+", " ", text).strip(" :|-,")
     letters = sum(c.isalpha() for c in text)
-    if letters < 2 or len(text) > 120 or NOT_A_NAME.match(text) or letters < len(text) * 0.4:
+    if letters < 2 or len(text) > 120 or NOT_A_NAME.match(text) or STREET.match(text) or letters < len(text) * 0.4:
         return None
     if SUPPLIER_LABEL.match(text) or CUSTOMER_LABEL.match(text) or parse_date(text)[2]:
         return None

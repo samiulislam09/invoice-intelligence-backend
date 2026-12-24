@@ -170,7 +170,7 @@ def _minus(a: list, b: list) -> list:
 # ---------------------------------------------------------------- run
 
 
-def run(name: str, files: list[tuple[str, bytes, dict]], workers: int) -> dict:
+def run(name: str, files: list[tuple[str, bytes, dict]], workers: int, measure=None) -> dict:
     base = settings.database_url.rsplit("/", 1)[0]
     with psycopg.connect(f"{base}/postgres", autocommit=True) as conn:
         conn.execute("DROP DATABASE IF EXISTS docintel_eval WITH (FORCE)")
@@ -198,14 +198,14 @@ def run(name: str, files: list[tuple[str, bytes, dict]], workers: int) -> dict:
             p.start()
         try:
             with TestClient(app, headers={"X-API-Key": KEY}) as client:
-                return measure(name, files, client, workers)
+                return (measure or measure_extraction)(name, files, client, workers)
         finally:
             stop.set()
             for p in processes:
                 p.join(30)
 
 
-def measure(name: str, files: list, client, workers: int) -> dict:
+def measure_extraction(name: str, files: list, client, workers: int) -> dict:
     time.sleep(5)  # let the workers finish starting, so start-up is not counted
     ids = {}
     started = time.perf_counter()

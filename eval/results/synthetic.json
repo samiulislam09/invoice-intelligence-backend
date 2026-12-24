@@ -5,17 +5,17 @@
  "gemini": false,
  "machine": "Darwin x86_64, 16 threads",
  "dataset_sha256": "610523428ac16c03",
- "upload_seconds": 0.73,
- "seconds_until_everything_done": 25.3,
+ "upload_seconds": 0.74,
+ "seconds_until_everything_done": 26.3,
  "unexpected_failures": 0,
  "unreadable_files": 5,
  "unreadable_files_refused": 5,
  "planted_mistakes": {
   "expected": 20,
-  "found": 19
+  "found": 20
  },
  "correct_invoices": 186,
- "correct_invoices_flagged": 5,
+ "correct_invoices_flagged": 4,
  "groups": {
   "PDF, digital": {
    "documents": 38,
@@ -94,8 +94,8 @@
      "of": 238
     }
    },
-   "seconds_median": 0.75,
-   "seconds_max": 18.73
+   "seconds_median": 0.72,
+   "seconds_max": 18.79
   },
   "Scan or photo, good quality": {
    "documents": 25,
@@ -174,8 +174,8 @@
      "of": 115
     }
    },
-   "seconds_median": 2.43,
-   "seconds_max": 17.72
+   "seconds_median": 2.29,
+   "seconds_max": 18.6
   },
   "Scan or photo, poor quality": {
    "documents": 24,
@@ -254,8 +254,8 @@
      "of": 93
     }
    },
-   "seconds_median": 12.63,
-   "seconds_max": 23.57
+   "seconds_median": 13.43,
+   "seconds_max": 24.4
   },
   "Excel and CSV": {
    "documents": 9,
@@ -334,8 +334,8 @@
      "of": 100
     }
    },
-   "seconds_median": 0.13,
-   "seconds_max": 0.18
+   "seconds_median": 0.05,
+   "seconds_max": 0.17
   },
   "Planted mistakes": {
    "documents": 20,
@@ -414,8 +414,8 @@
      "of": 75
     }
    },
-   "seconds_median": 17.98,
-   "seconds_max": 18.32
+   "seconds_median": 18.02,
+   "seconds_max": 18.37
   }
  },
  "all": {
@@ -495,8 +495,8 @@
     "of": 621
    }
   },
-  "seconds_median": 2.84,
-  "seconds_max": 23.57
+  "seconds_median": 2.77,
+  "seconds_max": 24.4
  },
  "misses": [
   {
@@ -893,13 +893,6 @@
    "expected": "20594.80",
    "got": null,
    "flagged": true
-  },
-  {
-   "file": "original-3.pdf",
-   "field": "false flag",
-   "got": [
-    "The same invoice number and supplier are in resent-3.pdf, page 1."
-   ]
   }
  ]
 }

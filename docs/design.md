@@ -18,6 +18,9 @@ Never invent a value.
   (`FOR UPDATE SKIP LOCKED`). Replaces Redis and a vector database, and a job is queued in the same
   transaction as the data it belongs to.
 - **Work is split into page batches** which run in parallel processes and are retried independently.
+- **openpyxl, xlrd and csv without pandas.** pandas guesses types, which turns invoice number `00123` into `123`.
+- **Next.js with shadcn/ui.** Its server adds the API key, so the browser never has it.
+- **Embeddings run locally** (`bge-small-en-v1.5`): free, no quota, and documents stay on the machine.
 - **Tesseract in-process** (`tesserocr`), only for pages without usable text.
 - **Every value carries evidence:** page, raw text, position, source and confidence. LLM values are
   accepted only when their quote is found in the document.

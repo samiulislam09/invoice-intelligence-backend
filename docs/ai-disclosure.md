@@ -23,7 +23,7 @@ A small embedding model (`BAAI/bge-small-en-v1.5`) runs locally for semantic sea
 
 ## AI in the development
 This project was built with **Claude Code (Claude Opus 5.6)**. Working from the assignment text, it proposed the design and
-wrote the code, tests, evaluation and documentation. The candidate chose the approach (rules first, Gemini free tier), the
+wrote the code, interface, tests, evaluation and documentation. The candidate chose the approach (rules first, Gemini free tier), the
 folder layout and the commit structure.
 
 Main instructions given by the candidate:
@@ -34,3 +34,11 @@ Main instructions given by the candidate:
 > yes, go with rules first and gemini free tier
 
 > i want to commit per task
+
+> i want to push two repo separetely
+
+> can you make the full design in light theme. i dont like the dark theme.
+
+> can you make the design more perfect. you can use shadcn for design.
+
+At the end the candidate gave the assignment text again and asked for a check of what was missing.

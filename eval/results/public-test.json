@@ -87,8 +87,8 @@
      "of": 100
     }
    },
-   "seconds_median": 3.18,
-   "seconds_max": 5.44
+   "seconds_median": 3.13,
+   "seconds_max": 5.42
   }
  },
  "all": {
@@ -161,8 +161,8 @@
     "of": 100
    }
   },
-  "seconds_median": 3.18,
-  "seconds_max": 5.44
+  "seconds_median": 3.13,
+  "seconds_max": 5.42
  },
  "misses": [
   {

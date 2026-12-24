@@ -264,6 +264,18 @@ def test_crosscheck_pdf_with_spreadsheet(client, work):
     assert same.status_code == 422
 
 
+def test_crosscheck_pdf_with_pdf(client, work):
+    """A digital PDF against a scan of the same invoices, in another order, with one changed and one missing."""
+    left = process(client, work, "sent.pdf", pdf_bytes({"number": "A-100"}, {"number": "A-200"}, {"number": "A-300"}))
+    scans = [invoice_image(dpi=200, number="A-200", total="321.00"), invoice_image(dpi=200, number="A-100")]
+    right = process(client, work, "received.pdf", scanned_pdf(*scans))
+    r = client.post("/api/crosschecks", json={"left_document_id": left, "right_document_id": right}).json()
+    assert r["summary"] == {"match": 1, "mismatch": 1, "left_only": 1, "right_only": 0}
+    changed = next(x for x in r["results"] if x["status"] == "mismatch")
+    assert changed["left"]["invoice_number"] == "A-200" and changed["differences"][0]["field"] == "total"
+    assert next(x for x in r["results"] if x["status"] == "left_only")["left"]["invoice_number"] == "A-300"
+
+
 # ---- Gemini step
 
 

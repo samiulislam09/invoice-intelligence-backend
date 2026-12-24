@@ -37,8 +37,11 @@ cp .env.example .env.local      # set API_KEY to the value in the backend's .env
 npm run build && npm start      # http://127.0.0.1:3210
 ```
 
-The setup creates a separate Postgres cluster in `.data/pg`. An existing Postgres is not touched. To use your own
+The setup creates a separate Postgres cluster in `.data/pg`. An existing Postgres is not touched. If port 5433 is
+taken, run `DB_PORT=5434 ./scripts/setup.sh`. If Postgres 17 isn't found, set `PG_BIN` to its `bin` folder. To use your own
 database instead, set `DATABASE_URL` in `.env` and run both scripts with `SKIP_LOCAL_DB=1`.
+
+The setup was tested on an Intel Mac. It is also written for Apple Silicon and Linux, but was not run there.
 
 **pgvector on an Intel Mac:** Homebrew has no build for Postgres 17, so build it once:
 `git clone --branch v0.8.1 https://github.com/pgvector/pgvector && cd pgvector && make && make install`, with

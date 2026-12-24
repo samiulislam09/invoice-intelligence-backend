@@ -2,6 +2,7 @@
 
 **Before recording:** run `./scripts/dev.sh` and the frontend. Create the sample files with
 `.venv/bin/python -m eval.generate` and `.venv/bin/python -m eval.generate --large`. They are in `eval/data`.
+Start with an empty list: files that were uploaded before are refused as duplicates, so delete them in the app first.
 
 | Time | Show | Say |
 |---|---|---|
@@ -12,6 +13,7 @@
 | 3:30 | Open `no-number-0.pdf` | A missing value stays empty and is flagged. Nothing is invented |
 | 4:00 | Upload `original-0.pdf` and `resent-0.pdf` | Duplicate found although the layout is different |
 | 4:30 | Search "hand protection", then an invoice number, then filters | Meaning, exact words, filters |
-| 5:15 | Cross-check `digital-1000-pages.pdf` with `register-1000-rows.xlsx` | Ten planted differences and five missing rows |
+| 5:00 | Cross-check `original-0.pdf` with `resent-0.pdf` | PDF against PDF: same invoice, different layout, everything matches |
+| 5:20 | Cross-check `digital-1000-pages.pdf` with `register-1000-rows.xlsx` | PDF against Excel: ten planted differences and five missing rows |
 | 6:00 | Terminal: `pytest -n 4`, then `docs/evaluation.md` | What was measured, on which data, and where it is weak |
 | 6:45 | | Known limits and what you would do next |

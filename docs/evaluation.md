@@ -14,8 +14,9 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | Readable documents processed (success rate) | **116 of 116**, failure rate 0% |
 | Damaged or empty files refused with a reason | 5 of 5 |
 | Planted mistakes found | 20 of 20 |
-| 1,000-page digital PDF | 5.27 s, 100.0% of fields correct |
-| 1,000-page scanned PDF | 129.1 s, 99.1% of fields correct |
+| 1,000-page digital PDF | 7.26 s, 100.0% of fields correct |
+| 1,000-page scanned PDF | 167.33 s, 99.1% of fields correct |
+| Cross-verification, 200 invoices | PDF-PDF and PDF-Excel: all planted differences found, see [below](#cross-verification) |
 
 **The weak spot is poor scans:** 80.2% of fields. What is lost there is mostly left empty and flagged, not wrong.
 
@@ -25,15 +26,15 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 
 | Type | Documents | Perfect | Fields correct | Missing | Wrong | Median time |
 |---|---|---|---|---|---|---|
-| PDF, digital | 38 | 38 | 100.0% | 0.0% | 0.0% | 0.7 s |
-| Scan or photo, good quality | 25 | 25 | 100.0% | 0.0% | 0.0% | 2.33 s |
-| Scan or photo, poor quality | 24 | 9 | 80.2% | 17.2% | 2.6% | 12.44 s |
-| Excel and CSV | 9 | 9 | 100.0% | 0.0% | 0.0% | 0.04 s |
-| Planted mistakes | 20 | 20 | 100.0% | 0.0% | 0.0% | 16.41 s |
-| **All** | 116 | 101 | 97.9% | 1.9% | 0.3% | 2.76 s |
+| PDF, digital | 38 | 38 | 100.0% | 0.0% | 0.0% | 0.65 s |
+| Scan or photo, good quality | 25 | 25 | 100.0% | 0.0% | 0.0% | 2.4 s |
+| Scan or photo, poor quality | 24 | 9 | 80.2% | 17.2% | 2.6% | 12.06 s |
+| Excel and CSV | 9 | 9 | 100.0% | 0.0% | 0.0% | 0.05 s |
+| Planted mistakes | 20 | 20 | 100.0% | 0.0% | 0.0% | 16.54 s |
+| **All** | 116 | 101 | 97.9% | 1.9% | 0.3% | 2.74 s |
 
 The time is measured from the start of processing while 121 files compete for 6 workers, so it includes waiting
-for other files. That is why the simple PDFs with planted mistakes seem slow here. All 121 files together took 21.7 s.
+for other files. That is why the simple PDFs with planted mistakes seem slow here. All 121 files together took 22.1 s.
 
 ## By field
 
@@ -53,11 +54,11 @@ for other files. That is why the simple PDFs with planted mistakes seem slow her
 
 | Dataset | Files read | Fields correct | Missing | Wrong | Wrong and not flagged | Total time |
 |---|---|---|---|---|---|---|
-| **fresh**: unseen | 116 | 97.9% | 1.9% | 0.3% | 0 | 21.7 s |
+| **fresh**: unseen | 116 | 97.9% | 1.9% | 0.3% | 0 | 22.1 s |
 | **public-test**: unseen | 26 | 97.8% | 0.0% | 2.2% | 1 | 7.4 s |
-| holdout: unseen at first, then used for two fixes | 116 | 97.8% | 1.9% | 0.3% | 1 | 26.8 s |
-| synthetic: used for tuning | 116 | 98.2% | 1.0% | 0.8% | 1 | 25.3 s |
-| large: 2 files, 2,000 pages, used for one fix | 2 | 99.5% | 0.2% | 0.3% | 0 | 154.4 s |
+| holdout: unseen at first, then used for two fixes | 116 | 97.8% | 1.9% | 0.3% | 1 | 26.7 s |
+| synthetic: used for tuning | 116 | 98.2% | 1.0% | 0.8% | 1 | 26.3 s |
+| large: 2 files, 2,000 pages, used for one fix | 2 | 99.5% | 0.4% | 0.1% | 0 | 189.2 s |
 
 - **Synthetic sets** (`fresh`, `holdout`, `synthetic`): 121 files with 222 invoices each, different random content. Four page
   layouts as digital PDF, good scan and poor scan (rotation, blur, noise, low resolution), plus Excel, CSV, multi-page
@@ -66,13 +67,26 @@ for other files. That is why the simple PDFs with planted mistakes seem slow her
   [invoices-donut-data-v1](https://huggingface.co/datasets/katanaml-org/invoices-donut-data-v1) (MIT).
 - The first run on `synthetic`, before any tuning, gave 93.4%. Part of that gap was a mistake in the generator (missing € signs).
 
+## Cross-verification
+
+One PDF with 200 invoices was compared with three copies in another order. Each copy had 10 changed totals, 5 invoices left out
+and 5 added.
+
+| Compared with | Planted differences found | Identical invoices reported as different | Time to compare |
+|---|---|---|---|
+| PDF, other layouts | 20 of 20 | 0 of 185 | 0.17 s |
+| Scanned PDF | 20 of 20 | 9 of 185 | 0.2 s |
+| Excel register | 20 of 20 | 0 of 185 | 0.11 s |
+
+The false alarms on scans are misread digits and dates, mostly in line items. They show both values, so a person can tell.
+
 ## Errors worth knowing
 - **Good and poor scans:** single letters in names (`Harcourt Hotels Lid`), and faint amounts that are left empty.
 - **Public set:** of 4 wrong values, the one not flagged is a label error (the label gives a tax ID as the supplier). Another is probably one
   too: the label's total is 1579929.37 where 157929.37 was read.
 - **Too many flags:** 2 of 187 fully correct invoices were flagged anyway in the fresh set, both for a misread line amount or unit price.
-- **Duplicates:** the flag goes to whichever copy is processed second. In the `synthetic` run that was once the original,
-  so it counts as 19 of 20 there although the pair was found.
+- **Duplicates:** the flag goes to whichever copy is processed second. Now and then that is the original. The pair is still
+  found, but the run then counts one planted mistake as missed, as happened once on `synthetic` (19 of 20).
 
 ## How far these numbers can be trusted
 - The synthetic documents and the rules have the same author. Real invoices are more varied, so expect lower accuracy.
@@ -87,6 +101,7 @@ for other files. That is why the simple PDFs with planted mistakes seem slow her
 .venv/bin/python -m eval.run fresh
 .venv/bin/python -m eval.generate --large                            # about 4 minutes, 400 MB
 .venv/bin/python -m eval.run large                                   # about 3 minutes
+.venv/bin/python -m eval.crosscheck                                  # about 1 minute
 ```
 
 Run one at a time, as they share a database. For the public set, save the dataset's test split as

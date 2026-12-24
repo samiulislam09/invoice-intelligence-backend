@@ -1,10 +1,10 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **168 passed**, none failed or skipped, 21 s.
+25 December 2026, `python -m pytest -n 6`: **170 passed**, none failed or skipped, 22 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves.
 
-<details><summary><code>tests/test_api.py</code>: 31 passed</summary>
+<details><summary><code>tests/test_api.py</code>: 32 passed</summary>
 
 - `test_approve`
 - `test_bad_corrections_are_refused[body0]`
@@ -17,6 +17,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_clear_invoices_never_reach_gemini`
 - `test_correcting_a_value_revalidates_and_keeps_history`
 - `test_corrupted_pdf_fails_with_a_reason_and_can_be_reprocessed`
+- `test_crosscheck_pdf_with_pdf`
 - `test_crosscheck_pdf_with_spreadsheet`
 - `test_duplicate_invoice_is_flagged_and_cleared_when_the_other_is_deleted`
 - `test_every_format_from_upload_to_result`
@@ -40,7 +41,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_extraction.py</code>: 55 passed</summary>
+<details><summary><code>tests/test_extraction.py</code>: 56 passed</summary>
 
 - `test_a_letter_is_not_an_invoice`
 - `test_ambiguous_date_is_not_guessed`
@@ -57,6 +58,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_amounts[250.00 EUR-False-250.00]`
 - `test_amounts[USD 5-False-5]`
 - `test_amounts[\xa31,200-False-1200]`
+- `test_an_address_is_not_taken_for_a_lost_name`
 - `test_columns_at_different_heights_are_not_mixed`
 - `test_currency`
 - `test_dates[03/14/2026]`

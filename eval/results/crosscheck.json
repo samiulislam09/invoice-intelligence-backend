@@ -1,0 +1,161 @@
+{
+ "invoices": 200,
+ "seed": 20261227,
+ "gemini": false,
+ "comparisons": {
+  "received.pdf": {
+   "planted": 20,
+   "planted_found": 20,
+   "identical": 185,
+   "false_alarms": 0,
+   "not_in_truth": [],
+   "seconds": 0.17,
+   "wrong": []
+  },
+  "received-scan.pdf": {
+   "planted": 20,
+   "planted_found": 20,
+   "identical": 185,
+   "false_alarms": 9,
+   "not_in_truth": [],
+   "seconds": 0.2,
+   "wrong": [
+    {
+     "invoice": "C-0021",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Site inspection, 39 x 72.75 = 2837.25",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Site inspection, 39 x 12.15 = 2837.25"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0044",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Office chair, black, 36 x 194.77 = 7011.72",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Office chair, black, 36 x 194.77 = 1.01"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0048",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "missing",
+       "left": "2025-04-30",
+       "field": "invoice_date",
+       "label": "Invoice date",
+       "right": null
+      }
+     ]
+    },
+    {
+     "invoice": "C-0060",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Site inspection, 14 x 460.63 = 6448.82",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Site inspection, 14 x 460.63 = 6.45"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0108",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Cleaning service, 29 x 252.68 = 7327.72",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Cleaning service, 29 x 252.68 = 18212.00"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0112",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Software licence, 28 x 158.62 = 4441.36",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Software licence, 28 x 158.62 = 4.44"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0113",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Hydraulic hose, 16 x 451.57 = 7225.12",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Hydraulic hose, 16 x 451.57 = 13225142.00"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0130",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Printer toner, 23 x 111.57 = 2566.11",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Printer toner, 23 x 7 = 2566.11"
+      }
+     ]
+    },
+    {
+     "invoice": "C-0184",
+     "expected": "match",
+     "got": "mismatch",
+     "differences": [
+      {
+       "kind": "different",
+       "left": "Catering for 20 people, 27 x 316.37 = 8541.99",
+       "field": "line_items",
+       "label": "Line item",
+       "right": "Catering for 20 people, 20 x 316.37 = 8541.99"
+      }
+     ]
+    }
+   ]
+  },
+  "register.xlsx": {
+   "planted": 20,
+   "planted_found": 20,
+   "identical": 185,
+   "false_alarms": 0,
+   "not_in_truth": [],
+   "seconds": 0.11,
+   "wrong": []
+  }
+ }
+}

@@ -161,6 +161,13 @@ def test_supplier_of_an_enlarged_scan():
     assert invoice.get("supplier_name") == "Halden & Frost GmbH"
 
 
+def test_an_address_is_not_taken_for_a_lost_name(tmp_path):
+    (invoice,) = from_pdf(tmp_path, {"customer": ""})
+    assert invoice.get("customer_name") is None and invoice.get("total") == D("220.00")
+    (invoice,) = from_pdf(tmp_path, {"customer": "7 Seas Trading Ltd"})
+    assert invoice.get("customer_name") == "7 Seas Trading Ltd"
+
+
 def test_a_letter_is_not_an_invoice(tmp_path):
     doc = pymupdf.open()
     doc.new_page().insert_text((50, 80), "Dear customer, thank you for visiting our office last week.")

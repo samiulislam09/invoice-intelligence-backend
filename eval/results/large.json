@@ -5,8 +5,8 @@
  "gemini": false,
  "machine": "Darwin x86_64, 16 threads",
  "dataset_sha256": "7a7e9f68b1ebdcab",
- "upload_seconds": 2.63,
- "seconds_until_everything_done": 154.4,
+ "upload_seconds": 2.93,
+ "seconds_until_everything_done": 189.2,
  "unexpected_failures": 0,
  "unreadable_files": 0,
  "unreadable_files_refused": 0,
@@ -94,8 +94,8 @@
      "of": 4048
     }
    },
-   "seconds_median": 5.27,
-   "seconds_max": 5.27
+   "seconds_median": 7.26,
+   "seconds_max": 7.26
   },
   "1,000 pages, scanned": {
    "documents": 1,
@@ -104,9 +104,9 @@
    "invoices": 1000,
    "pages": 1000,
    "field_accuracy": 0.9908,
-   "missing_rate": 0.0036,
-   "wrong_rate": 0.0056,
-   "wrong_values_flagged": 45,
+   "missing_rate": 0.0071,
+   "wrong_rate": 0.0021,
+   "wrong_values_flagged": 17,
    "wrong_values_not_flagged": 0,
    "missing_values_not_flagged": 0,
    "fields": {
@@ -134,8 +134,8 @@
     "customer_name": {
      "accuracy": 0.954,
      "correct": 954,
-     "missing": 3,
-     "wrong": 43,
+     "missing": 31,
+     "wrong": 15,
      "of": 1000
     },
     "currency": {
@@ -174,8 +174,8 @@
      "of": 4048
     }
    },
-   "seconds_median": 129.1,
-   "seconds_max": 129.1
+   "seconds_median": 167.33,
+   "seconds_max": 167.33
   }
  },
  "all": {
@@ -185,9 +185,9 @@
   "invoices": 2000,
   "pages": 2000,
   "field_accuracy": 0.9954,
-  "missing_rate": 0.0018,
-  "wrong_rate": 0.0028,
-  "wrong_values_flagged": 45,
+  "missing_rate": 0.0036,
+  "wrong_rate": 0.0011,
+  "wrong_values_flagged": 17,
   "wrong_values_not_flagged": 0,
   "missing_values_not_flagged": 0,
   "fields": {
@@ -215,8 +215,8 @@
    "customer_name": {
     "accuracy": 0.977,
     "correct": 1954,
-    "missing": 3,
-    "wrong": 43,
+    "missing": 31,
+    "wrong": 15,
     "of": 2000
    },
    "currency": {
@@ -255,15 +255,15 @@
     "of": 8096
    }
   },
-  "seconds_median": 67.18,
-  "seconds_max": 129.1
+  "seconds_median": 87.3,
+  "seconds_max": 167.33
  },
  "misses": [
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -317,7 +317,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -378,7 +378,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -404,14 +404,14 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -425,7 +425,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -470,7 +470,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -491,7 +491,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -512,7 +512,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -540,7 +540,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Fairview School District",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -562,14 +562,14 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Acme Retail Inc",
-   "got": "12 Market Street",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Harcourt Hotels Ltd",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -747,7 +747,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -817,21 +817,21 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Pinecrest Dental",
-   "got": "480 Harbour Road",
+   "got": null,
    "flagged": true
   },
   {
@@ -878,14 +878,14 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -927,7 +927,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -970,7 +970,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Acme Retail Inc",
-   "got": "12 Market Street",
+   "got": null,
    "flagged": true
   },
   {
@@ -1064,7 +1064,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Pinecrest Dental",
-   "got": "480 Harbour Road",
+   "got": null,
    "flagged": true
   },
   {
@@ -1089,7 +1089,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -1125,14 +1125,14 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Lumen Studio",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -1165,7 +1165,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -1191,7 +1191,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
@@ -1249,7 +1249,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Oakfield Properties",
-   "got": "35 Station Lane",
+   "got": null,
    "flagged": true
   },
   {
@@ -1340,7 +1340,7 @@
    "file": "scanned-1000-pages.pdf",
    "field": "customer_name",
    "expected": "Stonehill Law LLP",
-   "got": "7 Elm Court",
+   "got": null,
    "flagged": true
   },
   {
