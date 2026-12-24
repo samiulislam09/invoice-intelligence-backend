@@ -1,0 +1,302 @@
+import json
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app import jobs, pipeline
+from app.api.security import BodyLimit
+from app.config import settings
+from app.db import tx
+from app.extract import llm
+
+from .samples import image_bytes, invoice_image, pdf_bytes, scanned_pdf
+
+
+def upload(client, *files):
+    r = client.post("/api/documents", files=[("files", f) for f in files])
+    assert r.status_code == 202, r.text
+    return r.json()
+
+
+def process(client, work, name="a.pdf", data=None):
+    (result,) = upload(client, (name, pdf_bytes() if data is None else data))
+    work()
+    return result["document_id"]
+
+
+def invoices(client, document_id):
+    return client.get(f"/api/documents/{document_id}/result").json()["invoices"]
+
+
+# ---- access
+
+
+@pytest.mark.parametrize("key", ["", "wrong"])
+def test_requests_need_the_api_key(client, key):
+    assert client.get("/api/documents", headers={"X-API-Key": key}).status_code == 401
+    assert client.get("/health", headers={"X-API-Key": ""}).status_code == 200
+
+
+# ---- upload to result
+
+
+def test_every_format_from_upload_to_result(client, work):
+    csv = b"Invoice No,Invoice Date,Supplier,Customer,Currency,Net,VAT,Total\nC-1,2026-01-31,Foo Ltd,Acme,EUR,10.00,2.00,12.00\n"
+    results = upload(
+        client,
+        ("digital.pdf", pdf_bytes({"number": "D-100"})),
+        ("scan.pdf", scanned_pdf(invoice_image(number="S-2002"))),
+        ("photo.jpg", image_bytes(invoice_image(number="P-3003"), "JPEG", quality=85)),
+        ("register.csv", csv),
+    )
+    assert [r["status"] for r in results] == ["queued"] * 4
+    work()
+    found = {r["filename"]: invoices(client, r["document_id"])[0] for r in results}
+    assert {k: v["invoice_number"] for k, v in found.items()} == {
+        "digital.pdf": "D-100", "scan.pdf": "S-2002", "photo.jpg": "P-3003", "register.csv": "C-1"}  # fmt: skip
+    pdf = found["digital.pdf"]
+    assert pdf["total"] == "220.00" and pdf["invoice_date"] == "2026-03-14" and len(pdf["line_items"]) == 3
+    assert pdf["evidence"]["total"]["page"] == 1 and pdf["status"] == "valid"
+    listing = client.get("/api/documents", params={"q": "SCAN"}).json()
+    assert listing["total"] == 1 and listing["documents"][0]["pages_done"] == 1
+
+
+def test_progress_and_history(client, work):
+    (r,) = upload(client, ("long.pdf", pdf_bytes(*[{"number": f"L-{n}"} for n in range(25)])))
+    url = f"/api/documents/{r['document_id']}"
+    assert client.get(url).json()["status"] == "queued"
+    work(2)  # ingest and the first batch of pages
+    half = client.get(url).json()
+    assert (half["status"], half["pages_done"], half["page_count"]) == ("processing", 10, 25)
+    work()
+    done = client.get(url).json()
+    assert done["pages_done"] == 25 and done["invoice_count"] == 25
+    assert [e["stage"] for e in done["events"]] == ["extract", "ingest", "upload"]
+
+
+def test_bad_files_do_not_affect_good_ones(client, work):
+    results = upload(
+        client, ("ok.pdf", pdf_bytes()), ("empty.pdf", b""), ("virus.exe", b"MZ\x00"), ("../../etc/x.pdf", pdf_bytes({}))
+    )
+    assert [r["status"] for r in results] == ["queued", "rejected", "rejected", "queued"]
+    assert results[3]["filename"] == "x.pdf"
+    assert results[1]["message"] == "The file is empty."
+
+
+def test_same_file_is_not_processed_twice(client, work):
+    data = pdf_bytes()
+    first = process(client, work, data=data)
+    (again,) = upload(client, ("copy.pdf", data))
+    assert again["status"] == "duplicate" and again["document_id"] == first
+    assert work() == 0
+
+
+def test_upload_size_limit(client, monkeypatch):
+    before = set(settings.files_dir.glob("*"))
+    monkeypatch.setattr(settings, "max_upload_mb", 0)
+    (r,) = upload(client, ("a.pdf", pdf_bytes()))
+    assert r["status"] == "rejected" and "larger than" in r["message"]
+    assert set(settings.files_dir.glob("*")) == before  # nothing is left behind
+
+
+@pytest.mark.parametrize("chunked", [False, True])
+def test_oversized_request_is_cut_off(chunked):
+    app = FastAPI()
+    app.add_middleware(BodyLimit, max_bytes=1000)
+
+    @app.post("/")
+    def receive(body: dict):
+        return "ok"
+
+    body = b'{"a":"' + b"x" * 5000 + b'"}'
+    content = iter([body[:600], body[600:]]) if chunked else body
+    r = TestClient(app).post("/", content=content, headers={"content-type": "application/json"})
+    assert r.status_code == 413
+
+
+# ---- failures
+
+
+def test_corrupted_pdf_fails_with_a_reason_and_can_be_reprocessed(client, work):
+    document = process(client, work, data=b"%PDF-1.4 broken")
+    body = client.get(f"/api/documents/{document}").json()
+    assert body["status"] == "failed" and "corrupted" in body["error"]
+    pipeline.file_path(document).write_bytes(pdf_bytes())
+    assert client.post(f"/api/documents/{document}/reprocess").status_code == 202
+    work()
+    assert client.get(f"/api/documents/{document}").json()["status"] == "completed"
+
+
+def test_one_failing_batch_loses_only_its_pages(client, work, monkeypatch):
+    real = pipeline.read_pages
+
+    def flaky(path, kind, first, last):
+        if first == 11:
+            raise RuntimeError("boom")
+        return real(path, kind, first, last)
+
+    monkeypatch.setattr(pipeline, "read_pages", flaky)
+    monkeypatch.setattr(jobs, "retry", _retry_now(jobs.retry))
+    document = process(client, work, data=pdf_bytes(*[{"number": f"L-{n}"} for n in range(25)]))
+    body = client.get(f"/api/documents/{document}").json()
+    assert body["status"] == "needs_review" and body["invoice_count"] == 15
+    assert body["error"] == "10 of 25 pages could not be read: 11-20."
+
+
+def _retry_now(real):
+    return lambda job, delay, error, count_attempt=True: real(job, 0, error, count_attempt)
+
+
+def test_job_of_a_dead_worker_is_taken_over_and_counted_once(client, work):
+    (r,) = upload(client, ("a.pdf", pdf_bytes()))
+    work(1)
+    lost = jobs.claim()  # a worker takes the page job and dies
+    assert lost["type"] == "pages" and jobs.claim() is None
+    with tx() as conn:
+        conn.execute("UPDATE jobs SET lease_until = now() - interval '1 second' WHERE id = %s", (lost["id"],))
+    work()
+    pipeline.run_job(lost)  # it was only slow and finishes after all
+    body = client.get(f"/api/documents/{r['document_id']}").json()
+    assert (body["pages_done"], body["invoice_count"]) == (1, 1)
+
+
+def test_results_of_an_old_run_are_dropped(client, work):
+    (r,) = upload(client, ("a.pdf", pdf_bytes()))
+    work(1)
+    old = jobs.claim()
+    client.post(f"/api/documents/{r['document_id']}/reprocess")
+    pipeline.run_job(old)
+    assert client.get(f"/api/documents/{r['document_id']}").json()["pages_done"] == 0
+    work()
+    assert client.get(f"/api/documents/{r['document_id']}").json()["status"] == "completed"
+
+
+# ---- review
+
+
+def test_duplicate_invoice_is_flagged_and_cleared_when_the_other_is_deleted(client, work):
+    first = process(client, work, "one.pdf", pdf_bytes({}))
+    second = process(client, work, "two.pdf", pdf_bytes({"customer": "Someone Else"}))
+    (inv,) = invoices(client, second)
+    assert inv["status"] == "needs_review"
+    assert [i["code"] for i in inv["issues"]] == ["duplicate_invoice"] and "one.pdf" in inv["issues"][0]["message"]
+    assert client.delete(f"/api/documents/{first}").status_code == 204
+    assert client.get(f"/api/documents/{second}").json()["status"] == "completed"
+    assert client.get(f"/api/documents/{first}").status_code == 404 and not pipeline.file_path(first).exists()
+
+
+def test_correcting_a_value_revalidates_and_keeps_history(client, work):
+    document = process(client, work, data=pdf_bytes({"total": "999.00"}))
+    (inv,) = invoices(client, document)
+    assert {i["code"] for i in inv["issues"]} == {"total_mismatch"}
+    r = client.patch(f"/api/invoices/{inv['id']}", json={"total": "220.00"})
+    assert r.status_code == 200 and r.json()["status"] == "valid" and r.json()["evidence"]["total"]["source"] == "manual"
+    history = client.get(f"/api/invoices/{inv['id']}").json()["corrections"]
+    assert [(h["field"], h["old_value"], h["new_value"]) for h in history] == [("total", "999.00", "220.00")]
+    assert client.get(f"/api/documents/{document}").json()["status"] == "completed"
+
+
+def test_choosing_a_date_reading(client, work):
+    (inv,) = invoices(client, process(client, work, data=pdf_bytes({"date": "03/04/2026"})))
+    assert inv["invoice_date"] is None and inv["evidence"]["invoice_date"]["options"] == ["2026-04-03", "2026-03-04"]
+    fixed = client.patch(f"/api/invoices/{inv['id']}", json={"invoice_date": "2026-04-03"}).json()
+    assert fixed["status"] == "valid"
+
+
+@pytest.mark.parametrize(
+    "body", [{"total": "abc"}, {"currency": "euro"}, {"status": "approved"}, {"total": "1.234"}, {"invoice_number": ""}]
+)
+def test_bad_corrections_are_refused(client, work, body):
+    (inv,) = invoices(client, process(client, work))
+    assert client.patch(f"/api/invoices/{inv['id']}", json=body).status_code == 422
+
+
+def test_approve(client, work):
+    document = process(client, work, data=pdf_bytes({"total": "999.00"}))
+    (inv,) = invoices(client, document)
+    assert client.post(f"/api/invoices/{inv['id']}/approve").json()["status"] == "approved"
+    assert client.get(f"/api/documents/{document}").json()["status"] == "completed"
+
+
+# ---- pages and cross-verification
+
+
+def test_page_text_image_and_download(client, work):
+    data = pdf_bytes()
+    url = f"/api/documents/{process(client, work, data=data)}"
+    assert "INV-2041" in client.get(f"{url}/pages").json()[0]["text"]
+    assert client.get(f"{url}/pages/1/image").content.startswith(b"\x89PNG")
+    assert client.get(f"{url}/pages/9/image").status_code == 404
+    download = client.get(f"{url}/file")
+    assert download.content == data and "attachment" in download.headers["content-disposition"]
+
+
+def test_crosscheck_pdf_with_spreadsheet(client, work):
+    pdf = process(client, work, data=pdf_bytes({"number": "A-100"}, {"number": "A-200"}))
+    csv = b"Invoice No,Supplier,Total\nA-100,Northwind Supplies,220.00\nA-200,Northwind Supplies,230.00\nA-300,Northwind Supplies,1.00\n"
+    sheet = process(client, work, "r.csv", csv)
+    r = client.post("/api/crosschecks", json={"left_document_id": pdf, "right_document_id": sheet})
+    assert r.status_code == 201 and r.json()["summary"] == {"match": 1, "mismatch": 1, "left_only": 0, "right_only": 1}
+    assert client.get(f"/api/crosschecks/{r.json()['id']}").json()["results"][0]["differences"][0]["delta"] == "10.00"
+    same = client.post("/api/crosschecks", json={"left_document_id": pdf, "right_document_id": pdf})
+    assert same.status_code == 422
+
+
+# ---- Gemini step
+
+
+def gemini(monkeypatch, handler):
+    monkeypatch.setattr(settings, "gemini_api_key", "k")
+    monkeypatch.setattr(jobs, "retry", _retry_now(jobs.retry))
+    fake = httpx.Client(transport=httpx.MockTransport(handler))
+    real = llm.ask
+    monkeypatch.setattr(llm, "ask", lambda requests: real(requests, fake))
+
+
+def reply(request, **fields):
+    prompt = json.loads(request.content)["input"][1]["text"]
+    document = {
+        "id": prompt.split('"')[1],
+        "line_items": [],
+        **{k: {"value": v, "quote": q, "page": 1} for k, (v, q) in fields.items()},
+    }
+    text = json.dumps({"documents": [document]})
+    return httpx.Response(200, json={"steps": [{"type": "model_output", "content": [{"type": "text", "text": text}]}]})
+
+
+def test_gemini_fills_a_gap(client, work, monkeypatch):
+    # "Order ref" is not a label the rules know.
+    gemini(monkeypatch, lambda r: reply(r, invoice_number=("ZX-9", "ZX-9"), customer_name=("Invented Corp", "Invented Corp")))
+    document = process(client, work, data=pdf_bytes({"number": "", "supplier": "Order ref ZX-9"}))
+    (inv,) = invoices(client, document)
+    assert inv["invoice_number"] == "ZX-9" and inv["evidence"]["invoice_number"]["source"] == "llm"
+    assert inv["customer_name"] == "Acme Retail Inc"
+    assert client.get(f"/api/documents/{document}").json()["llm_status"] == "done"
+
+
+def test_clear_invoices_never_reach_gemini(client, work, monkeypatch):
+    gemini(monkeypatch, lambda r: pytest.fail("called"))
+    assert client.get(f"/api/documents/{process(client, work)}").json()["llm_status"] == "none"
+
+
+def test_gemini_outage_keeps_the_rule_results(client, work, monkeypatch):
+    gemini(monkeypatch, lambda r: httpx.Response(503))
+    document = process(client, work, data=pdf_bytes({"number": ""}))
+    body = client.get(f"/api/documents/{document}").json()
+    assert body["llm_status"] == "failed" and body["status"] == "needs_review"
+    assert invoices(client, document)[0]["total"] == "220.00"
+
+
+def test_gemini_daily_quota(client, work, monkeypatch):
+    gemini(monkeypatch, lambda r: pytest.fail("called"))
+    monkeypatch.setattr(settings, "llm_requests_per_day", 0)
+    document = process(client, work, data=pdf_bytes({"number": ""}))
+    assert client.get(f"/api/documents/{document}").json()["llm_status"] == "skipped"
+
+
+def test_gemini_minute_limit(client, monkeypatch):
+    monkeypatch.setattr(settings, "llm_requests_per_minute", 2)
+    assert [jobs.reserve_llm_call() == 0 for _ in range(3)] == [True, True, False]
+    assert 1 <= jobs.reserve_llm_call() <= 60

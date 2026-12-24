@@ -32,11 +32,9 @@ CREATE TABLE IF NOT EXISTS pages (
   ocr_confidence real,
   error          text,
   tsv            tsvector GENERATED ALWAYS AS (to_tsvector('simple', left(text, 200000))) STORED,
-  embedding      vector(384),
   UNIQUE (document_id, page_no)
 );
 CREATE INDEX IF NOT EXISTS pages_tsv_idx ON pages USING gin (tsv);
-CREATE INDEX IF NOT EXISTS pages_embedding_idx ON pages USING hnsw (embedding vector_cosine_ops);
 
 CREATE TABLE IF NOT EXISTS invoices (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),

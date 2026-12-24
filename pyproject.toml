@@ -34,4 +34,4 @@ line-length = 130
 
 [tool.ruff.lint]
 select = ["E", "F", "B", "I"]
-per-file-ignores = {"tests/*" = ["E501"], "app/extract/sheets.py" = ["E501"]}
+per-file-ignores = {"app/search.py" = ["E501"], "app/api/documents.py" = ["E501"], "tests/*" = ["E501"], "app/extract/sheets.py" = ["E501"]}

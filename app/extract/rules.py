@@ -578,7 +578,7 @@ def split_invoices(pages: list[Page]) -> list[list[Page]]:
     """Group pages of a long file into invoices."""
     groups: list[list[Page]] = []
     current_number = None
-    seen_total = False
+    seen_total = anchored = False  # anchored: the group already looks like an invoice
     for page in pages:
         found = find_number(page)
         number = found.value if found and found.confidence >= 0.6 else None
@@ -587,18 +587,19 @@ def split_invoices(pages: list[Page]) -> list[list[Page]]:
         has_total = any((hit := amount_label(c.text)) and hit[0] == "total" for line in page.lines for c in line.cells)
         dated = bool(DATE_LABEL.search(page.text))
         if number:
-            starts = not _same_number(number, current_number) if current_number else bool(groups and seen_total)
+            starts = not _same_number(number, current_number) if current_number else seen_total or not anchored
         else:
             starts = seen_total and has_total and dated
         if page_index == 1 and groups and (number is None or not _same_number(number, current_number)):
             starts = True
         if not groups or starts:
             groups.append([page])
-            current_number, seen_total = number, has_total
+            current_number, seen_total, anchored = number, has_total, bool(number or has_total or dated)
         else:
             groups[-1].append(page)
             current_number = current_number or number
             seen_total = seen_total or has_total
+            anchored = anchored or bool(number or has_total or dated)
     return groups
 
 

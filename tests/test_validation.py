@@ -83,7 +83,7 @@ def test_keys():
 
 
 def row(items=(), **changes) -> dict:
-    base = {"id": uuid.uuid4(), "page_from": 1, "discount": None, "shipping": None} | GOOD | changes
+    base = {"id": uuid.uuid4(), "seq": 1, "page_from": 1, "discount": None, "shipping": None} | GOOD | changes
     return base | {"items": [{"description": d, "quantity": q, "unit_price": p, "amount": a} for d, q, p, a in items]}
 
 

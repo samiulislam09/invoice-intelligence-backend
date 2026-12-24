@@ -15,9 +15,11 @@ TOLERANCE = Decimal("0.02")
 def compare(left: list[dict], right: list[dict]) -> dict:
     """Each invoice is a row of `invoices` plus `items`. Every invoice appears exactly once in the result."""
     pairs, left_only, right_only = _match(left, right)
+    # A register without a date column is not missing the date of every invoice.
+    shared = {f for f in COMPARED if any(a[f] is not None for a in left) and any(b[f] is not None for b in right)}
     results = []
     for a, b, matched_by in pairs:
-        differences = _differences(a, b)
+        differences = _differences(a, b, shared)
         results.append(
             {
                 "status": "mismatch" if differences else "match",
@@ -94,15 +96,14 @@ def _same_name(a: str | None, b: str | None) -> bool:
     return bool(ka and kb) and fuzz.ratio(ka, kb) >= 88
 
 
-def _differences(a: dict, b: dict) -> list[dict]:
+def _differences(a: dict, b: dict, shared: set[str]) -> list[dict]:
     out = []
     for name in COMPARED:
         x, y = a[name], b[name]
         if x is None and y is None:
             continue
         if x is None or y is None:
-            # Registers rarely hold every column: absence is worth showing only for the key facts.
-            if name in ("invoice_number", "invoice_date", "total"):
+            if name in shared and name in ("invoice_number", "invoice_date", "total"):
                 out.append(_difference(name, x, y, "missing"))
             continue
         if name == "invoice_number":
@@ -162,4 +163,4 @@ def _plain(value):
 
 
 def _brief(row: dict) -> dict:
-    return {"id": str(row["id"]), "page": row["page_from"], **{f: _plain(row[f]) for f in COMPARED}}
+    return {"id": str(row["id"]), "seq": row["seq"], "page": row["page_from"], **{f: _plain(row[f]) for f in COMPARED}}

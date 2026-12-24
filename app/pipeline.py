@@ -1,0 +1,273 @@
+"""What each job does. ingest -> pages (in parallel) -> extract -> enrich (only if needed)."""
+
+import logging
+from pathlib import Path
+
+from . import jobs
+from .config import settings
+from .db import log_event, tx
+from .extract import llm
+from .extract.rules import Page, extract_document
+from .extract.sheets import extract_sheet
+from .extract.types import Invoice
+from .reading.errors import UnreadableFile
+from .reading.layout import PageLayout, pack_rows, unpack_rows
+from .reading.pdf import count_pages, read_pages, render_page
+from .reading.sheets import read_sheets
+from .store import check_invoice, insert_invoice, load_invoice, refresh_document_status, write_invoice
+
+log = logging.getLogger("docintel")
+SHEETS = ("xlsx", "xls", "csv")
+ROWS_PER_PAGE = 500
+MAX_PAGES_FOR_IMAGES = 2
+
+
+def file_path(document_id) -> Path:
+    return settings.files_dir / str(document_id)
+
+
+def run_job(job: dict) -> None:
+    """Run one claimed job. Failures are recorded on the job and the document."""
+    if job["attempts"] > settings.job_max_attempts:
+        _give_up(job, job["error"] or "The worker stopped unexpectedly while processing this part.")
+        return
+    try:
+        HANDLERS[job["type"]](job)
+    except jobs.StaleJob:
+        pass
+    except UnreadableFile as e:
+        _give_up(job, str(e))
+    except Exception as e:
+        log.exception("job %s (%s) failed", job["id"], job["type"])
+        if job["attempts"] >= settings.job_max_attempts:
+            _give_up(job, f"Unexpected error: {type(e).__name__}")
+        else:
+            jobs.retry(job, 2 ** job["attempts"], type(e).__name__)
+
+
+def _give_up(job: dict, message: str) -> None:
+    try:
+        with tx() as conn:
+            jobs.finish(conn, job, "failed", message)
+            document_id = job["document_id"]
+            log_event(conn, document_id, job["type"], message)
+            if job["type"] == "pages":
+                # Lose these pages, not the whole document.
+                first, last = job["payload"]["first"], job["payload"]["last"]
+                rows = [(document_id, n, None, "failed", "", None, None, message) for n in range(first, last + 1)]
+                _store_pages(conn, job, rows)
+            elif job["type"] == "enrich":
+                conn.execute("UPDATE documents SET llm_status = 'failed' WHERE id = %s", (document_id,))
+            elif job["type"] in ("ingest", "extract"):
+                conn.execute(
+                    "UPDATE documents SET status = 'failed', error = %s, finished_at = now() WHERE id = %s",
+                    (message, document_id),
+                )
+    except jobs.StaleJob:
+        pass
+
+
+def _document(conn, job: dict) -> dict:
+    row = conn.execute("SELECT * FROM documents WHERE id = %s", (job["document_id"],)).fetchone()
+    if not row or row["run"] != job["run"]:
+        raise jobs.StaleJob
+    return row
+
+
+def _store_pages(conn, job: dict, rows: list[tuple]) -> None:
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO pages (document_id, page_no, label, method, text, layout, ocr_confidence, error)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            rows,
+        )
+    d = conn.execute(
+        "UPDATE documents SET pages_done = pages_done + %s WHERE id = %s RETURNING pages_done, page_count",
+        (len(rows), job["document_id"]),
+    ).fetchone()
+    if d["pages_done"] >= d["page_count"]:
+        jobs.enqueue(conn, job["document_id"], job["run"], "extract", priority=2)
+
+
+def ingest(job: dict) -> None:
+    with tx() as conn:
+        document = _document(conn, job)
+        conn.execute("UPDATE documents SET status = 'processing', started_at = now() WHERE id = %s", (document["id"],))
+    path, kind = file_path(document["id"]), document["kind"]
+
+    if kind in SHEETS:
+        rows, number = [], 0
+        for name, cells in read_sheets(path, kind, settings.max_sheet_rows):
+            for start in range(0, len(cells), ROWS_PER_PAGE):
+                chunk = cells[start : start + ROWS_PER_PAGE]
+                number += 1
+                text = "\n".join("\t".join(r) for r in chunk)
+                rows.append((document["id"], number, name, "sheet", text, pack_rows(chunk), None, None))
+        with tx() as conn:
+            jobs.finish(conn, job)
+            conn.execute("UPDATE documents SET page_count = %s WHERE id = %s", (number, document["id"]))
+            log_event(conn, document["id"], "ingest", f"Read {len({r[2] for r in rows})} sheet(s).")
+            _store_pages(conn, job, rows)
+        return
+
+    pages = count_pages(path, kind)
+    if pages > settings.max_pages:
+        raise UnreadableFile(f"The file has {pages:,} pages. The limit is {settings.max_pages:,}.")
+    size = settings.pages_per_job
+    priority = 3 if pages <= size else 5  # a 1,000-page file must not hold up a single receipt
+    with tx() as conn:
+        jobs.finish(conn, job)
+        conn.execute("UPDATE documents SET page_count = %s WHERE id = %s", (pages, document["id"]))
+        for first in range(1, pages + 1, size):
+            payload = {"first": first, "last": min(first + size - 1, pages)}
+            jobs.enqueue(conn, document["id"], job["run"], "pages", payload, priority)
+        log_event(conn, document["id"], "ingest", f"Found {pages:,} page(s).")
+
+
+def pages(job: dict) -> None:
+    with tx() as conn:
+        document = _document(conn, job)
+    results = read_pages(file_path(document["id"]), document["kind"], job["payload"]["first"], job["payload"]["last"])
+    rows = [
+        (document["id"], r.page_no, None, r.method, r.layout.text().replace("\x00", "") if r.layout else "",
+         r.layout.pack() if r.layout else None, r.ocr_confidence, r.error)
+        for r in results
+    ]  # fmt: skip
+    with tx() as conn:
+        jobs.finish(conn, job)
+        _store_pages(conn, job, rows)
+
+
+def extract(job: dict) -> None:
+    with tx() as conn:
+        document = _document(conn, job)
+        rows = conn.execute(
+            "SELECT page_no, label, method, layout FROM pages WHERE document_id = %s ORDER BY page_no", (document["id"],)
+        ).fetchall()
+    failed = [r["page_no"] for r in rows if r["method"] == "failed"]
+    if len(failed) == len(rows):
+        raise UnreadableFile("None of the pages could be read.")
+    invoices = _extract_sheets(rows) if document["kind"] in SHEETS else _extract_pages(rows)
+    found = len(invoices)
+    if not invoices:
+        invoices = [Invoice(1, rows[-1]["page_no"])]  # gives a person something to fill in
+
+    use_llm = bool(settings.gemini_api_key)
+    with tx() as conn:
+        jobs.finish(conn, job)
+        conn.execute("DELETE FROM invoices WHERE document_id = %s", (document["id"],))
+        unclear = []
+        for seq, invoice in enumerate(invoices, start=1):
+            invoice_id = insert_invoice(conn, document["id"], seq, invoice)
+            check_invoice(conn, invoice_id, invoice)
+            # A register holds exactly what its cells say; there is nothing for a model to find.
+            if document["kind"] not in SHEETS and llm.needs_llm(invoice, settings.review_confidence):
+                unclear.append(str(invoice_id))
+        error = f"{len(failed)} of {len(rows)} pages could not be read: {_ranges(failed)}." if failed else None
+        llm_status = "none" if not unclear else "pending" if use_llm else "skipped"
+        conn.execute(
+            "UPDATE documents SET error = %s, llm_status = %s, finished_at = now() WHERE id = %s",
+            (error, llm_status, document["id"]),
+        )
+        status = refresh_document_status(conn, document["id"])
+        log_event(conn, document["id"], "extract", f"Found {found} invoice(s). Status: {status.replace('_', ' ')}.")
+        if error:
+            log_event(conn, document["id"], "extract", error)
+        if use_llm:
+            step = settings.llm_invoices_per_request
+            for i in range(0, len(unclear), step):
+                jobs.enqueue(conn, document["id"], job["run"], "enrich", {"invoices": unclear[i : i + step]}, 6)
+        elif unclear:
+            log_event(conn, document["id"], "extract", f"{len(unclear)} invoice(s) were unclear. No Gemini key is set.")
+
+
+def _extract_pages(rows: list[dict]) -> list[Invoice]:
+    return extract_document([Page.of(r["page_no"], PageLayout.unpack(r["layout"])) for r in rows if r["layout"]])
+
+
+def _extract_sheets(rows: list[dict]) -> list[Invoice]:
+    sheets: dict[str, tuple[list, list]] = {}
+    for r in rows:
+        cells, starts = sheets.setdefault(r["label"], ([], []))
+        starts.append((r["page_no"], len(cells)))
+        cells.extend(unpack_rows(r["layout"]))
+    return [invoice for name, (cells, starts) in sheets.items() for invoice in extract_sheet(name, cells, starts)]
+
+
+def _ranges(numbers: list[int]) -> str:
+    out: list[list[int]] = []
+    for n in numbers:
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    text = ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in out[:10])
+    return text + (" and more" if len(out) > 10 else "")
+
+
+def enrich(job: dict) -> None:
+    wait = jobs.reserve_llm_call()
+    if wait > 0:
+        jobs.retry(job, wait, "Waiting for the Gemini rate limit.", count_attempt=False)
+        return
+    if wait < 0:
+        with tx() as conn:
+            jobs.finish(conn, job, "failed", "Daily Gemini quota used up.")
+            conn.execute("UPDATE documents SET llm_status = 'skipped' WHERE id = %s", (job["document_id"],))
+            log_event(conn, job["document_id"], "enrich", "Daily Gemini quota used up. Reprocess tomorrow to try again.")
+        return
+
+    requests, images = [], set()
+    with tx() as conn:
+        document = _document(conn, job)
+        for invoice_id in job["payload"]["invoices"]:
+            row = conn.execute("SELECT page_from, page_to FROM invoices WHERE id = %s", (invoice_id,)).fetchone()
+            if not row:
+                continue
+            found = conn.execute(
+                """SELECT page_no, text, ocr_confidence FROM pages
+                   WHERE document_id = %s AND page_no BETWEEN %s AND %s ORDER BY page_no""",
+                (document["id"], row["page_from"], row["page_to"]),
+            ).fetchall()
+            request = llm.Request(invoice_id, {p["page_no"]: p["text"] for p in found})
+            unsure = [p for p in found if p["ocr_confidence"] is not None and p["ocr_confidence"] < 0.75]
+            if unsure and len(found) <= MAX_PAGES_FOR_IMAGES:
+                request.image = render_page(file_path(document["id"]), document["kind"], unsure[0]["page_no"], 1600)
+                images.add(invoice_id)
+            requests.append(request)
+    try:
+        answers = llm.ask(requests) if requests else {}
+    except llm.LLMError as e:
+        if e.retry_after is not None and job["attempts"] < settings.job_max_attempts:
+            jobs.retry(job, e.retry_after, str(e))
+        else:
+            _give_up(job, str(e))
+        return
+
+    with tx() as conn:
+        jobs.finish(conn, job)
+        filled = 0
+        for request in requests:
+            answer = answers.get(request.id)
+            loaded = load_invoice(conn, request.id)
+            if not answer or not loaded:
+                continue
+            row, invoice = loaded
+            edited = conn.execute("SELECT 1 FROM corrections WHERE invoice_id = %s LIMIT 1", (request.id,)).fetchone()
+            if edited or row["status"] == "approved":
+                continue  # a person already worked on it
+            changed = llm.merge(invoice, answer, request.pages, settings.review_confidence, request.id in images)
+            filled += len(changed)
+            write_invoice(conn, request.id, invoice)
+            check_invoice(conn, request.id, invoice)
+        log_event(conn, document["id"], "enrich", f"Gemini checked {len(requests)} invoice(s) and filled {filled} field(s).")
+        left = conn.execute(
+            "SELECT 1 FROM jobs WHERE document_id = %s AND run = %s AND type = 'enrich' AND status IN ('queued','running')",
+            (document["id"], job["run"]),
+        ).fetchone()
+        if not left:
+            conn.execute("UPDATE documents SET llm_status = 'done' WHERE id = %s AND llm_status = 'pending'", (document["id"],))
+        refresh_document_status(conn, document["id"])
+
+
+HANDLERS = {"ingest": ingest, "pages": pages, "extract": extract, "enrich": enrich}
