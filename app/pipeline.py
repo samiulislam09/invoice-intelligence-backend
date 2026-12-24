@@ -221,7 +221,7 @@ def enrich(job: dict) -> None:
             log_event(conn, job["document_id"], "enrich", "Daily Gemini quota used up. Reprocess tomorrow to try again.")
         return
 
-    requests, images = [], set()
+    requests, images, scanned = [], set(), set()
     with tx() as conn:
         document = _document(conn, job)
         for invoice_id in job["payload"]["invoices"]:
@@ -234,6 +234,8 @@ def enrich(job: dict) -> None:
                 (document["id"], row["page_from"], row["page_to"]),
             ).fetchall()
             request = llm.Request(invoice_id, {p["page_no"]: p["text"] for p in found})
+            if any(p["ocr_confidence"] is not None for p in found):
+                scanned.add(invoice_id)
             unsure = [p for p in found if p["ocr_confidence"] is not None and p["ocr_confidence"] < 0.75]
             if unsure and len(found) <= MAX_PAGES_FOR_IMAGES:
                 request.image = render_page(file_path(document["id"]), document["kind"], unsure[0]["page_no"], 1600)
@@ -260,7 +262,9 @@ def enrich(job: dict) -> None:
             edited = conn.execute("SELECT 1 FROM corrections WHERE invoice_id = %s LIMIT 1", (request.id,)).fetchone()
             if edited or row["status"] == "approved":
                 continue  # a person already worked on it
-            changed = llm.merge(invoice, answer, request.pages, settings.review_confidence, request.id in images)
+            changed = llm.merge(
+                invoice, answer, request.pages, settings.review_confidence, request.id in images, request.id in scanned
+            )
             filled += len(changed)
             write_invoice(conn, request.id, invoice)
             check_invoice(conn, request.id, invoice)

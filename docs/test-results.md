@@ -1,8 +1,9 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **170 passed**, none failed or skipped, 22 s.
+25 December 2026, `python -m pytest -n 6`: **171 passed**, none failed or skipped, 23 s.
 
-Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves.
+Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
+[evaluation](evaluation.md#with-gemini).
 
 <details><summary><code>tests/test_api.py</code>: 32 passed</summary>
 
@@ -41,7 +42,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_extraction.py</code>: 56 passed</summary>
+<details><summary><code>tests/test_extraction.py</code>: 57 passed</summary>
 
 - `test_a_letter_is_not_an_invoice`
 - `test_ambiguous_date_is_not_guessed`
@@ -80,6 +81,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_llm_inventions_are_rejected[fields1]`
 - `test_llm_inventions_are_rejected[fields2]`
 - `test_llm_inventions_are_rejected[fields3]`
+- `test_llm_on_a_scan_never_removes_the_need_for_review`
 - `test_llm_request_and_response`
 - `test_llm_value_seen_only_in_the_image_needs_review`
 - `test_long_pdf_is_split_into_invoices`

@@ -1,7 +1,7 @@
 # AI prompts and disclosure
 
 ## AI in the product
-Gemini (`gemini-3.8-flash`, free tier) is called only for invoices where the rules left a gap or were unsure.
+Gemini (`gemini-3.5-flash-lite`, free tier) is called only for invoices where the rules left a gap or were unsure.
 
 - **Prompt:** [`app/extract/prompt.md`](../app/extract/prompt.md), used word for word.
 - **Input:** the prompt, then up to five invoices, each as `<document id="...">` with page numbers and text. For poorly
@@ -16,7 +16,8 @@ Gemini (`gemini-3.8-flash`, free tier) is called only for invoices where the rul
 2. The value occurs in the quote (compared as a number, date, currency or name).
 3. The rules had nothing, or were unsure. If a confident rule disagrees, the rule's value stays and is flagged.
 
-A value read only from the image can't be checked this way. It gets a confidence of 0.5 and always goes to review. An
+On a scan the text itself may be misread, so a value Gemini fills in there always goes to review, and its agreement with the
+rules does not raise confidence. The same goes for a value read only from the image. An
 ambiguous date is never settled by the model.
 
 A small embedding model (`BAAI/bge-small-en-v1.5`) runs locally for semantic search.

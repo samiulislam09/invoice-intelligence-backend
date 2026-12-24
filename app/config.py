@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     job_max_attempts: int = 3
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     llm_requests_per_minute: int = 8
     llm_requests_per_day: int = 200
     llm_invoices_per_request: int = 5

@@ -1,7 +1,7 @@
 # Evaluation report
 
 Measured on 25 December 2026 through the real API, database and 6 worker processes on an Intel Mac with 16 threads.
-**Gemini was off** (no key), so these are the results of OCR and rules alone. Raw results, including every single miss:
+**Gemini was off** except in [With Gemini](#with-gemini), so the other results are OCR and rules alone. Raw results, including every single miss:
 [`eval/results`](../eval/results).
 
 ## In short
@@ -9,6 +9,7 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | | |
 |---|---|
 | Field accuracy, unseen synthetic documents | **97.9%** |
+| Same with Gemini, on a newer unseen set | 98.5% without, **99.5%** with |
 | Field accuracy, unseen public invoice images | **97.8%** |
 | Wrong or missing values not flagged for review, unseen synthetic | **0** of 38 |
 | Readable documents processed (success rate) | **116 of 116**, failure rate 0% |
@@ -19,6 +20,7 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | Cross-verification, 200 invoices | PDF-PDF and PDF-Excel: all planted differences found, see [below](#cross-verification) |
 
 **The weak spot is poor scans:** 80.2% of fields. What is lost there is mostly left empty and flagged, not wrong.
+Gemini recovers part of it.
 
 ## By document type (fresh set)
 
@@ -67,6 +69,26 @@ for other files. That is why the simple PDFs with planted mistakes seem slow her
   [invoices-donut-data-v1](https://huggingface.co/datasets/katanaml-org/invoices-donut-data-v1) (MIT).
 - The first run on `synthetic`, before any tuning, gave 93.4%. Part of that gap was a mistake in the generator (missing € signs).
 
+## With Gemini
+
+Live runs with `gemini-3.5-flash-lite` on the free tier. Only unclear invoices are sent.
+
+| Dataset | Fields correct | Poor scans only | Missing | Wrong | Wrong and not flagged | Total time |
+|---|---|---|---|---|---|---|
+| **unseen**, rules only | 98.5% | 86.5% | 1.2% | 0.3% | 1 | 33.4 s |
+| **unseen**, with Gemini | 99.5% | 95.3% | 0.2% | 0.3% | 1 | 144.7 s |
+| fresh, rules only | 97.9% | 80.2% | 1.9% | 0.3% | 0 | 22.1 s |
+| fresh, with Gemini | 98.4% | 85.4% | 1.2% | 0.3% | 0 | 142.3 s |
+
+- **What it adds:** values on poor scans that the rules left empty. Clear documents are not sent, so they don't change.
+- **A fault the first live run showed:** on `fresh`, 3 wrong values lost their flag. The model reads the same OCR text, so it
+  repeated misread letters and its agreement raised confidence. Now a value filled in on a scan always waits for a person,
+  and agreement there counts for nothing. `unseen` was made after this fix.
+- **The one unflagged value** on `unseen` is a letter misread by OCR in a customer name. It is there with and without Gemini.
+- **Time:** the total is longer because calls are held to 8 a minute. Rule results are visible long before that.
+- **Model:** `gemini-3.8-flash` took 11 to 24 s for one invoice (and once over 90 s), Flash-Lite 4 to 6 s, with the same answers on
+  that invoice. This was a quick comparison, not a full one.
+
 ## Cross-verification
 
 One PDF with 200 invoices was compared with three copies in another order. Each copy had 10 changed totals, 5 invoices left out
@@ -91,7 +113,8 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 ## How far these numbers can be trusted
 - The synthetic documents and the rules have the same author. Real invoices are more varied, so expect lower accuracy.
 - The public images all share one layout. One of them was looked at during development.
-- Not measured: Gemini's effect, handwriting, other languages, real customer documents.
+- Gemini was measured on synthetic documents only. Its answers can vary from run to run.
+- Not measured: handwriting, other languages, real customer documents.
 - Results vary slightly between runs, because the order in which workers finish varies.
 
 ## Run it again
@@ -105,4 +128,6 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 ```
 
 Run one at a time, as they share a database. For the public set, save the dataset's test split as
-`eval/data/public/test.parquet`, then run `public-test`. With a Gemini key in `.env`, the same commands measure the full system.
+`eval/data/public/test.parquet`, then run `public-test`. 
+With a Gemini key in `.env` the same commands use Gemini. Put `GEMINI_API_KEY=` in front of a command to measure the rules alone.
+The `unseen` set has seed 20261227; `--name unseen-gemini` keeps its results apart.

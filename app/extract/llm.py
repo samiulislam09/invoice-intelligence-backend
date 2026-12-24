@@ -21,6 +21,7 @@ from .values import SYMBOLS, find_currency, parse_amount, parse_date, uses_comma
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 PROMPT = Path(__file__).with_name("prompt.md").read_text()
+SCAN_CONFIDENCE = 0.6  # below the review threshold
 MAX_CHARS = 14_000  # per invoice; keeps five invoices well inside one request
 
 _FIELD = {
@@ -219,8 +220,14 @@ def _ground_items(answers: list, pages: dict[int, str], comma: bool) -> list[Ite
     return items
 
 
-def merge(invoice: Invoice, answer: dict, pages: dict[int, str], threshold: float, has_image: bool = False) -> list[str]:
-    """Fill gaps in place. Returns the fields that were changed."""
+def merge(
+    invoice: Invoice, answer: dict, pages: dict[int, str], threshold: float, has_image: bool = False, scanned: bool = False
+) -> list[str]:
+    """Fill gaps in place. Returns the fields that were changed.
+
+    On a scan the quote is checked against OCR text, which can be misread itself. So there a filled value
+    waits for a person, and agreeing with the rules proves nothing: both read the same text.
+    """
     comma = uses_comma_decimal("\n".join(pages.values()))
     changed = []
     for name in FIELDS:
@@ -229,16 +236,20 @@ def merge(invoice: Invoice, answer: dict, pages: dict[int, str], threshold: floa
         found = _ground(name, answer.get(name), pages, comma, has_image)
         if not found:
             continue
+        sure = found.confidence >= threshold
+        if scanned:
+            found.confidence = min(found.confidence, SCAN_CONFIDENCE)
         known = invoice.fields.get(name)
         if known is None:
             invoice.fields[name] = found
             changed.append(name)
         elif _same(known.value, found.value):
-            known.confidence = max(known.confidence, min(0.95, found.confidence + 0.05))
+            if not scanned:
+                known.confidence = max(known.confidence, min(0.95, found.confidence + 0.05))
         elif known.confidence < threshold and found.confidence > known.confidence:
             invoice.fields[name] = found
             changed.append(name)
-        elif found.confidence >= threshold:
+        elif sure:
             known.confidence = min(known.confidence, 0.65)  # they disagree: a person decides
     items = _ground_items(answer.get("line_items"), pages, comma)
     if items and _items_fit(items, invoice) > _items_fit(invoice.items, invoice):

@@ -275,6 +275,14 @@ def test_llm_value_seen_only_in_the_image_needs_review():
     assert invoice.fields["total"].confidence == 0.5
 
 
+def test_llm_on_a_scan_never_removes_the_need_for_review():
+    pages = {1: "Halden\nNo: At 067\nAcme Relail Inc"}
+    invoice = Invoice(1, 1, {"customer_name": Value("Acme Relail Inc", 0.6, "rule")})
+    reply = answer(invoice_number=("At 067", "No: At 067"), customer_name=("Acme Relail Inc", "Acme Relail Inc"))
+    assert llm.merge(invoice, reply, pages, 0.7, scanned=True) == ["invoice_number"]
+    assert all(v.confidence < 0.7 for v in invoice.fields.values())
+
+
 def fake_api(handler):
     return httpx.Client(transport=httpx.MockTransport(handler))
 

@@ -1,6 +1,6 @@
 """Measure the system on labelled documents, through the real API and worker processes.
 
-  python -m eval.run synthetic | holdout | fresh | public-dev | public-test | large
+  python -m eval.run synthetic | holdout | fresh | unseen | public-dev | public-test | large
 
 Uses its own database (docintel_eval) and data folder. Writes eval/results/<name>.json.
 """
@@ -267,7 +267,7 @@ def measure_extraction(name: str, files: list, client, workers: int) -> dict:
                 if x["status"] == "needs_review":
                     misses.append({"file": file, "field": "false flag", "got": [i["message"] for i in x["issues"]]})
     report = {
-        "name": name, "documents": len(files), "workers": workers, "gemini": bool(settings.gemini_api_key),
+        "name": name, "documents": len(files), "workers": workers, "gemini": settings.gemini_model if settings.gemini_api_key else False,
         "machine": f"{platform.system()} {platform.machine()}, {mp.cpu_count()} threads",
         "dataset_sha256": hashlib.sha256(b"".join(hashlib.sha256(d).digest() for _, d, _ in files)).hexdigest()[:16],
         "upload_seconds": round(uploaded, 2), "seconds_until_everything_done": round(everything, 1),
@@ -330,12 +330,12 @@ def summary(g: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("dataset", choices=["synthetic", "holdout", "fresh", "public-dev", "public-test", "large"])
+    parser.add_argument("dataset", choices=["synthetic", "holdout", "fresh", "unseen", "public-dev", "public-test", "large"])
     parser.add_argument("--workers", type=int, default=settings.workers)
     parser.add_argument("--name")
     args = parser.parse_args()
     files = {"synthetic": load_synthetic, "large": load_large,
-        "holdout": lambda: load_synthetic("holdout"), "fresh": lambda: load_synthetic("fresh"), "public-dev": lambda: load_public("validation"),
+        "holdout": lambda: load_synthetic("holdout"), "fresh": lambda: load_synthetic("fresh"), "unseen": lambda: load_synthetic("unseen"), "public-dev": lambda: load_public("validation"),
              "public-test": lambda: load_public("test")}[args.dataset]()  # fmt: skip
     report = run(args.name or args.dataset, files, args.workers)
     print(f"{'group':34} docs  read  perfect  fields  missing  wrong(not flagged)  median s")
