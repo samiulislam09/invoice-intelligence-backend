@@ -7,7 +7,7 @@ dependencies = [
   "fastapi", "uvicorn", "python-multipart", "pydantic-settings", "httpx",
   "psycopg[binary,pool]", "pgvector", "numpy",
   "pymupdf>=1.26,<2", "tesserocr", "pillow", "opencv-python-headless",
-  "pandas", "openpyxl", "xlrd", "rapidfuzz", "fastembed",
+  "openpyxl", "xlrd", "rapidfuzz", "fastembed",
 ]
 
 [dependency-groups]
@@ -27,6 +27,7 @@ required-environments = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+filterwarnings = ["ignore:builtin type:DeprecationWarning"]
 
 [tool.ruff]
 line-length = 110

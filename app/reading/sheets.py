@@ -1,0 +1,90 @@
+"""Excel and CSV files as plain rows of strings, one entry per sheet."""
+
+import csv
+import datetime as dt
+from collections.abc import Iterator
+from pathlib import Path
+
+import openpyxl
+import xlrd
+
+from .errors import UnreadableFile
+
+MAX_COLUMNS = 200
+
+
+def read_sheets(path: Path, kind: str, max_rows: int) -> list[tuple[str, list[list[str]]]]:
+    readers = {"xlsx": _xlsx, "xls": _xls, "csv": _csv}
+    try:
+        sheets = []
+        total = 0
+        for name, rows in readers[kind](path):
+            kept = []
+            for row in rows:
+                cells = [_text(v) for v in row[:MAX_COLUMNS]]
+                while cells and not cells[-1]:
+                    cells.pop()
+                kept.append(cells)
+                total += 1
+                if total > max_rows:
+                    raise UnreadableFile(f"The file has more than {max_rows:,} rows.")
+            while kept and not kept[-1]:
+                kept.pop()
+            if any(kept):
+                sheets.append((name, kept))
+    except UnreadableFile:
+        raise
+    except Exception:
+        raise UnreadableFile("The spreadsheet is corrupted and can't be read.") from None
+    if not sheets:
+        raise UnreadableFile("The spreadsheet has no data.")
+    return sheets
+
+
+def _text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, dt.datetime):
+        return value.date().isoformat() if value.time() == dt.time() else value.isoformat(" ")
+    if isinstance(value, dt.date):
+        return value.isoformat()
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() and abs(value) < 1e15 else repr(round(value, 6))
+    return str(value).replace("\x00", "").strip()
+
+
+def _xlsx(path: Path) -> Iterator[tuple[str, Iterator]]:
+    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        for sheet in book.worksheets:
+            yield sheet.title, sheet.iter_rows(values_only=True)
+    finally:
+        book.close()
+
+
+def _xls(path: Path) -> Iterator[tuple[str, Iterator]]:
+    with xlrd.open_workbook(path, on_demand=True) as book:
+        def value(cell):
+            if cell.ctype == xlrd.XL_CELL_DATE:
+                return xlrd.xldate_as_datetime(cell.value, book.datemode)
+            return None if cell.ctype == xlrd.XL_CELL_ERROR else cell.value
+
+        for sheet in book.sheets():
+            yield sheet.name, ([value(c) for c in sheet.row(i)] for i in range(sheet.nrows))
+
+
+def _csv(path: Path) -> Iterator[tuple[str, Iterator]]:
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw.decode("cp1252", errors="replace")
+    sample = [line for line in text[:20000].splitlines() if line.strip()][:20]
+    # The delimiter that splits the sample most consistently.
+    delimiter = max(",;\t|", key=lambda d: (min((line.count(d) for line in sample), default=0),
+                                            sum(line.count(d) for line in sample)))
+    csv.field_size_limit(1_000_000)
+    yield "CSV", csv.reader(text.splitlines(keepends=True), delimiter=delimiter)
