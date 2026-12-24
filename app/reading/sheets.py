@@ -64,6 +64,7 @@ def _xlsx(path: Path) -> Iterator[tuple[str, Iterator]]:
 
 def _xls(path: Path) -> Iterator[tuple[str, Iterator]]:
     with xlrd.open_workbook(path, on_demand=True) as book:
+
         def value(cell):
             if cell.ctype == xlrd.XL_CELL_DATE:
                 return xlrd.xldate_as_datetime(cell.value, book.datemode)
@@ -84,7 +85,8 @@ def _csv(path: Path) -> Iterator[tuple[str, Iterator]]:
             text = raw.decode("cp1252", errors="replace")
     sample = [line for line in text[:20000].splitlines() if line.strip()][:20]
     # The delimiter that splits the sample most consistently.
-    delimiter = max(",;\t|", key=lambda d: (min((line.count(d) for line in sample), default=0),
-                                            sum(line.count(d) for line in sample)))
+    delimiter = max(
+        ",;\t|", key=lambda d: (min((line.count(d) for line in sample), default=0), sum(line.count(d) for line in sample))
+    )
     csv.field_size_limit(1_000_000)
     yield "CSV", csv.reader(text.splitlines(keepends=True), delimiter=delimiter)

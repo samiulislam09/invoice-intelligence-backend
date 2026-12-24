@@ -21,7 +21,9 @@ def _tesseract() -> tesserocr.PyTessBaseAPI:
     global _api
     if _api is None:
         _api = tesserocr.PyTessBaseAPI(
-            path=str(settings.tessdata_dir), lang="eng", psm=tesserocr.PSM.AUTO,
+            path=str(settings.tessdata_dir),
+            lang="eng",
+            psm=tesserocr.PSM.AUTO,
             oem=tesserocr.OEM.LSTM_ONLY,
         )
         _api.SetVariable("debug_file", "/dev/null")
@@ -83,8 +85,7 @@ def _normalise(gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def _skew(gray: np.ndarray, limit: float = 8.0) -> float:
     """Angle that makes text rows sharpest in the horizontal projection."""
-    small = cv2.resize(gray, None, fx=700 / max(gray.shape), fy=700 / max(gray.shape),
-                       interpolation=cv2.INTER_AREA)
+    small = cv2.resize(gray, None, fx=700 / max(gray.shape), fy=700 / max(gray.shape), interpolation=cv2.INTER_AREA)
     ink = cv2.threshold(cv2.medianBlur(small, 3), 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     h, w = ink.shape
 

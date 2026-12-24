@@ -30,4 +30,8 @@ addopts = "-q"
 filterwarnings = ["ignore:builtin type:DeprecationWarning"]
 
 [tool.ruff]
-line-length = 110
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+per-file-ignores = {"app/extract/sheets.py" = ["E501"]}

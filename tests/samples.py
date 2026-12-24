@@ -7,10 +7,18 @@ import pymupdf
 from PIL import Image, ImageFilter
 
 INVOICE = {
-    "number": "INV-2041", "date": "14 March 2026", "supplier": "Northwind Supplies Ltd", "customer": "Acme Retail Inc",
-    "items": [("Copper pipe 15mm", "10", "12.50", "125.00"), ("Pipe clamp", "40", "0.75", "30.00"),
-              ("Delivery box", "3", "15.00", "45.00")],
-    "subtotal": "200.00", "tax": "20.00", "total": "220.00",
+    "number": "INV-2041",
+    "date": "14 March 2026",
+    "supplier": "Northwind Supplies Ltd",
+    "customer": "Acme Retail Inc",
+    "items": [
+        ("Copper pipe 15mm", "10", "12.50", "125.00"),
+        ("Pipe clamp", "40", "0.75", "30.00"),
+        ("Delivery box", "3", "15.00", "45.00"),
+    ],
+    "subtotal": "200.00",
+    "tax": "20.00",
+    "total": "220.00",
 }
 
 

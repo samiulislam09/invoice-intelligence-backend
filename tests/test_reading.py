@@ -25,11 +25,14 @@ def save(tmp_path, data: bytes, name="f"):
 # ---- file detection
 
 
-@pytest.mark.parametrize("name,data,kind", [
-    ("a.pdf", pdf_bytes(), "pdf"),
-    ("wrong-extension.jpg", pdf_bytes(), "pdf"),
-    ("a.csv", b"a,b\n1,2\n", "csv"),
-])
+@pytest.mark.parametrize(
+    "name,data,kind",
+    [
+        ("a.pdf", pdf_bytes(), "pdf"),
+        ("wrong-extension.jpg", pdf_bytes(), "pdf"),
+        ("a.csv", b"a,b\n1,2\n", "csv"),
+    ],
+)
 def test_detects_kind_from_content(tmp_path, name, data, kind):
     assert detect_kind(save(tmp_path, data), name) == kind
 
@@ -39,9 +42,15 @@ def test_detects_images(tmp_path, fmt):
     assert detect_kind(save(tmp_path, image_bytes(invoice_image(50), fmt)), "x") == "image"
 
 
-@pytest.mark.parametrize("name,data", [
-    ("empty.pdf", b""), ("fake.pdf", b"not a pdf at all"), ("prog.csv", b"MZ\x00\x00binary"), ("page.html", b"<html>"),
-])
+@pytest.mark.parametrize(
+    "name,data",
+    [
+        ("empty.pdf", b""),
+        ("fake.pdf", b"not a pdf at all"),
+        ("prog.csv", b"MZ\x00\x00binary"),
+        ("page.html", b"<html>"),
+    ],
+)
 def test_rejects_unsupported_files(tmp_path, name, data):
     with pytest.raises(UnreadableFile):
         detect_kind(save(tmp_path, data), name)
@@ -87,8 +96,11 @@ def test_scanned_pdf_uses_ocr(tmp_path):
     assert "INV-2041" in page.layout.text() and "220.00" in page.layout.text()
 
 
-@pytest.mark.parametrize("bad", [dict(angle=4), dict(noise=45), dict(dpi=85), dict(blur=1.2), dict(angle=90)],
-                         ids=["skewed", "noisy", "low-resolution", "blurred", "sideways"])
+@pytest.mark.parametrize(
+    "bad",
+    [dict(angle=4), dict(noise=45), dict(dpi=85), dict(blur=1.2), dict(angle=90)],
+    ids=["skewed", "noisy", "low-resolution", "blurred", "sideways"],
+)
 def test_poor_images_are_still_read(tmp_path, bad):
     text = read_pages(save(tmp_path, image_bytes(invoice_image(**bad))), "image", 1, 1)[0].layout.text()
     assert "2041" in text and "220.00" in text
@@ -171,10 +183,14 @@ def test_xls(tmp_path):
     assert read_sheets(tmp_path / "b.xls", "xls", 100) == [("Old", [["A-9", "2026-02-01"]])]
 
 
-@pytest.mark.parametrize("data", [
-    "No;Name;Total\n1;Café;1,50\n".encode("cp1252"), "No;Name;Total\n1;Café;1,50\n".encode("utf-8-sig"),
-    "No\tName\tTotal\n1\tCafé\t1,50\n".encode("utf-16"),
-])
+@pytest.mark.parametrize(
+    "data",
+    [
+        "No;Name;Total\n1;Café;1,50\n".encode("cp1252"),
+        "No;Name;Total\n1;Café;1,50\n".encode("utf-8-sig"),
+        "No\tName\tTotal\n1\tCafé\t1,50\n".encode("utf-16"),
+    ],
+)
 def test_csv_encodings_and_delimiters(tmp_path, data):
     assert read_sheets(save(tmp_path, data), "csv", 100) == [("CSV", [["No", "Name", "Total"], ["1", "Café", "1,50"]])]
 

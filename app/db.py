@@ -49,6 +49,4 @@ def tx():
 
 
 def log_event(conn, document_id, stage: str, message: str) -> None:
-    conn.execute(
-        "INSERT INTO events (document_id, stage, message) VALUES (%s, %s, %s)", (document_id, stage, message)
-    )
+    conn.execute("INSERT INTO events (document_id, stage, message) VALUES (%s, %s, %s)", (document_id, stage, message))

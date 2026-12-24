@@ -93,10 +93,7 @@ class PageLayout:
         return [round(min(max(v, 0.0), 1.0), 4) for v in (min(xs), min(ys), max(xs), max(ys))]
 
     def pack(self) -> bytes:
-        words = [
-            [round(w.x0, 1), round(w.y0, 1), round(w.x1, 1), round(w.y1, 1), w.text, round(w.conf, 2)]
-            for w in self.words
-        ]
+        words = [[round(w.x0, 1), round(w.y0, 1), round(w.x1, 1), round(w.y1, 1), w.text, round(w.conf, 2)] for w in self.words]
         data = {"w": self.width, "h": self.height, "words": words, "to_page": self.to_page}
         return zlib.compress(json.dumps(data, ensure_ascii=False).encode())
 
@@ -128,7 +125,7 @@ def _split_cells(row: list[Word]) -> list[Cell]:
     heights = sorted(w.y1 - w.y0 for w in row)
     gap = heights[len(heights) // 2] * 0.95
     cells = [[row[0]]]
-    for prev, w in zip(row, row[1:]):
+    for prev, w in zip(row, row[1:], strict=False):
         if w.x0 - prev.x1 > gap:
             cells.append([w])
         else:

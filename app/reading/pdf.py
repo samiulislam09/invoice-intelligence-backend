@@ -95,9 +95,7 @@ def _usable(words: list[Word], page: pymupdf.Page) -> bool:
         return False
     if len(text) < 150:  # a stamp or footer on top of a scanned page
         area = abs(page.rect) or 1
-        return not any(
-            abs(pymupdf.Rect(i["bbox"]) & page.rect) > 0.5 * area for i in page.get_image_info()
-        )
+        return not any(abs(pymupdf.Rect(i["bbox"]) & page.rect) > 0.5 * area for i in page.get_image_info())
     return True
 
 
