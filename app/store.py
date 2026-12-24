@@ -57,6 +57,16 @@ def write_invoice(conn, invoice_id, invoice: Invoice) -> None:
                    VALUES (%s, %s, %s, %s, %s, %s)""",
                 [(invoice_id, n, i.description, i.quantity, i.unit_price, i.amount) for n, i in enumerate(invoice.items, 1)],
             )
+    conn.execute(
+        """UPDATE invoices i SET embedding = NULL, search_text = concat_ws(E'\\n',
+             i.invoice_number, i.supplier_name, i.customer_name, i.invoice_date, i.currency, i.total,
+             (SELECT string_agg(concat_ws(' ', description, amount), E'\\n' ORDER BY position)
+              FROM line_items WHERE invoice_id = i.id),
+             (SELECT string_agg(p.text, E'\\n' ORDER BY p.page_no) FROM pages p
+              WHERE p.document_id = i.document_id AND p.page_no BETWEEN i.page_from AND i.page_to AND p.method <> 'sheet'))
+           WHERE i.id = %s""",
+        (invoice_id,),
+    )
 
 
 def load_invoice(conn, invoice_id) -> tuple[dict, Invoice] | None:

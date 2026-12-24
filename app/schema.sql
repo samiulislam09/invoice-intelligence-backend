@@ -57,10 +57,16 @@ CREATE TABLE IF NOT EXISTS invoices (
   evidence       jsonb NOT NULL DEFAULT '{}',   -- field -> {confidence, source, page, raw, bbox}
   status         text NOT NULL DEFAULT 'needs_review'
                  CHECK (status IN ('valid','needs_review','approved')),
+  search_text    text NOT NULL DEFAULT '',      -- fields, line items and page text
+  tsv            tsvector GENERATED ALWAYS AS (to_tsvector('simple', left(search_text, 200000))) STORED,
+  embedding      vector(384),                   -- null until the index job has run
   created_at     timestamptz NOT NULL DEFAULT now(),
   updated_at     timestamptz NOT NULL DEFAULT now(),
   UNIQUE (document_id, seq)
 );
+CREATE INDEX IF NOT EXISTS invoices_tsv_idx ON invoices USING gin (tsv);
+CREATE INDEX IF NOT EXISTS invoices_embedding_idx ON invoices USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS invoices_unindexed_idx ON invoices (document_id) WHERE embedding IS NULL;
 CREATE INDEX IF NOT EXISTS invoices_dup_idx ON invoices (number_key, supplier_key);
 CREATE INDEX IF NOT EXISTS invoices_date_idx ON invoices (invoice_date);
 CREATE INDEX IF NOT EXISTS invoices_total_idx ON invoices (total);

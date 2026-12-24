@@ -1,4 +1,5 @@
-"""What each job does. ingest -> pages (in parallel) -> extract -> enrich (only if needed)."""
+"""What each job does. ingest -> pages (in parallel) -> extract -> enrich (only if needed).
+index runs last and only adds semantic search."""
 
 import logging
 from pathlib import Path
@@ -14,12 +15,14 @@ from .reading.errors import UnreadableFile
 from .reading.layout import PageLayout, pack_rows, unpack_rows
 from .reading.pdf import count_pages, read_pages, render_page
 from .reading.sheets import read_sheets
+from .search import embed_passages
 from .store import check_invoice, insert_invoice, load_invoice, refresh_document_status, write_invoice
 
 log = logging.getLogger("docintel")
 SHEETS = ("xlsx", "xls", "csv")
 ROWS_PER_PAGE = 500
 MAX_PAGES_FOR_IMAGES = 2
+EMBED_BATCH = 100
 
 
 def file_path(document_id) -> Path:
@@ -173,6 +176,7 @@ def extract(job: dict) -> None:
         log_event(conn, document["id"], "extract", f"Found {found} invoice(s). Status: {status.replace('_', ' ')}.")
         if error:
             log_event(conn, document["id"], "extract", error)
+        jobs.enqueue(conn, document["id"], job["run"], "index", priority=7)
         if use_llm:
             step = settings.llm_invoices_per_request
             for i in range(0, len(unclear), step):
@@ -267,7 +271,28 @@ def enrich(job: dict) -> None:
         ).fetchone()
         if not left:
             conn.execute("UPDATE documents SET llm_status = 'done' WHERE id = %s AND llm_status = 'pending'", (document["id"],))
+            jobs.enqueue(conn, document["id"], job["run"], "index", priority=7)
         refresh_document_status(conn, document["id"])
 
 
-HANDLERS = {"ingest": ingest, "pages": pages, "extract": extract, "enrich": enrich}
+def index(job: dict) -> None:
+    """Add embeddings, a batch at a time."""
+    with tx() as conn:
+        document = _document(conn, job)
+        rows = conn.execute(
+            "SELECT id, updated_at, search_text FROM invoices WHERE document_id = %s AND embedding IS NULL ORDER BY seq LIMIT %s",
+            (document["id"], EMBED_BATCH),
+        ).fetchall()
+    vectors = embed_passages([r["search_text"] for r in rows]) if rows else []
+    with tx() as conn:
+        jobs.finish(conn, job)
+        for r, vector in zip(rows, vectors, strict=True):
+            # Skipped when the invoice was corrected meanwhile: that queued its own index job.
+            conn.execute(
+                "UPDATE invoices SET embedding = %s WHERE id = %s AND updated_at = %s", (vector, r["id"], r["updated_at"])
+            )
+        if len(rows) == EMBED_BATCH:
+            jobs.enqueue(conn, document["id"], job["run"], "index", priority=7)
+
+
+HANDLERS = {"ingest": ingest, "pages": pages, "extract": extract, "enrich": enrich, "index": index}

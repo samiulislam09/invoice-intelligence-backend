@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
 
-from .api import crosschecks, documents, invoices
+from .api import crosschecks, documents, invoices, search
 from .api.security import BodyLimit, require_key, security_headers
 from .config import settings
 from .db import close_pool, migrate, tx
@@ -40,7 +40,7 @@ def stats() -> dict:
     }
 
 
-for module in (documents, invoices, crosschecks):
+for module in (documents, invoices, search, crosschecks):
     api.include_router(module.router)
 app.include_router(api)
 

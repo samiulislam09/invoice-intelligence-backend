@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from psycopg.types.json import Jsonb
 
+from .. import jobs
 from ..db import log_event, tx
 from ..extract.types import FIELDS, Item, Value
 from ..store import check_invoice, load_invoice, recheck_flagged_duplicates, refresh_document_status, write_invoice
@@ -119,6 +120,8 @@ def correct_invoice(invoice_id: uuid.UUID, correction: Correction) -> dict:
         check_invoice(conn, invoice_id, invoice)
         recheck_flagged_duplicates(conn, {k for k in (old_key, number_key(invoice.get("invoice_number"))) if k})
         refresh_document_status(conn, row["document_id"])
+        run = conn.execute("SELECT run FROM documents WHERE id = %s", (row["document_id"],)).fetchone()["run"]
+        jobs.enqueue(conn, row["document_id"], run, "index", priority=4)
         if changes:
             names = ", ".join(c[0].replace("_", " ") for c in changes)
             log_event(conn, row["document_id"], "correction", f"Corrected by hand: {names}.")
