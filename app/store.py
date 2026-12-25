@@ -108,15 +108,24 @@ def check_invoice(conn, invoice_id, invoice: Invoice, keep_approval: bool = Fals
     )
 
 
-def recheck_flagged_duplicates(conn, owner_id, keys: set[str]) -> set:
+def duplicate_keys(conn, document_id) -> tuple[set, set]:
+    """Invoice numbers and suppliers in a document, to recheck others with after it is gone."""
+    rows = conn.execute(
+        "SELECT DISTINCT number_key, supplier_key FROM invoices WHERE document_id = %s", (document_id,)
+    ).fetchall()
+    return {r["number_key"] for r in rows} - {None}, {r["supplier_key"] for r in rows} - {None}
+
+
+def recheck_flagged_duplicates(conn, owner_id, numbers: set[str], suppliers: set[str]) -> set:
     """After an invoice changed or was deleted, others may no longer be duplicates. Returns affected documents."""
-    if not keys:
+    if not numbers and not suppliers:
         return set()
     rows = conn.execute(
         """SELECT DISTINCT i.id, i.document_id FROM invoices i JOIN validation_issues v ON v.invoice_id = i.id
              JOIN documents d ON d.id = i.document_id
-           WHERE d.owner_id = %s AND i.number_key = ANY(%s) AND v.code = 'duplicate_invoice' LIMIT 500""",
-        (owner_id, list(keys)),
+           WHERE d.owner_id = %s AND ((v.code = 'duplicate_invoice' AND i.number_key = ANY(%s))
+             OR (v.code = 'possible_duplicate' AND i.supplier_key = ANY(%s))) LIMIT 500""",
+        (owner_id, list(numbers), list(suppliers)),
     ).fetchall()
     for r in rows:
         check_invoice(conn, r["id"], load_invoice(conn, r["id"])[1], keep_approval=True)

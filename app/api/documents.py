@@ -1,12 +1,15 @@
 import hashlib
+import json
 import re
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
+from urllib.parse import quote
 
 import psycopg
 from fastapi import APIRouter, HTTPException, Query, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse, StreamingResponse
 
 from .. import jobs
 from ..config import settings
@@ -15,7 +18,7 @@ from ..pipeline import ROWS_PER_PAGE, SHEETS, file_path
 from ..reading.detect import detect_kind
 from ..reading.errors import UnreadableFile
 from ..reading.pdf import render_page
-from ..store import recheck_flagged_duplicates
+from ..store import duplicate_keys, recheck_flagged_duplicates
 from .invoices import invoice_json
 from .schemas import UploadResult
 from .security import Owner
@@ -91,12 +94,12 @@ def _accept(upload: UploadFile, owner: uuid.UUID) -> UploadResult:
 @router.get("")
 def list_documents(
     owner: Owner,
-    status: Status | None = None,
+    status: Annotated[list[Status] | None, Query(description="One or more")] = None,
     q: str = Query("", max_length=200, description="Part of the file name"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ) -> dict:
-    where = "d.owner_id = %(owner)s AND (%(status)s::text IS NULL OR d.status = %(status)s) AND (%(q)s = '' OR position(lower(%(q)s) in lower(d.filename)) > 0)"
+    where = "d.owner_id = %(owner)s AND (%(status)s::text[] IS NULL OR d.status = ANY(%(status)s)) AND (%(q)s = '' OR position(lower(%(q)s) in lower(d.filename)) > 0)"
     args = {"owner": owner, "status": status, "q": q.strip(), "limit": limit, "offset": offset}
     with tx() as conn:
         total = conn.execute(f"SELECT count(*) AS n FROM documents d WHERE {where}", args).fetchone()["n"]
@@ -137,6 +140,32 @@ def get_result(
         ).fetchall()
         invoices = invoice_json(conn, rows)
     return {"document": document, "total": total, "invoices": invoices}
+
+
+@router.get("/{document_id}/export")
+def export(owner: Owner, document_id: uuid.UUID) -> StreamingResponse:
+    """All invoices of the document as one JSON file, however many there are."""
+    with tx() as conn:
+        document = _get(conn, owner, document_id)
+
+    def parts():
+        yield f'{{"document": {json.dumps(jsonable_encoder(document))}, "invoices": ['
+        last = 0
+        while True:
+            with tx() as conn:
+                rows = conn.execute(
+                    "SELECT * FROM invoices WHERE document_id = %s AND seq > %s ORDER BY seq LIMIT 500", (document_id, last)
+                ).fetchall()
+                invoices = invoice_json(conn, rows)
+            if not rows:
+                break
+            yield (", " if last else "") + ", ".join(json.dumps(jsonable_encoder(i)) for i in invoices)
+            last = rows[-1]["seq"]
+        yield "]}"
+
+    name = quote(Path(document["filename"]).stem + ".json")
+    headers = {"Content-Disposition": f"attachment; filename*=UTF-8''{name}"}
+    return StreamingResponse(parts(), media_type="application/json", headers=headers)
 
 
 @router.get("/{document_id}/pages")
@@ -184,6 +213,7 @@ def reprocess(owner: Owner, document_id: uuid.UUID) -> dict:
     """Start again from the stored file. Replaces earlier results, including corrections."""
     with tx() as conn:
         _get(conn, owner, document_id)
+        keys = duplicate_keys(conn, document_id)
         row = conn.execute(
             """UPDATE documents SET run = run + 1, status = 'queued', llm_status = 'none', error = NULL, page_count = NULL,
                  pages_done = 0, started_at = NULL, finished_at = NULL WHERE id = %s RETURNING run""",
@@ -191,6 +221,7 @@ def reprocess(owner: Owner, document_id: uuid.UUID) -> dict:
         ).fetchone()
         for table in ("jobs", "pages", "invoices"):
             conn.execute(f"DELETE FROM {table} WHERE document_id = %s", (document_id,))
+        recheck_flagged_duplicates(conn, owner, *keys)
         jobs.enqueue(conn, document_id, row["run"], "ingest", priority=1)
         log_event(conn, document_id, "reprocess", "Processing started again.")
         return _get(conn, owner, document_id)
@@ -201,11 +232,9 @@ def delete_document(owner: Owner, document_id: uuid.UUID) -> None:
     try:
         with tx() as conn:
             _get(conn, owner, document_id)
-            keys = conn.execute(
-                "SELECT DISTINCT number_key FROM invoices WHERE document_id = %s AND number_key IS NOT NULL", (document_id,)
-            ).fetchall()
+            keys = duplicate_keys(conn, document_id)
             conn.execute("DELETE FROM documents WHERE id = %s", (document_id,))
-            recheck_flagged_duplicates(conn, owner, {k["number_key"] for k in keys})
+            recheck_flagged_duplicates(conn, owner, *keys)
     except psycopg.errors.DeadlockDetected:
         raise HTTPException(409, "The document is being processed. Try again in a moment.") from None
     file_path(document_id).unlink(missing_ok=True)

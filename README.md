@@ -69,9 +69,10 @@ curl -H "X-API-Key: $KEY" -H 'Content-Type: application/json' \
 |---|---|
 | `POST /api/auth/signup`, `/login`, `/logout` | Accounts. `GET /api/auth/me` shows who is logged in |
 | `POST /api/documents` | Upload one or more files (form field `files`). Returns at once, work continues in the background |
-| `GET /api/documents` | List, with `status`, `q`, `limit`, `offset` |
+| `GET /api/documents` | List, with `status` (can be repeated), `q`, `limit`, `offset` |
 | `GET /api/documents/{id}` | Status, progress and processing history |
-| `GET /api/documents/{id}/result` | Extracted invoices as JSON |
+| `GET /api/documents/{id}/result` | Extracted invoices as JSON, up to 500 at a time |
+| `GET /api/documents/{id}/export` | All invoices of the document in one JSON file |
 | `GET /api/documents/{id}/pages` | Extracted text. `/pages/{n}/image` shows a page |
 | `POST /api/documents/{id}/reprocess` | Process again, for example after a failure |
 | `DELETE /api/documents/{id}` | Delete the file and its results |
@@ -103,6 +104,7 @@ A value that isn't in the document is `null` and listed in `issues`. It is never
 ```
 
 Tests need the database to be running (`./scripts/db.sh start`). They create their own temporary databases.
+The frontend repository has browser tests that run the whole system, started through `tests/e2e_server.py`.
 
 ## Known limits
 - English OCR and English labels only. Handwriting is not supported.

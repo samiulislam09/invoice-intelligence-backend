@@ -1,9 +1,12 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **208 passed**, none failed or skipped, 26 s.
+25 December 2026, `python -m pytest -n 6`: **214 passed**, none failed or skipped, 34 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
+
+Browser tests in the frontend repository, `npm run test:e2e`: **37 passed**, 48 s with the build. They use the real site,
+API, workers and an empty database in Chrome, without Gemini.
 
 <details><summary><code>tests/test_accounts.py</code>: 19 passed</summary>
 
@@ -29,7 +32,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_api.py</code>: 33 passed</summary>
+<details><summary><code>tests/test_api.py</code>: 37 passed</summary>
 
 - `test_approve`
 - `test_bad_corrections_are_refused[body0]`
@@ -44,9 +47,11 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_corrupted_pdf_fails_with_a_reason_and_can_be_reprocessed`
 - `test_crosscheck_pdf_with_pdf`
 - `test_crosscheck_pdf_with_spreadsheet`
+- `test_documents_can_be_listed_by_several_statuses`
 - `test_duplicate_invoice_is_flagged_and_cleared_when_the_other_is_deleted`
 - `test_every_format_from_upload_to_result`
 - `test_excel_files_from_upload_to_result`
+- `test_export_has_every_invoice`
 - `test_gemini_daily_quota`
 - `test_gemini_fills_a_gap`
 - `test_gemini_minute_limit`
@@ -57,8 +62,10 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_oversized_request_is_cut_off[False]`
 - `test_oversized_request_is_cut_off[True]`
 - `test_page_text_image_and_download`
+- `test_possible_duplicate_is_cleared_when_the_other_changes_or_is_gone`
 - `test_progress_and_history`
 - `test_register_listing_a_pdf_invoice_is_not_a_duplicate`
+- `test_reprocessing_one_of_two_copies_flags_only_one`
 - `test_requests_need_the_api_key[]`
 - `test_requests_need_the_api_key[wrong]`
 - `test_results_of_an_old_run_are_dropped`
@@ -191,8 +198,9 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_search.py</code>: 17 passed</summary>
+<details><summary><code>tests/test_search.py</code>: 18 passed</summary>
 
+- `test_a_cut_off_count_is_marked`
 - `test_corrected_values_are_searchable`
 - `test_filters`
 - `test_hybrid_puts_exact_matches_first`
@@ -213,13 +221,14 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_validation.py</code>: 25 passed</summary>
+<details><summary><code>tests/test_validation.py</code>: 26 passed</summary>
 
 - `test_a_total_with_nothing_to_check_it_against_is_flagged`
 - `test_ambiguous_date_names_both_readings`
 - `test_correct_invoice_passes`
 - `test_credit_note_is_not_an_error`
 - `test_crosscheck_compares_line_items`
+- `test_crosscheck_does_not_pair_consecutive_invoices_with_different_totals`
 - `test_crosscheck_does_not_pair_different_invoices_of_one_supplier`
 - `test_crosscheck_ignores_columns_a_register_does_not_have`
 - `test_crosscheck_is_fast_enough_for_large_files`
@@ -240,5 +249,67 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_problems_are_flagged_for_review[changes8-line_mismatch]`
 - `test_problems_are_flagged_for_review[changes9-line_amount_missing]`
 - `test_rounding_is_tolerated`
+
+</details>
+
+<details><summary><code>e2e/accounts.spec.ts</code>: 5 passed</summary>
+
+- sign up, log out, log in again
+- sign-up explains what is wrong
+- a link in the login address can't lead to another site
+- another account sees nothing of mine
+- an ended session leads to the login page and back
+
+</details>
+
+<details><summary><code>e2e/compare.spec.ts</code>: 3 passed</summary>
+
+- PDF against Excel
+- PDF against PDF, and earlier checks
+- only documents that were read can be chosen
+
+</details>
+
+<details><summary><code>e2e/documents.spec.ts</code>: 9 passed</summary>
+
+- every format is uploaded and read
+- unreadable files are refused with a reason, the rest goes on
+- the same file is not taken twice
+- the status tabs count and list the same documents
+- a waiting document is counted and listed under Processing
+- reprocess and delete
+- the original and the complete JSON can be downloaded
+- a document that doesn't exist
+- the pages fit on a phone
+
+</details>
+
+<details><summary><code>e2e/review.spec.ts</code>: 15 passed</summary>
+
+- a clear invoice is valid and its values are marked on the page
+- a wrong total is explained, corrected and checked again
+- amounts with a comma are never changed in silence
+- a wrong entry is explained in plain words
+- a missing value stays empty, and the invoice can be approved as it is
+- an unclear date is asked, not guessed
+- line items can be added and removed
+- a duplicate is flagged until the other copy is gone
+- a possible duplicate is flagged until the other copy is gone
+- reprocessing one of two copies leaves one of them flagged
+- moving through many invoices
+- an invoice number beyond the last one shows the last one
+- a spreadsheet shows the cell of each value, also in later parts
+- reviewing only what needs review, past the first hundred
+- a document without an invoice says so
+
+</details>
+
+<details><summary><code>e2e/search.spec.ts</code>: 5 passed</summary>
+
+- words, numbers and meaning
+- filters
+- results over several pages
+- a count that was cut off says so
+- a page that belongs to no invoice opens on that page
 
 </details>

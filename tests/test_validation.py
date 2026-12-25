@@ -83,6 +83,7 @@ def test_credit_note_is_not_an_error():
 def test_keys():
     assert number_key("inv 001") == number_key("INV-001") == "INV001"
     assert supplier_key("Foo Trading, Inc.") == supplier_key("FOO TRADING") != supplier_key("Bar")
+    assert supplier_key("Acme Retail Incorporated") == supplier_key("Acme Retail Inc")
     assert supplier_key("The Company") is not None
 
 
@@ -120,6 +121,11 @@ def test_crosscheck_matches_a_misread_number():
 
 def test_crosscheck_does_not_pair_different_invoices_of_one_supplier():
     out = compare([row(invoice_number="INV-2041", total=D(7))], [row(invoice_number="INV-9988")])
+    assert out["summary"]["left_only"] == out["summary"]["right_only"] == 1
+
+
+def test_crosscheck_does_not_pair_consecutive_invoices_with_different_totals():
+    out = compare([row(invoice_number="CMP-1003")], [row(invoice_number="CMP-1004", total=D(7))])
     assert out["summary"]["left_only"] == out["summary"]["right_only"] == 1
 
 

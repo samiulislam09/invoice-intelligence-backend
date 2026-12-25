@@ -38,7 +38,9 @@ def number_key(number: str | None) -> str | None:
     return re.sub(r"[^A-Z0-9]", "", number.upper()) or None if number else None
 
 
-_COMPANY_SUFFIX = re.compile(r"\b(inc|llc|ltd|limited|corp|corporation|gmbh|plc|co|company|pvt|private|llp|sarl|bv|ag|sa)\b")
+_COMPANY_SUFFIX = re.compile(
+    r"\b(inc|incorporated|llc|ltd|limited|corp|corporation|gmbh|plc|co|company|pvt|private|llp|sarl|bv|ag|sa)\b"
+)
 
 
 @lru_cache(20_000)

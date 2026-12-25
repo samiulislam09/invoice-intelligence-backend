@@ -91,3 +91,12 @@ def test_odd_queries_are_safe(library, q):
     for mode in ("keyword", "hybrid"):
         find(library, q=q, mode=mode)
     assert library.get("/api/search", params={"currency": "x"}).status_code == 422
+
+
+def test_a_cut_off_count_is_marked(client, work):
+    rows = "\n".join(f"K-{n},Foo Ltd,{n}.00" for n in range(1, 151))
+    client.post("/api/documents", files=[("files", ("r.csv", f"Invoice No,Supplier,Total\n{rows}\n".encode()))])
+    work()
+    results = {m: client.get("/api/search", params={"q": "foo", "mode": m}).json() for m in ("hybrid", "keyword", "semantic")}
+    assert {m: r["capped"] for m, r in results.items()} == {"hybrid": True, "keyword": False, "semantic": True}
+    assert results["keyword"]["total"] == 150

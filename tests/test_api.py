@@ -11,6 +11,7 @@ from app.config import settings
 from app.db import tx
 from app.extract import llm
 
+from .conftest import sign_up
 from .samples import image_bytes, invoice_image, pdf_bytes, scanned_pdf
 
 
@@ -194,6 +195,55 @@ def test_duplicate_invoice_is_flagged_and_cleared_when_the_other_is_deleted(clie
     assert client.delete(f"/api/documents/{first}").status_code == 204
     assert client.get(f"/api/documents/{second}").json()["status"] == "completed"
     assert client.get(f"/api/documents/{first}").status_code == 404 and not pipeline.file_path(first).exists()
+
+
+def test_possible_duplicate_is_cleared_when_the_other_changes_or_is_gone(client, work):
+    first = process(client, work, "one.pdf", pdf_bytes({}))
+    second = process(client, work, "two.pdf", pdf_bytes({"number": "INV-9999"}))
+    (inv,) = invoices(client, second)
+    assert [i["code"] for i in inv["issues"]] == ["possible_duplicate"]
+    (other,) = invoices(client, first)
+    client.patch(f"/api/invoices/{other['id']}", json={"invoice_date": "2026-03-01"})
+    assert invoices(client, second)[0]["status"] == "valid"
+    client.patch(f"/api/invoices/{other['id']}", json={"invoice_date": "2026-03-14"})
+    third = process(client, work, "three.pdf", pdf_bytes({"number": "INV-7777"}))
+    for document in (first, second):
+        client.delete(f"/api/documents/{document}")
+    assert invoices(client, third)[0]["status"] == "valid"
+
+
+def test_reprocessing_one_of_two_copies_flags_only_one(client, work):
+    first = process(client, work, "one.pdf", pdf_bytes({}))
+    second = process(client, work, "two.pdf", pdf_bytes({"customer": "Someone Else"}))
+    client.post(f"/api/documents/{first}/reprocess")
+    work()
+    assert sorted(invoices(client, d)[0]["status"] for d in (first, second)) == ["needs_review", "valid"]
+
+
+def test_export_has_every_invoice(client, work):
+    rows = "\n".join(f"E-{n},Foo Ltd,{n}.00" for n in range(1, 1103))
+    document = process(client, work, "många.csv", f"Invoice No,Supplier,Total\n{rows}\n".encode())
+    r = client.get(f"/api/documents/{document}/export")
+    assert r.headers["content-disposition"] == "attachment; filename*=UTF-8''m%C3%A5nga.json"
+    body = r.json()
+    assert [i["invoice_number"] for i in body["invoices"]] == [f"E-{n}" for n in range(1, 1103)]
+    assert body["document"]["id"] == document and body["invoices"][0]["issues"]
+    sign_up(client, "two@example.com")
+    assert client.get(f"/api/documents/{document}/export").status_code == 404
+
+
+def test_documents_can_be_listed_by_several_statuses(client, work):
+    process(client, work, "good.pdf")
+    process(client, work, "bad.pdf", pdf_bytes({"number": "X-1", "total": "999.00"}))
+    upload(client, ("waiting.pdf", pdf_bytes({"number": "X-2"})))
+
+    def names(*status):
+        return {d["filename"] for d in client.get("/api/documents", params={"status": status}).json()["documents"]}
+
+    assert names("queued", "processing") == {"waiting.pdf"}
+    assert names("completed", "needs_review") == {"good.pdf", "bad.pdf"}
+    assert names() == {"good.pdf", "bad.pdf", "waiting.pdf"}
+    assert client.get("/api/documents", params={"status": "nonsense"}).status_code == 422
 
 
 def test_register_listing_a_pdf_invoice_is_not_a_duplicate(client, work):

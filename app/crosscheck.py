@@ -81,6 +81,8 @@ def _similarity(a: dict, b: dict) -> int:
     same_total = a["total"] is not None and a["total"] == b["total"]
     if not same_total and not close_number and na != nb:
         return 0  # date and supplier alone never make a match
+    if na != nb and not same_total and a["total"] is not None and b["total"] is not None:
+        return 0  # 1003 and 1004 with different totals are two invoices, even on the same day
     score = 2 if same_total else 0
     if a["invoice_date"] and a["invoice_date"] == b["invoice_date"]:
         score += 1

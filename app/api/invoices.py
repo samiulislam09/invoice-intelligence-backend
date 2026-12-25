@@ -10,7 +10,7 @@ from .. import jobs
 from ..db import log_event, tx
 from ..extract.types import FIELDS, Item, Value
 from ..store import check_invoice, load_invoice, recheck_flagged_duplicates, refresh_document_status, write_invoice
-from ..validate import number_key
+from ..validate import number_key, supplier_key
 from .schemas import Correction
 from .security import Owner
 
@@ -97,7 +97,6 @@ def correct_invoice(owner: Owner, invoice_id: uuid.UUID, correction: Correction)
         if not loaded:
             raise HTTPException(404, "Invoice not found.")
         row, invoice = loaded
-        old_key = row["number_key"]
         changes = []
         for name, value in sent.items():
             if name == "line_items":
@@ -125,7 +124,9 @@ def correct_invoice(owner: Owner, invoice_id: uuid.UUID, correction: Correction)
                 (invoice_id, name, Jsonb(old), Jsonb(new)),
             )
         check_invoice(conn, invoice_id, invoice)
-        recheck_flagged_duplicates(conn, owner, {k for k in (old_key, number_key(invoice.get("invoice_number"))) if k})
+        numbers = {row["number_key"], number_key(invoice.get("invoice_number"))} - {None}
+        suppliers = {row["supplier_key"], supplier_key(invoice.get("supplier_name"))} - {None}
+        recheck_flagged_duplicates(conn, owner, numbers, suppliers)
         refresh_document_status(conn, row["document_id"])
         run = conn.execute("SELECT run FROM documents WHERE id = %s", (row["document_id"],)).fetchone()["run"]
         jobs.enqueue(conn, row["document_id"], run, "index", priority=4)

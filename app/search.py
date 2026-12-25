@@ -70,7 +70,8 @@ def search(conn, owner, q: str, mode: str, filters: Filters, limit: int, offset:
             f"SELECT i.id {_FROM} WHERE {_FILTER} ORDER BY i.invoice_date DESC NULLS LAST, i.id LIMIT %(limit)s OFFSET %(offset)s",
             args,
         ).fetchall()
-        return {"total": total, "results": _details(conn, [(r["id"], None) for r in ids], q), "pages": []}
+        return {"total": total, "capped": False, "results": _details(conn, [(r["id"], None) for r in ids], q), "pages": []}
+    capped = False  # whether only the best matches were looked at, so that `total` is not all there is
     if mode == "keyword":
         total = conn.execute(f"SELECT count(*) AS n {_FROM} WHERE {_FILTER} AND {_MATCH}", args).fetchone()["n"]
         ids = _keyword(conn, args, "LIMIT %(limit)s OFFSET %(offset)s")
@@ -79,13 +80,15 @@ def search(conn, owner, q: str, mode: str, filters: Filters, limit: int, offset:
         similar = _semantic(conn, args, q)
         scores = dict(similar)
         order = list(scores)
-        if mode == "hybrid":
-            order = _fuse([_keyword(conn, args, "LIMIT %(n)s"), order])
+        words = _keyword(conn, args, "LIMIT %(n)s") if mode == "hybrid" else []
+        if words:
+            order = _fuse([words, order])
         total = len(order)
+        capped = len(similar) == CANDIDATES or len(words) == CANDIDATES
         ranked = [(i, scores.get(i)) for i in order[offset : offset + limit]]
     # Pages that belong to no invoice, such as letters, are only found by their text.
     pages = _loose_pages(conn, owner, q) if mode != "semantic" and not filters.any() and offset == 0 else []
-    return {"total": total, "results": _details(conn, ranked, q), "pages": pages}
+    return {"total": total, "capped": capped, "results": _details(conn, ranked, q), "pages": pages}
 
 
 def _keyword(conn, args: dict, limit: str) -> list:
