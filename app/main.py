@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .api import auth, crosschecks, documents, invoices, search
@@ -31,6 +32,14 @@ def clash(_: Request, __: Exception) -> JSONResponse:
     """A worker was changing the same document. Nothing was saved."""
     return JSONResponse({"detail": "The document is being processed. Try again in a moment."}, 409)
 
+
+if settings.web_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.web_origin.rstrip("/")],
+        allow_methods=["POST"],
+        allow_headers=["authorization"],
+    )
 
 api = APIRouter(prefix="/api", dependencies=[Depends(require_key)])
 
@@ -62,6 +71,7 @@ def stats(owner: Owner) -> dict:
 for module in (auth, documents, invoices, search, crosschecks):
     api.include_router(module.router)
 app.include_router(api)
+app.include_router(documents.direct)
 
 
 @app.get("/health", tags=["system"])

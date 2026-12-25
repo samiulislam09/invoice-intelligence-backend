@@ -469,3 +469,31 @@ def test_a_shop_receipt_needs_no_customer(client, work):
     (inv,) = invoices(client, process(client, work, "till.pdf", receipt))
     (issue,) = [i for i in inv["issues"] if i["field"] == "customer_name"]
     assert issue["severity"] == "info"
+
+
+def test_a_browser_can_upload_with_a_ticket(client, work, monkeypatch):
+    assert client.post("/api/documents/ticket").json() == {"url": None, "ticket": None}  # off unless configured
+    monkeypatch.setattr(settings, "public_url", "https://api.example.com")
+    monkeypatch.setattr(settings, "web_origin", "https://app.example.com")
+    answer = client.post("/api/documents/ticket").json()
+    assert answer["url"] == "https://api.example.com/upload"
+
+    browser = TestClient(client.app)  # no API key, no session
+    files = [("files", ("a.pdf", pdf_bytes()))]
+
+    def upload_with(ticket):
+        return browser.post("/upload", files=files, headers={"Authorization": f"Bearer {ticket}"})
+
+    (result,) = upload_with(answer["ticket"]).json()
+    work()
+    assert client.get(f"/api/documents/{result['document_id']}").json()["status"] == "completed"
+    owner, until, signature = answer["ticket"].split(".")
+    later = f"{owner}.{int(until) + 999}.{signature}"
+    for bad in (later, f"{owner}.{until}.", "x", "a.b.c", f"{owner}.{until}.é".encode()):
+        header = bad if isinstance(bad, bytes) else bad.encode()
+        r = browser.post("/upload", files=files, headers={"Authorization": b"Bearer " + header})
+        assert r.status_code == 401
+    assert browser.post("/upload", files=files).status_code == 401
+    assert browser.get("/api/documents", headers={"Authorization": f"Bearer {answer['ticket']}"}).status_code == 401
+    monkeypatch.setattr("app.api.security.TICKET_SECONDS", -1)
+    assert upload_with(client.post("/api/documents/ticket").json()["ticket"]).status_code == 401

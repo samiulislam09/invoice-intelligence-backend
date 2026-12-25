@@ -1,4 +1,6 @@
+import hashlib
 import hmac
+import time
 import uuid
 from typing import Annotated
 
@@ -35,6 +37,30 @@ def _owner(user: CurrentUser) -> uuid.UUID:
 
 # Every query on documents, or on anything inside them, is limited to this id.
 Owner = Annotated[uuid.UUID, Depends(_owner)]
+
+
+TICKET_SECONDS = 600
+
+
+def _sign(text: str) -> str:
+    return hmac.new(settings.api_key.encode(), f"upload:{text}".encode(), hashlib.sha256).hexdigest()
+
+
+def upload_ticket(owner: uuid.UUID) -> str:
+    """Lets a browser upload for this user, and nothing else, for ten minutes. It never sees the API key or the session."""
+    text = f"{owner}.{int(time.time()) + TICKET_SECONDS}"
+    return f"{text}.{_sign(text)}"
+
+
+def _ticket_owner(token: Token) -> uuid.UUID:
+    text, _, signature = (token.credentials if token else "").rpartition(".")
+    owner, _, until = text.partition(".")
+    if not text or not hmac.compare_digest(signature.encode(), _sign(text).encode()) or int(until) < time.time():
+        raise HTTPException(401, "The upload took too long to start. Try again.")
+    return uuid.UUID(owner)
+
+
+TicketOwner = Annotated[uuid.UUID, Depends(_ticket_owner)]
 
 
 class BodyLimit:

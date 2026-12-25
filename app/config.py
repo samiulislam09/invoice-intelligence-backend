@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     login_attempts: int = 8  # wrong passwords per address in 15 minutes
     session_days: int = 14
 
+    # Set both when the website runs on a host that limits uploads (Vercel: 4.5 MB). Browsers then upload straight to PUBLIC_URL.
+    public_url: str = ""
+    web_origin: str = ""
+
     data_dir: Path = ROOT / ".data"
     max_upload_mb: int = 500
     max_files_per_upload: int = 50

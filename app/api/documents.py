@@ -20,9 +20,10 @@ from ..reading.pdf import render_page
 from ..store import duplicate_keys, recheck_flagged_duplicates
 from .invoices import invoice_json
 from .schemas import UploadResult
-from .security import Owner
+from .security import Owner, TicketOwner, upload_ticket
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+direct = APIRouter(tags=["documents"])  # without the API key: called by browsers
 Status = Literal["queued", "processing", "completed", "needs_review", "failed"]
 
 _COLUMNS = """d.id, d.filename, d.kind, d.size_bytes, d.status, d.llm_status, d.page_count, d.pages_done, d.error, d.created_at,
@@ -49,6 +50,20 @@ def upload_documents(files: list[UploadFile], owner: Owner) -> list[UploadResult
     if len(files) > settings.max_files_per_upload:
         raise HTTPException(413, f"Upload at most {settings.max_files_per_upload} files at a time.")
     return [_accept(f, owner) for f in files]
+
+
+@router.post("/ticket")
+def get_upload_ticket(owner: Owner) -> dict:
+    """Where the browser should upload to. `url` is empty when it should go through the website."""
+    if not settings.public_url or not settings.web_origin:
+        return {"url": None, "ticket": None}
+    return {"url": f"{settings.public_url.rstrip('/')}/upload", "ticket": upload_ticket(owner)}
+
+
+@direct.post("/upload", status_code=202)
+def upload_directly(owner: TicketOwner, files: list[UploadFile]) -> list[UploadResult]:
+    """Like `POST /api/documents`, with a ticket as the bearer token."""
+    return upload_documents(files, owner)
 
 
 def _accept(upload: UploadFile, owner: uuid.UUID) -> UploadResult:

@@ -1,0 +1,62 @@
+# For a small server that already runs other apps behind Caddy in Docker. See docs/deploy.md.
+# The limits add up to less than the memory of a 2 GB server, and if memory still runs out,
+# the kernel stops these containers first (oom_score_adj).
+name: docintel
+x-app: &app
+  build: ..
+  image: docintel-backend
+  restart: unless-stopped
+  init: true
+  oom_score_adj: 700
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://docintel:${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}@docintel-db:5432/docintel
+  volumes: ["files:/app/.data/files"]
+  logging: &logging
+    options: {max-size: "10m", max-file: "3"}
+  depends_on:
+    docintel-db: {condition: service_healthy}
+services:
+  docintel-db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    oom_score_adj: 700
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    environment:
+      POSTGRES_DB: docintel
+      POSTGRES_USER: docintel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    mem_limit: 256m
+    memswap_limit: 512m
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docintel -d docintel"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  docintel-api:
+    <<: *app
+    mem_limit: 450m
+    memswap_limit: 900m
+    networks: [default, proxy]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+  docintel-worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    mem_limit: 750m
+    memswap_limit: 1500m
+    cpu_shares: 256  # other apps go first
+volumes:
+  pgdata:
+  files:
+networks:
+  proxy:  # the network Caddy is in
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK in deploy/.env}
+    external: true
