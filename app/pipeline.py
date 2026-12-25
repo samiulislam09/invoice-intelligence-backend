@@ -11,17 +11,29 @@ from .extract import llm
 from .extract.rules import Page, extract_document
 from .extract.sheets import extract_sheet
 from .extract.types import Invoice
+from .extract.vote import vote
 from .reading.errors import UnreadableFile
 from .reading.layout import PageLayout, pack_rows, unpack_rows
+from .reading.ocr import UNSURE
 from .reading.pdf import count_pages, read_pages, render_page
 from .reading.sheets import read_sheets
 from .search import embed_passages
-from .store import check_invoice, insert_invoice, load_invoice, refresh_document_status, write_invoice
+from .store import (
+    check_invoice,
+    corrected_suppliers,
+    insert_invoice,
+    load_invoice,
+    refresh_document_status,
+    suggest_supplier,
+    write_invoice,
+)
+from .validate import is_receipt
 
 log = logging.getLogger("docintel")
 SHEETS = ("xlsx", "xls", "csv")
 ROWS_PER_PAGE = 500
 MAX_PAGES_FOR_IMAGES = 2
+MAX_PAGES_TO_READ_AGAIN = 2
 EMBED_BATCH = 100
 
 
@@ -57,7 +69,7 @@ def _give_up(job: dict, message: str) -> None:
             if job["type"] == "pages":
                 # Lose these pages, not the whole document.
                 first, last = job["payload"]["first"], job["payload"]["last"]
-                rows = [(document_id, n, None, "failed", "", None, None, message) for n in range(first, last + 1)]
+                rows = [(document_id, n, None, "failed", "", None, None, message, None) for n in range(first, last + 1)]
                 _store_pages(conn, job, rows)
             elif job["type"] == "enrich":
                 conn.execute("UPDATE documents SET llm_status = 'failed' WHERE id = %s", (document_id,))
@@ -80,8 +92,8 @@ def _document(conn, job: dict) -> dict:
 def _store_pages(conn, job: dict, rows: list[tuple]) -> None:
     with conn.cursor() as cur:
         cur.executemany(
-            """INSERT INTO pages (document_id, page_no, label, method, text, layout, ocr_confidence, error)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            """INSERT INTO pages (document_id, page_no, label, method, text, layout, ocr_confidence, error, other_layouts)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             rows,
         )
     d = conn.execute(
@@ -105,7 +117,7 @@ def ingest(job: dict) -> None:
                 chunk = cells[start : start + ROWS_PER_PAGE]
                 number += 1
                 text = "\n".join("\t".join(" ".join(c.split()) for c in r) for r in chunk)  # one line per row
-                rows.append((document["id"], number, name, "sheet", text, pack_rows(chunk), None, None))
+                rows.append((document["id"], number, name, "sheet", text, pack_rows(chunk), None, None, None))
         with tx() as conn:
             jobs.finish(conn, job)
             conn.execute("UPDATE documents SET page_count = %s WHERE id = %s", (number, document["id"]))
@@ -130,10 +142,11 @@ def ingest(job: dict) -> None:
 def pages(job: dict) -> None:
     with tx() as conn:
         document = _document(conn, job)
-    results = read_pages(file_path(document["id"]), document["kind"], job["payload"]["first"], job["payload"]["last"])
+    again = document["page_count"] <= MAX_PAGES_TO_READ_AGAIN
+    results = read_pages(file_path(document["id"]), document["kind"], job["payload"]["first"], job["payload"]["last"], again)
     rows = [
         (document["id"], r.page_no, None, r.method, r.layout.text().replace("\x00", "") if r.layout else "",
-         r.layout.pack() if r.layout else None, r.ocr_confidence, r.error)
+         r.layout.pack() if r.layout else None, r.ocr_confidence, r.error, [o.pack() for o in r.others] or None)
         for r in results
     ]  # fmt: skip
     with tx() as conn:
@@ -145,7 +158,8 @@ def extract(job: dict) -> None:
     with tx() as conn:
         document = _document(conn, job)
         rows = conn.execute(
-            "SELECT page_no, label, method, layout FROM pages WHERE document_id = %s ORDER BY page_no", (document["id"],)
+            "SELECT page_no, label, method, layout, other_layouts FROM pages WHERE document_id = %s ORDER BY page_no",
+            (document["id"],),
         ).fetchall()
     failed = [r["page_no"] for r in rows if r["method"] == "failed"]
     if len(failed) == len(rows):
@@ -160,11 +174,15 @@ def extract(job: dict) -> None:
         jobs.finish(conn, job)
         conn.execute("DELETE FROM invoices WHERE document_id = %s", (document["id"],))
         unclear = []
+        corrected = corrected_suppliers(conn, document["owner_id"])
         for seq, invoice in enumerate(invoices, start=1):
+            suggest_supplier(invoice, corrected)
             invoice_id = insert_invoice(conn, document["id"], seq, invoice)
             check_invoice(conn, invoice_id, invoice)
             # A register holds exactly what its cells say; there is nothing for a model to find.
-            if document["kind"] not in SHEETS and llm.needs_llm(invoice, settings.review_confidence):
+            if document["kind"] not in SHEETS and llm.needs_llm(
+                invoice, settings.review_confidence, is_receipt(conn, invoice_id)
+            ):
                 unclear.append(str(invoice_id))
         error = f"{len(failed)} of {len(rows)} pages could not be read: {_ranges(failed)}." if failed else None
         llm_status = "none" if not unclear else "pending" if use_llm else "skipped"
@@ -186,7 +204,17 @@ def extract(job: dict) -> None:
 
 
 def _extract_pages(rows: list[dict]) -> list[Invoice]:
-    return extract_document([Page.of(r["page_no"], PageLayout.unpack(r["layout"])) for r in rows if r["layout"]])
+    rows = [r for r in rows if r["layout"]]
+    invoices = extract_document([Page.of(r["page_no"], PageLayout.unpack(r["layout"])) for r in rows])
+    again = max((len(r["other_layouts"] or []) for r in rows), default=0)
+    if not again or len(invoices) > 1:
+        return invoices
+    readings = [invoices]
+    for n in range(again):
+        pages = [Page.of(r["page_no"], PageLayout.unpack((r["other_layouts"] or {n: r["layout"]})[n])) for r in rows]
+        readings.append(extract_document(pages))
+    single = [r[0] for r in readings if len(r) == 1]
+    return [vote(single)] if len(single) >= 2 else invoices
 
 
 def _extract_sheets(rows: list[dict]) -> list[Invoice]:
@@ -229,14 +257,16 @@ def enrich(job: dict) -> None:
             if not row:
                 continue
             found = conn.execute(
-                """SELECT page_no, text, ocr_confidence FROM pages
+                """SELECT page_no, text, ocr_confidence, other_layouts FROM pages
                    WHERE document_id = %s AND page_no BETWEEN %s AND %s ORDER BY page_no""",
                 (document["id"], row["page_from"], row["page_to"]),
             ).fetchall()
             request = llm.Request(invoice_id, {p["page_no"]: p["text"] for p in found})
+            for p in found:
+                request.others += [{p["page_no"]: PageLayout.unpack(o).text()} for o in p["other_layouts"] or []]
             if any(p["ocr_confidence"] is not None for p in found):
                 scanned.add(invoice_id)
-            unsure = [p for p in found if p["ocr_confidence"] is not None and p["ocr_confidence"] < 0.75]
+            unsure = [p for p in found if p["ocr_confidence"] is not None and p["ocr_confidence"] < UNSURE]
             if unsure and len(found) <= MAX_PAGES_FOR_IMAGES:
                 request.image = render_page(file_path(document["id"]), document["kind"], unsure[0]["page_no"], 1600)
                 images.add(invoice_id)
@@ -263,7 +293,13 @@ def enrich(job: dict) -> None:
             if edited or row["status"] == "approved":
                 continue  # a person already worked on it
             changed = llm.merge(
-                invoice, answer, request.pages, settings.review_confidence, request.id in images, request.id in scanned
+                invoice,
+                answer,
+                request.pages,
+                settings.review_confidence,
+                request.id in images,
+                request.id in scanned,
+                request.others,
             )
             filled += len(changed)
             write_invoice(conn, request.id, invoice)

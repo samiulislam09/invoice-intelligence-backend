@@ -118,6 +118,7 @@ def amount_label(text: str, exclude: str = "") -> tuple[str, int, re.Match] | No
 
 
 RECEIPT = re.compile(r"\b(?:receipt|invoice|cashier|total|change)\b", re.I)
+TILL = re.compile(r"\bcashier\b|^\W*(?:cash|change|tendered)\b.*\d[.,]\s?\d\d\b", re.I | re.M)  # a receipt from a shop
 PAGE_OF = re.compile(r"\bpage\s*:?\s*(\d+)\s*(?:of|/)\s*(\d+)\b", re.I)
 
 COLUMN_ROLES: list[tuple[str, re.Pattern]] = [

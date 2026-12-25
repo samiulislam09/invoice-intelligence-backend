@@ -1,6 +1,6 @@
 """Measure the system on labelled documents, through the real API and worker processes.
 
-  python -m eval.run synthetic | holdout | fresh | unseen | public-dev | public-test | receipts-dev | receipts-test | large
+  python -m eval.run synthetic | holdout | fresh | unseen | public-dev | public-test | receipts-dev | receipts-test | receipts-final | large
 
 Uses its own database (docintel_eval) and data folder. Writes eval/results/<name>.json.
 """
@@ -71,7 +71,8 @@ def load_public(split: str) -> list[tuple[str, bytes, dict]]:
 def load_receipts(part: str) -> list[tuple[str, bytes, dict]]:
     """100 of the 361 test receipts of SROIE (ICDAR 2019), as packaged by jsdnrs/ICDAR2019-SROIE.
 
-    `dev` was used to improve the rules, `test` was not looked at. Only company, date and total are labelled.
+    `dev` was used to improve the rules. `test` checked the first round, `final` the second: neither was used for tuning.
+    Only company, date and total are labelled.
     """
     import pyarrow.parquet as pq
 
@@ -81,7 +82,8 @@ def load_receipts(part: str) -> list[tuple[str, bytes, dict]]:
     names = sorted(rows)
     random.Random(20261229).shuffle(names)
     out = []
-    for name in names[:100] if part == "dev" else names[100:200]:
+    start = {"dev": 0, "test": 100, "final": 200}[part]
+    for name in names[start : start + 100]:
         truth = rows[name]["entities"]
         invoice = dict.fromkeys(FIELDS) | {
             "invoice_date": _day_first(truth["date"]), "supplier_name": truth["company"], "total": _plain_amount(truth["total"]),
@@ -389,6 +391,7 @@ def main() -> None:
             "public-test",
             "receipts-dev",
             "receipts-test",
+            "receipts-final",
             "large",
         ],
     )
@@ -397,7 +400,7 @@ def main() -> None:
     args = parser.parse_args()
     files = {"synthetic": load_synthetic, "large": load_large,
         "holdout": lambda: load_synthetic("holdout"), "fresh": lambda: load_synthetic("fresh"), "unseen": lambda: load_synthetic("unseen"), "public-dev": lambda: load_public("validation"),
-             "public-test": lambda: load_public("test"), "receipts-dev": lambda: load_receipts("dev"), "receipts-test": lambda: load_receipts("test")}[args.dataset]()  # fmt: skip
+             "public-test": lambda: load_public("test"), "receipts-dev": lambda: load_receipts("dev"), "receipts-test": lambda: load_receipts("test"), "receipts-final": lambda: load_receipts("final")}[args.dataset]()  # fmt: skip
     report = run(args.name or args.dataset, files, args.workers)
     print(f"{'group':34} docs  read  perfect  fields  missing  wrong(not flagged)  median s")
     for name, g in [*report["groups"].items(), ("ALL", report["all"])]:

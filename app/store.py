@@ -6,7 +6,9 @@ from psycopg.types.json import Jsonb
 
 from .config import settings
 from .extract.types import FIELDS, Invoice, Item, Value
-from .validate import find_duplicates, is_printed, number_key, status_for, supplier_key, validate
+from .validate import find_duplicates, is_printed, is_receipt, number_key, status_for, supplier_key, validate
+
+SUGGESTED = 0.65  # below the review threshold
 
 # Two documents holding the same invoice must not be checked at the same moment,
 # or neither would see the other.
@@ -94,7 +96,9 @@ def check_invoice(conn, invoice_id, invoice: Invoice, keep_approval: bool = Fals
     """Validate, look for duplicates and store the outcome."""
     conn.execute(_DUPLICATE_LOCK)
     printed = is_printed(conn, invoice_id)
-    issues = validate(invoice, settings.review_confidence, printed=printed) + find_duplicates(conn, invoice_id, invoice, printed)
+    receipt = printed and invoice.get("customer_name") is None and is_receipt(conn, invoice_id)
+    issues = validate(invoice, settings.review_confidence, printed=printed, receipt=receipt)
+    issues += find_duplicates(conn, invoice_id, invoice, printed)
     conn.execute("DELETE FROM validation_issues WHERE invoice_id = %s", (invoice_id,))
     if issues:
         with conn.cursor() as cur:
@@ -106,6 +110,25 @@ def check_invoice(conn, invoice_id, invoice: Invoice, keep_approval: bool = Fals
         "UPDATE invoices SET status = CASE WHEN %s AND status = 'approved' THEN status ELSE %s END WHERE id = %s",
         (keep_approval, status_for(issues), invoice_id),
     )
+
+
+def corrected_suppliers(conn, owner_id) -> dict[str, str]:
+    """What this user changed supplier names to, by the name as it was read. The latest correction counts."""
+    rows = conn.execute(
+        """SELECT c.old_value, c.new_value FROM corrections c JOIN invoices i ON i.id = c.invoice_id
+             JOIN documents d ON d.id = i.document_id
+           WHERE d.owner_id = %s AND c.field = 'supplier_name' AND jsonb_typeof(c.old_value) = 'string'
+             AND jsonb_typeof(c.new_value) = 'string' ORDER BY c.id""",
+        (owner_id,),
+    ).fetchall()
+    return {supplier_key(r["old_value"]): r["new_value"] for r in rows}
+
+
+def suggest_supplier(invoice: Invoice, corrected: dict[str, str]) -> None:
+    """The same shop is misread the same way again. It is a suggestion, so a person still looks at it."""
+    supplier = invoice.fields.get("supplier_name")
+    if supplier and (name := corrected.get(supplier_key(supplier.value))) and name != supplier.value:
+        supplier.value, supplier.confidence = name, min(supplier.confidence, SUGGESTED)
 
 
 def duplicate_keys(conn, document_id) -> tuple[set, set]:

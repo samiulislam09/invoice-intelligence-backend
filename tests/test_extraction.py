@@ -11,6 +11,7 @@ from app.extract.rules import Page, extract_document
 from app.extract.sheets import extract_sheet
 from app.extract.types import Invoice, Value
 from app.extract.values import find_currency, infer_day_first, parse_amount, parse_date
+from app.extract.vote import AGREED, vote
 from app.reading.layout import PageLayout, Word, group_lines
 from app.reading.ocr import ocr_image
 from app.reading.pdf import read_pages
@@ -428,3 +429,52 @@ def test_order_of_day_and_month():
     assert infer_day_first(["1 Main St, Austin, TX 78701. Shipped from India"]) is False
     assert infer_day_first(["Foo Ltd 03/04/2018"]) is None
     assert infer_day_first(["05/64/2017"]) is None  # misread, proves nothing
+
+
+# ---- several readings of a poor scan
+
+
+def reading(**fields) -> Invoice:
+    return Invoice(1, 1, {k: Value(v, 0.8, "rule", 1, str(v)) for k, v in fields.items()})
+
+
+def test_the_value_most_readings_agree_on_wins():
+    result = vote([reading(total=D("62.06")), *(reading(total=D("62.00")) for _ in range(3))])
+    assert result.get("total") == D("62.00") and result.fields["total"].confidence >= AGREED
+
+
+def test_readings_that_differ_go_to_review():
+    result = vote([reading(total=D("1.00")), reading(total=D("7.00")), reading(), reading()])
+    assert result.fields["total"].confidence < 0.7
+
+
+def test_amounts_that_add_up_count_more():
+    right = reading(subtotal=D("10.00"), tax=D("1.00"), total=D("11.00"))
+    assert vote([reading(total=D("71.00")), right]).get("total") == D("11.00")
+
+
+def test_a_quote_may_come_from_another_reading():
+    invoice = Invoice(1, 1)
+    reply = answer(total=("55.00", "Total 55.00"))
+    llm.merge(invoice, reply, {1: "T0ta1 S5.O0"}, 0.7, scanned=True, others=[{1: "Total 55.00"}])
+    assert invoice.get("total") == D("55.00") and invoice.fields["total"].page == 1
+
+
+def test_with_an_image_gemini_confirms_or_replaces_what_was_read_from_a_poor_scan():
+    invoice = reading(total=D("62.06"), supplier_name="Foo Ltd")
+    reply = answer(total=("62.00", "Total 62.00"), supplier_name=("Foo Ltd", "Foo Ltd"))
+    changed = llm.merge(invoice, reply, {1: "Foo Ltd\nTotal 62.06"}, 0.7, has_image=True, scanned=True)
+    assert changed == ["total"] and invoice.get("total") == D("62.00")
+    assert invoice.fields["total"].confidence < 0.7 <= 0.9 <= invoice.fields["supplier_name"].confidence
+
+
+def test_without_an_image_the_rules_keep_a_confident_value():
+    invoice = reading(total=D("62.06"))
+    llm.merge(invoice, answer(total=("62.00", "Total 62.00")), {1: "Total 62.06 Total 62.00"}, 0.7, scanned=True)
+    assert invoice.get("total") == D("62.06") and invoice.fields["total"].confidence < 0.7
+
+
+def test_the_country_settles_the_date_of_a_quote():
+    invoice = Invoice(1, 1)
+    llm.merge(invoice, answer(invoice_date=("2018-06-02", "02/06/2018")), {1: "Foo Sdn Bhd 02/06/2018"}, 0.7)
+    assert invoice.get("invoice_date") == dt.date(2018, 6, 2)

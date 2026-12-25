@@ -7,7 +7,7 @@ import base64
 import datetime as dt
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
@@ -17,11 +17,12 @@ from rapidfuzz import fuzz
 from ..config import settings
 from .rules import balances
 from .types import AMOUNT_FIELDS, FIELDS, REQUIRED, Invoice, Item, Value
-from .values import SYMBOLS, find_currency, parse_amount, parse_date, uses_comma_decimal
+from .values import SYMBOLS, find_currency, infer_day_first, parse_amount, parse_date, uses_comma_decimal
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 PROMPT = Path(__file__).with_name("prompt.md").read_text()
 SCAN_CONFIDENCE = 0.6  # below the review threshold
+CONFIRMED = 0.9  # read the same from the text and from the image
 MAX_CHARS = 14_000  # per invoice; keeps five invoices well inside one request
 
 _FIELD = {
@@ -75,11 +76,13 @@ class Request:
     id: str
     pages: dict[int, str]  # page number -> text
     image: bytes | None = None  # PNG, for scans the OCR could not read well
+    others: list[dict[int, str]] = field(default_factory=list)  # more readings of the same pages, to check quotes against
 
 
-def needs_llm(invoice: Invoice, threshold: float) -> bool:
+def needs_llm(invoice: Invoice, threshold: float, receipt: bool = False) -> bool:
     fields = invoice.fields
-    if any(f not in fields for f in (*REQUIRED, "customer_name")) and not invoice.date_options:
+    wanted = REQUIRED if receipt else (*REQUIRED, "customer_name")
+    if any(f not in fields for f in wanted) and not invoice.date_options:
         return True
     if any(v.confidence < threshold for v in fields.values()) or not invoice.items:
         return True
@@ -158,7 +161,15 @@ def _squash(text: str) -> str:
     return re.sub(r"[^\w]", "", text).lower()
 
 
-def _ground(name: str, answer: dict | None, pages: dict[int, str], comma: bool, has_image: bool) -> Value | None:
+def _ground(
+    name: str,
+    answer: dict | None,
+    pages: dict[int, str],
+    comma: bool,
+    has_image: bool,
+    others: list[dict[int, str]],
+    day_first: bool | None,
+) -> Value | None:
     """Turn one answer into a Value if the document supports it."""
     if not isinstance(answer, dict) or not answer.get("value") or not answer.get("quote"):
         return None
@@ -180,7 +191,7 @@ def _ground(name: str, answer: dict | None, pages: dict[int, str], comma: bool, 
             value = parse_date(text)[0]
         if value is None:
             return None
-        printed, options, _ = parse_date(quote)
+        printed, options, _ = parse_date(quote, day_first)
         if options:
             return None  # the document itself is ambiguous; a person decides
         supported = printed == value
@@ -192,7 +203,8 @@ def _ground(name: str, answer: dict | None, pages: dict[int, str], comma: bool, 
         supported = bool(_squash(text)) and _squash(text) in _squash(quote)
 
     page = answer.get("page")
-    where = [n for n, t in pages.items() if len(_squash(quote)) > 0 and _squash(quote) in _squash(t)]
+    texts = [(n, t) for reading in (pages, *others) for n, t in reading.items()]
+    where = [n for n, t in texts if len(_squash(quote)) > 0 and _squash(quote) in _squash(t)]
     if supported and where:
         return Value(value, 0.9, "llm", page if page in where else where[0], quote)
     if supported and has_image:
@@ -221,19 +233,29 @@ def _ground_items(answers: list, pages: dict[int, str], comma: bool) -> list[Ite
 
 
 def merge(
-    invoice: Invoice, answer: dict, pages: dict[int, str], threshold: float, has_image: bool = False, scanned: bool = False
+    invoice: Invoice,
+    answer: dict,
+    pages: dict[int, str],
+    threshold: float,
+    has_image: bool = False,
+    scanned: bool = False,
+    others: list[dict[int, str]] = (),
 ) -> list[str]:
     """Fill gaps in place. Returns the fields that were changed.
 
     On a scan the quote is checked against OCR text, which can be misread itself. So there a filled value
     waits for a person, and agreeing with the rules proves nothing: both read the same text.
+
+    With an image the model reads the page itself. That is a second, independent reading, and on a poor scan the
+    better one: agreement confirms a value, and where they differ its value is used, but a person has to confirm it.
     """
     comma = uses_comma_decimal("\n".join(pages.values()))
+    day_first = infer_day_first(["\n".join(reading.values()) for reading in (pages, *others)])
     changed = []
     for name in FIELDS:
         if name == "invoice_date" and invoice.date_options:
             continue
-        found = _ground(name, answer.get(name), pages, comma, has_image)
+        found = _ground(name, answer.get(name), pages, comma, has_image, others, day_first)
         if not found:
             continue
         sure = found.confidence >= threshold
@@ -244,8 +266,14 @@ def merge(
             invoice.fields[name] = found
             changed.append(name)
         elif _same(known.value, found.value):
-            if not scanned:
+            if has_image:
+                known.confidence = max(known.confidence, CONFIRMED)
+            elif not scanned:
                 known.confidence = max(known.confidence, min(0.95, found.confidence + 0.05))
+        elif has_image and scanned:
+            found.confidence = min(found.confidence, SCAN_CONFIDENCE)
+            invoice.fields[name] = found
+            changed.append(name)
         elif known.confidence < threshold and found.confidence > known.confidence:
             invoice.fields[name] = found
             changed.append(name)

@@ -14,7 +14,7 @@ from app.db import tx
 from app.extract import llm
 
 from .conftest import sign_up
-from .samples import image_bytes, invoice_image, pdf_bytes, scanned_pdf
+from .samples import image_bytes, invoice_image, pdf_bytes, scanned_pdf, text_pdf
 
 
 def upload(client, *files):
@@ -144,7 +144,7 @@ def test_corrupted_pdf_fails_with_a_reason_and_can_be_reprocessed(client, work):
 def test_one_failing_batch_loses_only_its_pages(client, work, monkeypatch):
     real = pipeline.read_pages
 
-    def flaky(path, kind, first, last):
+    def flaky(path, kind, first, last, again):
         if first == 11:
             raise RuntimeError("boom")
         return real(path, kind, first, last)
@@ -434,3 +434,38 @@ def test_a_clash_with_a_worker_asks_to_try_again(client, work, monkeypatch, acti
         r = client.delete(f"/api/documents/{document}")
     assert r.status_code == 409 and "Try again" in r.json()["detail"]
     assert invoices(client, document)[0]["total"] == inv["total"] and pipeline.file_path(document).exists()
+
+
+def test_a_corrected_supplier_is_suggested_next_time(client, work):
+    first = process(client, work, "one.pdf", pdf_bytes({}))
+    (inv,) = invoices(client, first)
+    client.patch(f"/api/invoices/{inv['id']}", json={"supplier_name": "Northwind Trading"})
+    (inv,) = invoices(client, process(client, work, "two.pdf", pdf_bytes({"number": "INV-2"})))
+    assert inv["supplier_name"] == "Northwind Trading" and inv["status"] == "needs_review"
+    sign_up(client, "two@example.com")
+    (inv,) = invoices(client, process(client, work, "one.pdf", pdf_bytes({})))
+    assert inv["supplier_name"] == "Northwind Supplies Ltd"  # another user's corrections stay private
+
+
+def test_a_poor_scan_is_read_again(client, work):
+    photo = image_bytes(invoice_image(70, angle=1.5, noise=30))
+    document = process(client, work, "poor.png", photo)
+    with tx() as conn:
+        (page,) = conn.execute("SELECT ocr_confidence, other_layouts FROM pages WHERE document_id = %s", (document,)).fetchall()
+    assert page["ocr_confidence"] < 0.9 and len(page["other_layouts"]) == 3
+    assert invoices(client, document)[0]["total"] is not None
+
+
+def test_a_shop_receipt_needs_no_customer(client, work):
+    receipt = text_pdf(
+        "CORNER SHOP LTD",
+        "Receipt No: R-100",
+        "Date: 14/03/2026",
+        "Tea        1    5.00    5.00",
+        "Total   GBP 5.00",
+        "Cash    10.00",
+        "Change  5.00",
+    )
+    (inv,) = invoices(client, process(client, work, "till.pdf", receipt))
+    (issue,) = [i for i in inv["issues"] if i["field"] == "customer_name"]
+    assert issue["severity"] == "info"

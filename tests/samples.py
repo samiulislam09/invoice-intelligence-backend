@@ -84,3 +84,11 @@ def scanned_pdf(*images: Image.Image) -> bytes:
         page = doc.new_page(width=595, height=842)
         page.insert_image(page.rect, stream=image_bytes(im))
     return doc.tobytes()
+
+
+def text_pdf(*lines: str) -> bytes:
+    doc = pymupdf.open()
+    page = doc.new_page(width=300, height=400)
+    for n, line in enumerate(lines):
+        page.insert_text((20, 30 + n * 20), line)
+    return doc.tobytes()

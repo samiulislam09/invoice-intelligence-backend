@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS pages (
   tsv            tsvector GENERATED ALWAYS AS (to_tsvector('simple', left(text, 200000))) STORED,
   UNIQUE (document_id, page_no)
 );
+-- More readings of a poor scan, in the same format as layout.
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS other_layouts bytea[];
 CREATE INDEX IF NOT EXISTS pages_tsv_idx ON pages USING gin (tsv);
 
 CREATE TABLE IF NOT EXISTS invoices (

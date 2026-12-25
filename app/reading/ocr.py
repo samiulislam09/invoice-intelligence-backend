@@ -14,6 +14,7 @@ from ..config import settings
 from .layout import PageLayout, Word
 
 GOOD_ENOUGH = 0.80
+UNSURE = 0.90  # below this, a second opinion is worth its time
 MAX_SIDE = 4200
 _api: tesserocr.PyTessBaseAPI | None = None
 
@@ -35,12 +36,18 @@ def _tesseract() -> tesserocr.PyTessBaseAPI:
 
 def ocr_image(image: Image.Image) -> tuple[PageLayout, float]:
     """Read an image. Returns the words and the mean confidence (0-1)."""
+    layout, conf, _ = ocr_readings(image, again=False)
+    return layout, conf
+
+
+def ocr_readings(image: Image.Image, again: bool = True) -> tuple[PageLayout, float, list[PageLayout]]:
+    """Like ocr_image. With `again`, a poor page is read three more times with other settings, to compare."""
     gray = np.asarray(image.convert("L"))
     height, width = gray.shape
     base, to_base = _normalise(gray)
 
     best = _recognise(base)
-    matrix = np.eye(3)
+    matrix, upright = np.eye(3), base
     if best[1] < GOOD_ENOUGH:
         # Work harder only on pages that need it.
         cleaned = _clean(base)
@@ -52,11 +59,16 @@ def ocr_image(image: Image.Image) -> tuple[PageLayout, float]:
                 rotated, m = _rotate(base, turns)
                 candidate = _recognise(rotated)
                 if _score(candidate) > _score(best) * 1.3:
-                    best, matrix = candidate, m
+                    best, matrix, upright = candidate, m, rotated
     words, conf = best
     to_page = np.linalg.inv(matrix @ to_base)
-    layout = PageLayout(width, height, words, [float(v) for v in to_page[:2].flatten()])
-    return layout, conf
+    transform = [float(v) for v in to_page[:2].flatten()]
+    others = []
+    if again and conf < UNSURE:
+        block = tesserocr.PSM.SINGLE_BLOCK
+        for img, mode in ((upright, block), (_sharpen(upright), tesserocr.PSM.AUTO), (_even_light(upright), block)):
+            others.append(PageLayout(width, height, _recognise(img, mode)[0], transform))
+    return PageLayout(width, height, words, transform), conf, others
 
 
 def _score(result: tuple[list[Word], float]) -> float:
@@ -108,6 +120,16 @@ def _clean(gray: np.ndarray) -> np.ndarray:
     background = cv2.medianBlur(cv2.dilate(denoised, np.ones((7, 7), np.uint8)), 31)
     flat = 255 - cv2.absdiff(denoised, background)
     return cv2.normalize(flat, None, 0, 255, cv2.NORM_MINMAX)
+
+
+def _sharpen(gray: np.ndarray) -> np.ndarray:
+    return cv2.addWeighted(gray, 1.7, cv2.GaussianBlur(gray, (0, 0), 2), -0.7, 0)
+
+
+def _even_light(gray: np.ndarray) -> np.ndarray:
+    """Remove shadows and folds without touching thin strokes, then soften the grain."""
+    background = cv2.medianBlur(cv2.dilate(gray, np.ones((15, 15), np.uint8)), 51)
+    return cv2.GaussianBlur(cv2.divide(gray, background, scale=255), (0, 0), 1.0)
 
 
 def _rotate(gray: np.ndarray, turns: int) -> tuple[np.ndarray, np.ndarray]:

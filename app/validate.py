@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from functools import lru_cache
 
-from .extract.rules import balances
+from .extract.rules import TILL, balances
 from .extract.types import AMOUNT_FIELDS, REQUIRED, Invoice
 
 CENT = Decimal("0.02")
@@ -52,8 +52,11 @@ def supplier_key(name: str | None) -> str | None:
     return short or re.sub(r"\s+", "", text) or None
 
 
-def validate(invoice: Invoice, threshold: float, today: dt.date | None = None, printed: bool = True) -> list[Issue]:
-    """`printed` is false for spreadsheets, where a list of invoices often has nothing but totals."""
+def validate(
+    invoice: Invoice, threshold: float, today: dt.date | None = None, printed: bool = True, receipt: bool = False
+) -> list[Issue]:
+    """`printed` is false for spreadsheets, where a list of invoices often has nothing but totals.
+    A `receipt` from a shop doesn't name its customer."""
     issues: list[Issue] = []
     today = today or dt.date.today()
 
@@ -70,7 +73,8 @@ def validate(invoice: Invoice, threshold: float, today: dt.date | None = None, p
                 add("missing_field", "error", name, f"{LABELS[name]} was not found.")
     for name in ("customer_name", "currency"):
         if invoice.get(name) is None:
-            add("missing_field", "warning", name, f"{LABELS[name]} was not found.")
+            expected = name == "customer_name" and receipt
+            add("missing_field", "info" if expected else "warning", name, f"{LABELS[name]} was not found.")
     for name, value in invoice.fields.items():
         if value.confidence < threshold:
             add("low_confidence", "warning", name, f"{LABELS[name]} was read with low confidence. Please check it.")
@@ -180,3 +184,13 @@ def find_duplicates(conn, invoice_id, invoice: Invoice, printed: bool) -> list[I
             message = f"Same supplier, date and total as {row['invoice_number'] or 'an invoice'} in {row['filename']}."
             issues.append(Issue("possible_duplicate", "warning", None, message))
     return issues
+
+
+def is_receipt(conn, invoice_id) -> bool:
+    """One page that shows how it was paid at the till."""
+    row = conn.execute(
+        """SELECT p.text FROM invoices i JOIN pages p ON p.document_id = i.document_id AND p.page_no = i.page_from
+           WHERE i.id = %s AND i.page_from = i.page_to AND p.method IN ('digital', 'ocr')""",
+        (invoice_id,),
+    ).fetchone()
+    return bool(row and TILL.search(row["text"]))

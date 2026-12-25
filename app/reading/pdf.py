@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pymupdf
@@ -6,7 +6,7 @@ from PIL import Image, ImageSequence
 
 from .errors import UnreadableFile
 from .layout import PageLayout, Word
-from .ocr import ocr_image
+from .ocr import ocr_readings
 
 pymupdf.TOOLS.mupdf_display_errors(False)
 Image.MAX_IMAGE_PIXELS = 120_000_000
@@ -20,6 +20,7 @@ class PageResult:
     layout: PageLayout | None = None
     ocr_confidence: float | None = None
     error: str | None = None
+    others: list[PageLayout] = field(default_factory=list)  # more readings of a poor scan
 
 
 def _open(path: Path) -> pymupdf.Document:
@@ -47,14 +48,14 @@ def count_pages(path: Path, kind: str) -> int:
         raise UnreadableFile("The image is corrupted and can't be opened.") from None
 
 
-def read_pages(path: Path, kind: str, first: int, last: int) -> list[PageResult]:
-    """Read pages first..last (1-based). A bad page is reported, not raised."""
+def read_pages(path: Path, kind: str, first: int, last: int, again: bool = False) -> list[PageResult]:
+    """Read pages first..last (1-based). A bad page is reported, not raised. `again`: read poor scans several times."""
     results = []
     if kind == "pdf":
         with _open(path) as doc:
             for number in range(first, last + 1):
                 try:
-                    results.append(_read_pdf_page(doc[number - 1], number))
+                    results.append(_read_pdf_page(doc[number - 1], number, again))
                 except Exception as e:
                     results.append(PageResult(number, "failed", error=f"Page can't be read: {type(e).__name__}"))
         return results
@@ -63,14 +64,14 @@ def read_pages(path: Path, kind: str, first: int, last: int) -> list[PageResult]
             if number < first or number > last:
                 continue
             try:
-                layout, conf = ocr_image(frame)
-                results.append(PageResult(number, "ocr", layout, conf))
+                layout, conf, others = ocr_readings(frame, again)
+                results.append(PageResult(number, "ocr", layout, conf, others=others))
             except Exception as e:
                 results.append(PageResult(number, "failed", error=f"Page can't be read: {type(e).__name__}"))
     return results
 
 
-def _read_pdf_page(page: pymupdf.Page, number: int) -> PageResult:
+def _read_pdf_page(page: pymupdf.Page, number: int, again: bool) -> PageResult:
     words = [Word(*w[:4], w[4]) for w in page.get_text("words") if w[4].strip()]
     if _usable(words, page):
         matrix = page.rotation_matrix
@@ -81,8 +82,8 @@ def _read_pdf_page(page: pymupdf.Page, number: int) -> PageResult:
         return PageResult(number, "digital", PageLayout(page.rect.width, page.rect.height))
     dpi = min(OCR_DPI, int(72 * 6000 / max(page.rect.width, page.rect.height, 1)))
     pix = page.get_pixmap(dpi=max(dpi, 36), colorspace=pymupdf.csGRAY, alpha=False)
-    layout, conf = ocr_image(Image.frombytes("L", (pix.width, pix.height), pix.samples))
-    return PageResult(number, "ocr", layout, conf)
+    layout, conf, others = ocr_readings(Image.frombytes("L", (pix.width, pix.height), pix.samples), again)
+    return PageResult(number, "ocr", layout, conf, others=others)
 
 
 def _usable(words: list[Word], page: pymupdf.Page) -> bool:
