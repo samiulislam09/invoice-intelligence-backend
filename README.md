@@ -24,13 +24,13 @@ Measured on an Intel Mac with 6 workers. How, on which data, and where it is wea
 | Fields read correctly, unseen synthetic documents | **97.9%** with rules only |
 | Same with Gemini, on a newer unseen set | 98.5% without, **99.5%** with |
 | Fields read correctly, unseen public invoice images | **97.8%** |
-| Real shop receipts (company, date, total), unseen | **63.9%**, up from 35.4% before rules for receipts |
+| Real shop receipts (company, date, total), unseen | 67.0% without Gemini, **93.3%** with |
 | Readable documents processed | 116 of 116. All 5 damaged files were refused with a reason |
 | 1,000-page PDF | 7 s digital, 167 s scanned |
 | Cross-check of 200 invoices | 20 of 20 planted differences found, for PDF, scanned PDF and Excel |
-| Automated tests | 231 here, 37 in the browser: [results](docs/test-results.md) |
+| Automated tests | 241 here, 37 in the browser: [results](docs/test-results.md) |
 
-**The weak spots are real shop receipts and poor scans** (80.2% of fields with rules only). Creased, faded receipts from hundreds
+**The weak spots are real shop receipts and poor scans** (82.3% of fields with rules only). Creased, faded receipts from hundreds
 of shops are much harder than tidy invoices, so expect to correct some of them by hand.
 
 ## What it does
@@ -63,7 +63,11 @@ flowchart LR
 ```
 
 An upload returns at once. Workers read the pages in parallel batches, extract values with rules, validate them, and ask
-Gemini only about gaps. An answer from Gemini is accepted only if its quote is found in the document.
+Gemini only about gaps. An answer from Gemini is accepted only with a quote from the document. If that quote can be seen only in
+the picture, a person has to confirm the value.
+
+A poor scan of one or two pages is read four times with different settings, and the readings vote on each value. Gemini also gets
+the picture of such a page. A supplier name you corrected once is suggested the next time it is misread the same way.
 
 | Part | Used here | Why |
 |---|---|---|
@@ -222,7 +226,7 @@ scripts/        setup, start, database
 ```
 
 ## Known limits
-- Photos of shop receipts are read much less reliably than invoices (63.9% of fields).
+- Creased or faded shop receipts need Gemini: 67.0% of fields without it, 93.3% with it. Most of them still go to review.
 - English OCR and English labels only. Handwriting is not supported.
 - The rules know common invoice layouts. Unusual ones depend on Gemini or on a person.
 - Accounts have no email check, no reset by email and no roles. To set a new password: `.venv/bin/python -m app.accounts EMAIL`.

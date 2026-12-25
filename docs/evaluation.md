@@ -1,7 +1,7 @@
 # Evaluation report
 
 Measured on 25 December 2026 through the real API, database and 6 worker processes on an Intel Mac with 16 threads.
-**Gemini was off** except in [With Gemini](#with-gemini), so the other results are OCR and rules alone. Raw results, including every single miss:
+**Gemini was off** except in [With Gemini](#with-gemini) and where a table says so, so the other results are OCR and rules alone. Raw results, including every single miss:
 [`eval/results`](../eval/results).
 
 ## In short
@@ -11,7 +11,7 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | Field accuracy, unseen synthetic documents | **97.9%** |
 | Same with Gemini, on a newer unseen set | 98.5% without, **99.5%** with |
 | Field accuracy, unseen public invoice images | **97.8%** |
-| Field accuracy, unseen real shop receipts (company, date, total) | **63.9%**, see [below](#real-shop-receipts) |
+| Field accuracy, unseen real shop receipts (company, date, total) | 67.0% without Gemini, **93.3%** with, see [below](#real-shop-receipts) |
 | Wrong or missing values not flagged for review, unseen synthetic | **0** of 38 |
 | Readable documents processed (success rate) | **116 of 116**, failure rate 0% |
 | Damaged or empty files refused with a reason | 5 of 5 |
@@ -84,7 +84,7 @@ Live runs with `gemini-3.5-flash-lite` on the free tier. Only unclear invoices a
 - **What it adds:** values on poor scans that the rules left empty. Clear documents are not sent, so they don't change.
 - **A fault the first live run showed:** on `fresh`, 3 wrong values lost their flag. The model reads the same OCR text, so it
   repeated misread letters and its agreement raised confidence. Now a value filled in on a scan always waits for a person,
-  and agreement there counts for nothing. `unseen` was made after this fix.
+  and agreement there counts for nothing unless the model saw the picture. `unseen` was made after this fix.
 - **The one unflagged value** on `unseen` is a letter misread by OCR in a customer name. It is there with and without Gemini.
 - **Time:** the total is longer because calls are held to 8 a minute. Rule results are visible long before that.
 - **Model:** `gemini-3.8-flash` took 11 to 24 s for one invoice (and once over 90 s), Flash-Lite 4 to 6 s, with the same answers on
@@ -93,23 +93,40 @@ Live runs with `gemini-3.5-flash-lite` on the free tier. Only unclear invoices a
 ## Real shop receipts
 
 [SROIE](https://rrc.cvc.uab.es/?ch=13) (ICDAR 2019) holds photos and scans of receipts from Malaysian shops. This is the hardest and most
-realistic test here: hundreds of layouts, faded print, creases. Company, date and total are labelled. Gemini was off.
+realistic test here: many layouts, faded print, creases. Company, date and total are labelled.
 
-100 receipts were used to improve the rules. Another 100 were scored once those changes were finished, and nothing was tuned on them.
+100 receipts were used for improvements. The 100 below were first scored after the code was finished and committed, and nothing was
+tuned on them.
 
-| 100 receipts not used for tuning | Company | Date | Total | All three fields | Receipts fully right |
+| 100 receipts not used for tuning | Company | Date | Total | All three fields | Receipts fully right | Wrong and not flagged |
+|---|---|---|---|---|---|---|
+| Rules for receipts, one reading per page | 54.0% | 68.0% | 63.0% | 61.7% | 33 | 0 |
+| Poor scans read four times, without Gemini | 56.0% | 76.0% | 69.0% | 67.0% | 38 | 0 |
+| **The same with Gemini** | **93.0%** | **91.0%** | **96.0%** | **93.3%** | **81** | **0** |
+
+- **Four readings:** misread letters differ between readings, correct ones don't, so the readings vote. This costs about 3 s of computing
+  per poor page, and only in documents of one or two pages.
+- **Gemini with the picture** makes most of the difference. Before, it mainly saw the misread text. Now it gets the picture of
+  every poorly read page, and where it differs from the rules its value is used and flagged.
+- **The price is review work:** 78 of the 81 correct receipts were still marked for review, mostly because a value on a poor scan
+  that came from Gemini always waits for a person.
+- **Time:** 14 minutes for 100 receipts, because the free tier is held to 8 calls a minute. Without Gemini 67 s.
+- **What still fails:** single letters and digits (`2.11` for `2.10`), a brand taken for the company, and dates that stay empty.
+- **Earlier round:** on another 100 receipts the first receipt rules raised the score from 35.4% to 63.9%, without Gemini
+  (`receipts-test`).
+
+### Effect on the other sets
+
+| Dataset | All fields, before | All fields, now | Poor scans, before | Poor scans, now | Wrong and not flagged, now |
 |---|---|---|---|---|---|
-| Before the receipt rules | 21.0% | 53.5% | 32.0% | 35.4% | 6 |
-| **After** | **60.0%** | **75.8%** | **56.0%** | **63.9%** | **32** |
+| fresh, rules only | 97.9% | 98.1% | 80.2% | 82.3% | 0 |
+| fresh, with Gemini | 98.4% | 99.3% | 85.4% | 93.2% | 0 |
+| unseen, rules only | 98.5% | 98.9% | 86.5% | 89.6% | 1 |
+| unseen, with Gemini | 99.5% | 99.8% | 95.3% | 97.9% | 1 |
 
-- **It carries over:** the 100 receipts used for tuning reach a similar 64.7%, so the rules were not just fitted to them.
-- **All 100 were processed**, and every wrong or missing value was on a receipt marked for review. But so were the 32 correct ones:
-  a shop receipt names no customer, which always asks for a look. So the flag does not separate good from bad here.
-- **What still fails:** letters misread by OCR (`SANYO` for `SANYU`; a name must match exactly), company names hidden in a logo, and totals
-  too faint to read.
-- **What it changed:** wordings such as "Total Sales (Inclusive of GST)", registration numbers after names, the date beside the time of
-  sale, and the order of day and month taken from the country in the address. The other sets stayed as they were (`fresh` 98.0%,
-  `unseen` 98.5%, public 97.8%, 1,000 pages 100.0% and 99.1%). The tables in the rest of this report are from before that change.
+These sets were seen before, so this shows that nothing broke rather than a fair new score. Public invoices (97.8%) and the
+1,000-page files (100.0% and 99.1%) stayed the same. The other tables in this report are from before these changes. New results are in the
+files ending in `-2`.
 
 ## Cross-verification
 
@@ -136,7 +153,7 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 - The synthetic documents and the rules have the same author. Real invoices are more varied, so expect lower accuracy.
 - The public invoice images all share one layout. One of them was looked at during development.
 - The receipts come from one country, and only three fields are labelled.
-- Gemini was measured on synthetic documents only. Its answers can vary from run to run.
+- Gemini's answers can vary from run to run, and each set was measured once.
 - Not measured: handwriting, other languages, real customer documents.
 - Results vary slightly between runs, because the order in which workers finish varies.
 
@@ -153,6 +170,6 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 Run one at a time, as they share a database. For the public set, save the dataset's test split as
 `eval/data/public/test.parquet`, then run `public-test`. For the receipts, save the test split of
 [jsdnrs/ICDAR2019-SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (marked CC BY 4.0 there) as `eval/data/sroie/test.parquet`,
-then run `receipts-dev` or `receipts-test`. The images are not part of this repository.
+then run `receipts-dev`, `receipts-test` or `receipts-final`. The images are not part of this repository.
 With a Gemini key in `.env` the same commands use Gemini. Put `GEMINI_API_KEY=` in front of a command to measure the rules alone.
 The `unseen` set has seed 20261227; `--name unseen-gemini` keeps its results apart.

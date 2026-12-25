@@ -28,6 +28,7 @@ flowchart TD
 
 1. **Read** (`app/reading`). Digital PDF text is used directly. A page without usable text goes through OCR. Images are
    enlarged and straightened first. Only if confidence is low are a cleaned-up version and other rotations tried.
+   A poor scan of one or two pages is read three more times, and the readings vote (`app/extract/vote.py`).
    Digital pages and OCR give the same thing: words with positions.
 2. **Extract** (`app/extract`). Rules look for labels and take the value beside or below. Totals are picked so that they
    add up. Long files are split into invoices by invoice number and "Page 1 of n".

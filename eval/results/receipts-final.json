@@ -1,0 +1,1052 @@
+{
+ "name": "receipts-final",
+ "documents": 100,
+ "workers": 6,
+ "gemini": "gemini-3.5-flash-lite",
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "aad0592fddb1ca8e",
+ "upload_seconds": 0.78,
+ "seconds_until_everything_done": 855.6,
+ "unexpected_failures": 0,
+ "unreadable_files": 0,
+ "unreadable_files_refused": 0,
+ "planted_mistakes": {
+  "expected": 0,
+  "found": 0
+ },
+ "correct_invoices": 81,
+ "correct_invoices_flagged": 78,
+ "groups": {
+  "Receipts from shops": {
+   "documents": 100,
+   "read": 100,
+   "perfect": 81,
+   "invoices": 100,
+   "pages": 100,
+   "field_accuracy": 0.9333,
+   "missing_rate": 0.0233,
+   "wrong_rate": 0.0433,
+   "wrong_values_flagged": 13,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_date": {
+     "accuracy": 0.91,
+     "correct": 91,
+     "missing": 6,
+     "wrong": 3,
+     "of": 100
+    },
+    "supplier_name": {
+     "accuracy": 0.93,
+     "correct": 93,
+     "missing": 0,
+     "wrong": 7,
+     "of": 100
+    },
+    "total": {
+     "accuracy": 0.96,
+     "correct": 96,
+     "missing": 1,
+     "wrong": 3,
+     "of": 100
+    }
+   },
+   "seconds_median": 32.29,
+   "seconds_max": 64.76
+  }
+ },
+ "all": {
+  "documents": 100,
+  "read": 100,
+  "perfect": 81,
+  "invoices": 100,
+  "pages": 100,
+  "field_accuracy": 0.9333,
+  "missing_rate": 0.0233,
+  "wrong_rate": 0.0433,
+  "wrong_values_flagged": 13,
+  "wrong_values_not_flagged": 0,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_date": {
+    "accuracy": 0.91,
+    "correct": 91,
+    "missing": 6,
+    "wrong": 3,
+    "of": 100
+   },
+   "supplier_name": {
+    "accuracy": 0.93,
+    "correct": 93,
+    "missing": 0,
+    "wrong": 7,
+    "of": 100
+   },
+   "total": {
+    "accuracy": 0.96,
+    "correct": 96,
+    "missing": 1,
+    "wrong": 3,
+    "of": 100
+   }
+  },
+  "seconds_median": 32.29,
+  "seconds_max": 64.76
+ },
+ "misses": [
+  {
+   "file": "X51005711446.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006857540.jpg",
+   "field": "supplier_name",
+   "expected": "BECON ENTERPRISE SDN BHD",
+   "got": "BECON STATIONER",
+   "flagged": true
+  },
+  {
+   "file": "X51005724623.jpg",
+   "field": "supplier_name",
+   "expected": "KEDA PAPAN YEW CHJAN",
+   "got": "KEDA APAN YEW CH JAN",
+   "flagged": true
+  },
+  {
+   "file": "X51005764161.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006619345.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007231331.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51009008095.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005745244.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "The amounts add up to 11.23, but the total is 11.90."
+   ]
+  },
+  {
+   "file": "X51009568881.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007846371.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 8.10, but the total is 8.85."
+   ]
+  },
+  {
+   "file": "X51006329388.jpg",
+   "field": "invoice_date",
+   "expected": "2017-01-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557196.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 26.32, but the total is 27.10."
+   ]
+  },
+  {
+   "file": "X51005724552.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005605287.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007846303.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005806692.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 70.50, but the total is 367.30."
+   ]
+  },
+  {
+   "file": "X51006334766.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "The line items add up to 50.00, but the subtotal is 56.00."
+   ]
+  },
+  {
+   "file": "X51007103687.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006556827.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 51.94, but the total is 53.96."
+   ]
+  },
+  {
+   "file": "X51008042779.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007231343.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005711402.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007225406.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-05",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556648.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 42.68, but the total is 55.14."
+   ]
+  },
+  {
+   "file": "X51005663309.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Discount was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007231372.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Subtotal was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007846360.jpg",
+   "field": "supplier_name",
+   "expected": "IKANO HANDEL SDN BHD",
+   "got": "TKANO HANDEL SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005447844.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "The line items add up to 107.00, but the subtotal is 110.00."
+   ]
+  },
+  {
+   "file": "X51006556821.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 42.03, but the total is 48.57."
+   ]
+  },
+  {
+   "file": "X51005621482.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005447859.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006556734.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The amounts add up to 25.68, but the total is 32.46.",
+    "The line items add up to 33.13, but the subtotal is 24.22."
+   ]
+  },
+  {
+   "file": "X51006619863.jpg",
+   "field": "total",
+   "expected": "2.10",
+   "got": "2.11",
+   "flagged": true
+  },
+  {
+   "file": "X51005675104.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005763964.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Only \"\u00a5\" is printed, so JPY is assumed.",
+    "Discount was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005719857.jpg",
+   "field": "supplier_name",
+   "expected": "ALI BABA INTERNATIONAL SDN BHD",
+   "got": "Salon Du Chocolat",
+   "flagged": true
+  },
+  {
+   "file": "X51006387973.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 24.20, but the total is 47.15."
+   ]
+  },
+  {
+   "file": "X51006619782.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Tax was not found."
+   ]
+  },
+  {
+   "file": "X51005568894.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005568890.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Discount was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006619703.jpg",
+   "field": "invoice_date",
+   "expected": "2016-01-11",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006334927.jpg",
+   "field": "invoice_date",
+   "expected": "2016-11-11",
+   "got": "2016-11-17",
+   "flagged": true
+  },
+  {
+   "file": "X51005806720.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-13",
+   "got": "2014-01-13",
+   "flagged": true
+  },
+  {
+   "file": "X51006556657.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 44.55, but the total is 59.31."
+   ]
+  },
+  {
+   "file": "X51007103649.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 35.00, but the total is 48.90."
+   ]
+  },
+  {
+   "file": "X51006556610.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "The line items add up to 756.00, but the subtotal is 393.00."
+   ]
+  },
+  {
+   "file": "X51006248253.jpg",
+   "field": "total",
+   "expected": "15.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005230605.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006401977.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Currency was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005675914.jpg",
+   "field": "invoice_date",
+   "expected": "2017-11-10",
+   "got": "2017-10-17",
+   "flagged": true
+  },
+  {
+   "file": "X51005719895.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Currency was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005663274.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The amounts add up to 11.09, but the total is 10.50."
+   ]
+  },
+  {
+   "file": "X51006620437.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The amounts add up to 13.40, but the total is 14.20."
+   ]
+  },
+  {
+   "file": "X51008099100.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007846372.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51007846392.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006556851.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Currency was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 5.56, but the total is 84.78."
+   ]
+  },
+  {
+   "file": "X51006647933.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "The line items add up to 59.00, but the subtotal is 78.30."
+   ]
+  },
+  {
+   "file": "X51006387737.jpg",
+   "field": "invoice_date",
+   "expected": "2017-04-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619338.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006619869.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Discount was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "Line 1: 1 x 29.00 = 29.00, not 23.20."
+   ]
+  },
+  {
+   "file": "X51006619506.jpg",
+   "field": "total",
+   "expected": "25.55",
+   "got": "25.53",
+   "flagged": true
+  },
+  {
+   "file": "X51006913032.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006334742.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The line items add up to 152.00, but the subtotal is 158.08."
+   ]
+  },
+  {
+   "file": "X51006556808.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Currency was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The line items add up to 45.82, but the subtotal is 75.85."
+   ]
+  },
+  {
+   "file": "X51005724611.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51005230616.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005746203.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51007846396.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006555835.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Currency was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The line items add up to 22.33, but the subtotal is 37.02."
+   ]
+  },
+  {
+   "file": "X51006414592.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006912959.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The amounts add up to 11.52, but the total is 10.90."
+   ]
+  },
+  {
+   "file": "X51006556826.jpg",
+   "field": "false flag",
+   "got": [
+    "Tax was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The line items add up to 19.77, but the subtotal is 28.68."
+   ]
+  },
+  {
+   "file": "X51007846304.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005676548.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Tax was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The line items add up to 1123.50, but the subtotal is 10.50."
+   ]
+  },
+  {
+   "file": "X51007339161.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "CASCTUS NUMBERING STICKER",
+   "flagged": true
+  },
+  {
+   "file": "X51006556654.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The total is negative, so this looks like a credit note.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 10.84, but the total is -6.42."
+   ]
+  },
+  {
+   "file": "X51007846358.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "The amounts add up to 25.47, but the total is 28.00."
+   ]
+  },
+  {
+   "file": "X51005663323.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Only \"$\" is printed, so USD is assumed.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Discount was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006556809.jpg",
+   "field": "false flag",
+   "got": [
+    "Supplier was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 19.38, but the total is 43.36."
+   ]
+  },
+  {
+   "file": "X51007846283.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "The line items add up to 48.75, but the subtotal is 147.45."
+   ]
+  },
+  {
+   "file": "X51005230659.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006619569.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 18.90, but the total is 26.40."
+   ]
+  },
+  {
+   "file": "X51005724622.jpg",
+   "field": "false flag",
+   "got": [
+    "The line items add up to 2294.90, but the subtotal is 86.00."
+   ]
+  },
+  {
+   "file": "X51005705727.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 124.56, but the total is 38.15."
+   ]
+  },
+  {
+   "file": "X51007846355.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "X51006414425.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005806696.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806696.jpg",
+   "field": "total",
+   "expected": "7.20",
+   "got": "7.65",
+   "flagged": true
+  },
+  {
+   "file": "X51006733495.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The amounts add up to 13.40, but the total is 14.20."
+   ]
+  },
+  {
+   "file": "X51006401853.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "The line items add up to 29.95, but the subtotal is 35.32."
+   ]
+  },
+  {
+   "file": "X51007231364.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006828199.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Tax (3487.00) is more than half of the subtotal (31.70).",
+    "The amounts add up to 3518.70, but the total is 36.96."
+   ]
+  },
+  {
+   "file": "X51009453729.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Supplier was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "Line 1: 1 x 20.0000 = 20.00, not 21.20.",
+    "The line items add up to 21.20, but the subtotal is 75.00."
+   ]
+  },
+  {
+   "file": "X51006556812.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was read with low confidence. Please check it.",
+    "Customer was read with low confidence. Please check it.",
+    "Subtotal was read with low confidence. Please check it.",
+    "The line items add up to 16.98, but the subtotal is 25.38."
+   ]
+  },
+  {
+   "file": "X51006414600.jpg",
+   "field": "supplier_name",
+   "expected": "AEON CO. (M) SDN BHD",
+   "got": "AEON CO. (M) BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51007339119.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51006502540.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Tax was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 534.05, but the total is 109.05."
+   ]
+  }
+ ]
+}

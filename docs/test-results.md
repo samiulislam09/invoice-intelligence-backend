@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **231 passed**, none failed or skipped, 28 s.
+25 December 2026, `python -m pytest -n 6`: **241 passed**, none failed or skipped, 46 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -32,10 +32,13 @@ API, workers and an empty database in Chrome, without Gemini.
 
 </details>
 
-<details><summary><code>tests/test_api.py</code>: 40 passed</summary>
+<details><summary><code>tests/test_api.py</code>: 43 passed</summary>
 
 - `test_a_clash_with_a_worker_asks_to_try_again[correct]`
 - `test_a_clash_with_a_worker_asks_to_try_again[delete]`
+- `test_a_corrected_supplier_is_suggested_next_time`
+- `test_a_poor_scan_is_read_again`
+- `test_a_shop_receipt_needs_no_customer`
 - `test_approve`
 - `test_bad_corrections_are_refused[body0]`
 - `test_bad_corrections_are_refused[body1]`
@@ -77,9 +80,10 @@ API, workers and an empty database in Chrome, without Gemini.
 
 </details>
 
-<details><summary><code>tests/test_extraction.py</code>: 76 passed</summary>
+<details><summary><code>tests/test_extraction.py</code>: 83 passed</summary>
 
 - `test_a_letter_is_not_an_invoice`
+- `test_a_quote_may_come_from_another_reading`
 - `test_ambiguous_date_is_not_guessed`
 - `test_ambiguous_date_keeps_both_readings`
 - `test_amounts[$ 194,76-True-194.76]`
@@ -94,6 +98,7 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_amounts[250.00 EUR-False-250.00]`
 - `test_amounts[USD 5-False-5]`
 - `test_amounts[\xa31,200-False-1200]`
+- `test_amounts_that_add_up_count_more`
 - `test_an_address_is_not_taken_for_a_lost_name`
 - `test_an_unclear_date_without_a_label_is_asked`
 - `test_an_unknown_table_does_not_turn_titles_into_companies`
@@ -133,6 +138,7 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_not_amounts[]`
 - `test_not_amounts[abc]`
 - `test_order_of_day_and_month`
+- `test_readings_that_differ_go_to_review`
 - `test_reads_a_complete_invoice`
 - `test_reads_a_scan`
 - `test_receipt_with_registration_number_and_day_first_country`
@@ -148,6 +154,10 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_sheet_laid_out_like_an_invoice`
 - `test_supplier_of_an_enlarged_scan`
 - `test_table_continues_on_the_next_page`
+- `test_the_country_settles_the_date_of_a_quote`
+- `test_the_value_most_readings_agree_on_wins`
+- `test_with_an_image_gemini_confirms_or_replaces_what_was_read_from_a_poor_scan`
+- `test_without_an_image_the_rules_keep_a_confident_value`
 - `test_wordings_of_the_total[lines0-105.00]`
 - `test_wordings_of_the_total[lines1-105.00]`
 - `test_wordings_of_the_total[lines2-24.50]`
