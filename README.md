@@ -10,7 +10,7 @@ with confidence.
 ![A wrong total is explained, and the value is marked on the page](docs/images/review.png)
 
 **Contents:** [Results](#results) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Set up](#set-up) ·
-[API](#api) · [Tests](#tests) · [Project layout](#project-layout) · [Known limits](#known-limits)
+[API](#api) · [Tests](#tests) · [Project layout](#project-layout) · [Known limits](#known-limits) · [Next steps](#next-steps)
 
 This repository is the backend. The web interface is in
 [invoice-intelligence-frontend](https://github.com/samiulislam09/invoice-intelligence-frontend).
@@ -231,3 +231,10 @@ scripts/        setup, start, database
 - The rules know common invoice layouts. Unusual ones depend on Gemini or on a person.
 - Accounts have no email check, no reset by email and no roles. To set a new password: `.venv/bin/python -m app.accounts EMAIL`.
   To stop new sign-ups, put `ALLOW_SIGNUP=false` in `.env`. See [security](docs/architecture.md#security).
+
+## Next steps
+Ideas to get closer to 100%. None of them is built or measured yet.
+1. **Tune on the company's own documents:** a few hundred real invoices with the right answers show which mistakes matter.
+2. **Compare two AI models:** accept a value when both read the same, ask a person when they differ. This should also reduce reviews.
+3. **Match suppliers against the company's supplier list,** so that a misread name such as "Wesigate" is corrected.
+4. **Ask for a better photo at upload** when a picture is too blurry to read.

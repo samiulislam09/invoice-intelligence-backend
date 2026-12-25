@@ -17,4 +17,4 @@ Log out, so that the recording starts at the login page. Start with an empty lis
 | 5:00 | Cross-check `original-0.pdf` with `resent-0.pdf` | PDF against PDF: same invoice, different layout, everything matches |
 | 5:20 | Cross-check `digital-1000-pages.pdf` with `register-1000-rows.xlsx` | PDF against Excel: ten planted differences and five missing rows |
 | 6:00 | Terminal: `pytest -n 4`, then `docs/evaluation.md` | What was measured, on which data, and where it is weak |
-| 6:45 | | Known limits and what you would do next |
+| 6:45 | README, "Known limits" and "Next steps" | Clear invoices are read almost perfectly, doubtful ones go to a person. Next: tune on the company's own documents, compare two AI models, match a supplier list, ask for a better photo |
