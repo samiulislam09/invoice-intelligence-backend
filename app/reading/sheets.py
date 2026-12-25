@@ -2,6 +2,9 @@
 
 import csv
 import datetime as dt
+import itertools
+import re
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -9,8 +12,11 @@ import openpyxl
 import xlrd
 
 from .errors import UnreadableFile
+from .formulas import fill_missing
 
 MAX_COLUMNS = 200
+MAX_FORMULA_ROWS = 50_000
+_UNSOLVED = re.compile(rb"</f>\s*(?:<v\s*/>|<v>\s*</v>|</c>)")
 
 
 def read_sheets(path: Path, kind: str, max_rows: int) -> list[tuple[str, list[list[str]]]]:
@@ -57,8 +63,34 @@ def _xlsx(path: Path) -> Iterator[tuple[str, Iterator]]:
     # Given a path, openpyxl insists on an .xlsx extension, which stored files don't have.
     with path.open("rb") as f:
         book = openpyxl.load_workbook(f, read_only=True, data_only=True)
+        formulas = openpyxl.load_workbook(f, read_only=True) if _has_unsolved_formulas(path) else None
         for sheet in book.worksheets:
-            yield sheet.title, sheet.iter_rows(values_only=True)
+            rows = sheet.iter_rows(values_only=True)
+            if formulas:
+                rows = _solved(rows, formulas[sheet.title].iter_rows(values_only=True))
+            yield sheet.title, rows
+
+
+def _solved(rows: Iterator, formulas: Iterator) -> Iterator:
+    # Bounded, so that a huge sheet fails on the row limit and not on memory.
+    values = [list(r[:MAX_COLUMNS]) for r in itertools.islice(rows, MAX_FORMULA_ROWS)]
+    fill_missing(values, [r[:MAX_COLUMNS] for r in itertools.islice(formulas, MAX_FORMULA_ROWS)])
+    yield from values
+    yield from rows
+
+
+def _has_unsolved_formulas(path: Path) -> bool:
+    """Whether a formula was saved without its result."""
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if name.startswith("xl/worksheets/") and name.endswith(".xml"):
+                with z.open(name) as f:
+                    tail = b""
+                    while chunk := f.read(1 << 20):
+                        if _UNSOLVED.search(tail + chunk):
+                            return True
+                        tail = chunk[-40:]
+    return False
 
 
 def _xls(path: Path) -> Iterator[tuple[str, Iterator]]:

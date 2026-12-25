@@ -9,6 +9,7 @@ import xlwt
 
 from app.reading.detect import detect_kind
 from app.reading.errors import UnreadableFile
+from app.reading.formulas import fill_missing
 from app.reading.layout import PageLayout
 from app.reading.ocr import fix_capital_i
 from app.reading.pdf import count_pages, read_pages, render_page
@@ -201,6 +202,29 @@ def test_xls(tmp_path):
 )
 def test_csv_encodings_and_delimiters(tmp_path, data):
     assert read_sheets(save(tmp_path, data), "csv", 100) == [("CSV", [["No", "Name", "Total"], ["1", "Café", "1,50"]])]
+
+
+def test_formulas_saved_without_results(tmp_path):
+    book = openpyxl.Workbook()
+    for row in (
+        ["Qty", "Price", "Amount"],
+        [2, 5, "=A2*B2"],
+        [3, 10, "=A3*B3"],
+        [None, "Sum", "=SUM(C2:C3)"],
+        [None, "VAT", "=ROUND(C4*7.5%,1)"],
+    ):
+        book.active.append(row)
+    book.save(tmp_path / "f.xlsx")
+    assert [r[2] for r in read_sheets(tmp_path / "f.xlsx", "xlsx", 100)[0][1]] == ["Amount", "10", "30", "40", "3"]
+
+
+@pytest.mark.parametrize(
+    "formula", ["=B1", "=A1+1", "=1/0", "=VLOOKUP(1,B1:B2,1)", "=Other!B1", "=2^3", '="5"', "=(1", "=" + "(" * 400 + "1"]
+)
+def test_formulas_that_are_not_understood_stay_empty(formula):
+    values = [[None, "text"]]
+    fill_missing(values, [[formula, "text"]])
+    assert values == [[None, "text"]]
 
 
 def test_csv_quoted_newline(tmp_path):

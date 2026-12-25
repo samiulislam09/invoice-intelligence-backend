@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **172 passed**, none failed or skipped, 23 s.
+25 December 2026, `python -m pytest -n 6`: **189 passed**, none failed or skipped, 23 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -43,7 +43,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 
 </details>
 
-<details><summary><code>tests/test_extraction.py</code>: 57 passed</summary>
+<details><summary><code>tests/test_extraction.py</code>: 64 passed</summary>
 
 - `test_a_letter_is_not_an_invoice`
 - `test_ambiguous_date_is_not_guessed`
@@ -61,6 +61,7 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_amounts[USD 5-False-5]`
 - `test_amounts[\xa31,200-False-1200]`
 - `test_an_address_is_not_taken_for_a_lost_name`
+- `test_an_unknown_table_does_not_turn_titles_into_companies`
 - `test_columns_at_different_heights_are_not_mixed`
 - `test_currency`
 - `test_dates[03/14/2026]`
@@ -98,14 +99,20 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_reads_a_scan`
 - `test_register_with_one_row_per_invoice`
 - `test_register_with_one_row_per_line_item`
+- `test_registers_with_other_titles[rows0-expected0]`
+- `test_registers_with_other_titles[rows1-expected1]`
+- `test_registers_with_other_titles[rows2-expected2]`
+- `test_registers_with_other_titles[rows3-expected3]`
+- `test_registers_with_other_titles[rows4-expected4]`
 - `test_repeated_number_in_a_register_stays_two_invoices`
+- `test_rows_without_any_number_stay_apart`
 - `test_sheet_laid_out_like_an_invoice`
 - `test_supplier_of_an_enlarged_scan`
 - `test_table_continues_on_the_next_page`
 
 </details>
 
-<details><summary><code>tests/test_reading.py</code>: 40 passed</summary>
+<details><summary><code>tests/test_reading.py</code>: 50 passed</summary>
 
 - `test_blank_page_is_not_an_error`
 - `test_capital_i_read_as_l[l5000-l5000]`
@@ -126,6 +133,16 @@ Gemini is replaced by a stand-in here, so these tests don't show how the live se
 - `test_detects_kind_from_content[a.pdf-data0-pdf]`
 - `test_detects_kind_from_content[wrong-extension.jpg-data1-pdf]`
 - `test_digital_pdf_is_read_without_ocr`
+- `test_formulas_saved_without_results`
+- `test_formulas_that_are_not_understood_stay_empty[="5"]`
+- `test_formulas_that_are_not_understood_stay_empty[=(1]`
+- `test_formulas_that_are_not_understood_stay_empty[=1/0]`
+- `test_formulas_that_are_not_understood_stay_empty[=2^3]`
+- `test_formulas_that_are_not_understood_stay_empty[=A1+1]`
+- `test_formulas_that_are_not_understood_stay_empty[=B1]`
+- `test_formulas_that_are_not_understood_stay_empty[=Other!B1]`
+- `test_formulas_that_are_not_understood_stay_empty[=VLOOKUP(1,B1:B2,1)]`
+- `test_formulas_that_are_not_understood_stay_empty[formula8]`
 - `test_layout_survives_storage`
 - `test_multi_page_tiff`
 - `test_page_preview`

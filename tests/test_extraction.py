@@ -204,6 +204,49 @@ def test_register_with_one_row_per_line_item():
     assert len(b.items) == 1
 
 
+@pytest.mark.parametrize(
+    "rows,expected",
+    [
+        (
+            [
+                ["Bill Number", "Vendor Name", "Bill Date", "Due Date", "Bill Amount"],
+                ["B1", "Foo", "2026-03-14", "2026-04-14", "120"],
+            ],
+            {"invoice_number": "B1", "supplier_name": "Foo", "invoice_date": dt.date(2026, 3, 14), "total": D(120)},
+        ),
+        (  # tax split over columns; a party that may be either side is not guessed
+            [
+                ["Sl No", "Invoice No", "Party", "Taxable Value", "CGST", "SGST", "Invoice Value"],
+                ["1", "G1", "Foo", "100", "9", "9", "118"],
+            ],
+            {"invoice_number": "G1", "supplier_name": None, "subtotal": D(100), "tax": D(18), "total": D(118)},
+        ),
+        ([["Invoice No", "Net", "GST", "PST", "Total"], ["G1", "100", "5", "7", "112"]], {"tax": D(12), "total": D(112)}),
+        (
+            [["Invoice", "", "Amounts", "", ""], ["No.", "Date", "Net", "VAT", "Gross"], ["T1", "", "100", "20", "120"]],
+            {"total": D(120)},
+        ),
+        (
+            [["Date", "Vendor", "Amount"], ["2026-03-14", "Foo", "60"]],
+            {"invoice_number": None, "supplier_name": "Foo", "total": D(60)},
+        ),
+    ],
+)
+def test_registers_with_other_titles(rows, expected):
+    (invoice,) = extract_sheet("S", rows, [(1, 0)])
+    assert {k: invoice.get(k) for k in expected} == expected
+
+
+def test_rows_without_any_number_stay_apart():
+    rows = [["Date", "Customer", "Product", "Qty", "Price", "Total"], *[["2026-03-14", "Foo", "Pen", "2", "5", "10"]] * 2]
+    assert len(extract_sheet("S", rows, [(1, 0)])) == 2
+
+
+def test_an_unknown_table_does_not_turn_titles_into_companies():
+    rows = [["Invoice 7"], ["Code", "Place", "Weight"], ["A", "Rome", "5"]]
+    assert all(i.get("supplier_name") not in {"Code", "Place", "Weight"} for i in extract_sheet("S", rows, [(1, 0)]))
+
+
 def test_repeated_number_in_a_register_stays_two_invoices():
     rows = [["Invoice No", "Vendor", "Total"], ["A-1", "Foo", "10"], ["A-1", "Foo", "12"]]
     assert len(extract_sheet("S", rows, [(1, 0)])) == 2
