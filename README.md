@@ -28,7 +28,7 @@ Measured on an Intel Mac with 6 workers. How, on which data, and where it is wea
 | Readable documents processed | 116 of 116. All 5 damaged files were refused with a reason |
 | 1,000-page PDF | 7 s digital, 167 s scanned |
 | Cross-check of 200 invoices | 20 of 20 planted differences found, for PDF, scanned PDF and Excel |
-| Automated tests | 228 here, 37 in the browser: [results](docs/test-results.md) |
+| Automated tests | 231 here, 37 in the browser: [results](docs/test-results.md) |
 
 **The weak spots are real shop receipts and poor scans** (80.2% of fields with rules only). Creased, faded receipts from hundreds
 of shops are much harder than tidy invoices, so expect to correct some of them by hand.

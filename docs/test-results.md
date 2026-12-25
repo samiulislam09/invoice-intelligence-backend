@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **228 passed**, none failed or skipped, 28 s.
+25 December 2026, `python -m pytest -n 6`: **231 passed**, none failed or skipped, 28 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -32,8 +32,10 @@ API, workers and an empty database in Chrome, without Gemini.
 
 </details>
 
-<details><summary><code>tests/test_api.py</code>: 37 passed</summary>
+<details><summary><code>tests/test_api.py</code>: 40 passed</summary>
 
+- `test_a_clash_with_a_worker_asks_to_try_again[correct]`
+- `test_a_clash_with_a_worker_asks_to_try_again[delete]`
 - `test_approve`
 - `test_bad_corrections_are_refused[body0]`
 - `test_bad_corrections_are_refused[body1]`
@@ -56,6 +58,7 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_gemini_fills_a_gap`
 - `test_gemini_minute_limit`
 - `test_gemini_outage_keeps_the_rule_results`
+- `test_indexing_does_not_wait_for_an_invoice_that_is_being_edited`
 - `test_job_of_a_dead_worker_is_taken_over_and_counted_once`
 - `test_later_parts_of_a_sheet_keep_their_row_numbers`
 - `test_one_failing_batch_loses_only_its_pages`

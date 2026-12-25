@@ -54,8 +54,9 @@ def files() -> dict[str, bytes]:
         "photo.png": image_bytes(invoice_image(number="PNG-13")),
         "photo.tiff": image_bytes(invoice_image(number="TIF-14"), "TIFF"),
         "register.xlsx": xlsx({"March": [HEAD, row("XL-1", 100), row("XL-2", 200)], "April": [HEAD, row("XL-3", 300)]}),
-        "register.xls": xls([HEAD, row("OLD-1", 100)]),
-        "register.csv": "\n".join(",".join(map(str, r)) for r in [HEAD, row("CSV-1", 100)]).encode(),
+        # Amounts differ between the registers, or the one that finishes last is a possible duplicate.
+        "register.xls": xls([HEAD, row("OLD-1", 120)]),
+        "register.csv": "\n".join(",".join(map(str, r)) for r in [HEAD, row("CSV-1", 110)]).encode(),
         "corrupt.pdf": b"%PDF-1.7\n" + b"\x00broken" * 200,
         "empty.pdf": b"",
         "notes.pdf": b"This is only text with the wrong ending.",
