@@ -7,16 +7,72 @@ It also cross-verifies two documents: PDF against PDF, or PDF against Excel.
 It runs on one machine with free software. Gemini (free tier) is optional and only used for values the rules can't read
 with confidence.
 
+![A wrong total is explained, and the value is marked on the page](docs/images/review.png)
+
+**Contents:** [Results](#results) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Set up](#set-up) ·
+[API](#api) · [Tests](#tests) · [Project layout](#project-layout) · [Known limits](#known-limits)
+
+This repository is the backend. The web interface is in
+[invoice-intelligence-frontend](https://github.com/samiulislam09/invoice-intelligence-frontend).
+
+## Results
+
+Measured on an Intel Mac with 6 workers. How, on which data, and where it is weak: [evaluation report](docs/evaluation.md).
+
 | | |
 |---|---|
-| [Architecture](docs/architecture.md) | Diagram, processing steps, scaling, security |
-| [Database](docs/database.md) | Schema and search |
-| [Design decisions](docs/design.md) | Alternatives considered |
-| [Evaluation report](docs/evaluation.md) | Measured accuracy, speed and failure rate |
-| [Test results](docs/test-results.md) | The automated tests, one by one |
-| [AI prompts and disclosure](docs/ai-disclosure.md) | The prompt, its safeguards, and how AI was used to build this |
-| [Walkthrough script](docs/walkthrough.md) | For the recording |
-| [Frontend](https://github.com/samiulislam09/invoice-intelligence-frontend) | Web interface |
+| Fields read correctly, unseen synthetic documents | **97.9%** with rules only |
+| Same with Gemini, on a newer unseen set | 98.5% without, **99.5%** with |
+| Fields read correctly, unseen public invoice images | **97.8%** |
+| Readable documents processed | 116 of 116. All 5 damaged files were refused with a reason |
+| 1,000-page PDF | 7 s digital, 167 s scanned |
+| Cross-check of 200 invoices | 20 of 20 planted differences found, for PDF, scanned PDF and Excel |
+| Automated tests | 216 here, 37 in the browser: [results](docs/test-results.md) |
+
+**The weak spot is poor scans:** 80.2% of fields with rules only. Most of what is lost is left empty and flagged, not wrong.
+
+## What it does
+
+- **Reads** digital PDFs directly, and uses OCR for scans and photos. Handles many pages, many sheets, skewed or noisy images,
+  and files that hold several invoices.
+- **Extracts** invoice number, date, supplier, customer, currency, subtotal, discount, shipping, tax, total and line items.
+  Each value keeps its source, page and confidence.
+- **Never invents a value.** What isn't found stays empty. A date such as `03/04/2026` is asked, not guessed.
+- **Checks** missing fields, sums, line items, impossible dates and duplicates, and sends doubtful invoices to review.
+- **Lets a person decide:** correct, approve or reprocess, with a history of every change.
+- **Searches** by exact words, by meaning ("hand protection" finds safety gloves), and with filters.
+- **Cross-checks** two documents and lists what differs or is missing.
+- **Accounts:** every user sees only their own documents.
+
+| Documents | Cross-check, PDF against Excel |
+|---|---|
+| ![List of documents with their status](docs/images/documents.png) | ![Differences between a PDF and a spreadsheet](docs/images/compare.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  browser([Browser]) --> web["Next.js"] --> api["FastAPI"]
+  api --> pg[("PostgreSQL<br/>data, search, job queue")]
+  api --> files[("Files")]
+  pg <--> workers["Workers<br/>OCR, rules, checks, embeddings"]
+  files --> workers
+  workers -. "only unclear invoices" .-> gemini["Gemini"]
+```
+
+An upload returns at once. Workers read the pages in parallel batches, extract values with rules, validate them, and ask
+Gemini only about gaps. An answer from Gemini is accepted only if its quote is found in the document.
+
+| Part | Used here | Why |
+|---|---|---|
+| API and workers | Python 3.13, FastAPI | The OCR, PDF and spreadsheet libraries are Python |
+| Reading | PyMuPDF, Tesseract, OpenCV, openpyxl, xlrd | Free and local |
+| Database, search, queue | PostgreSQL 17 with pgvector | One system in place of Redis and a vector database |
+| AI | Gemini Flash-Lite, local `bge-small-en-v1.5` embeddings | Free, and only for what the rules can't do |
+| Interface | Next.js, TypeScript, shadcn/ui | Its server keeps the API key away from the browser |
+
+More: [architecture, scaling and security](docs/architecture.md) · [database schema](docs/database.md) ·
+[design decisions](docs/design.md) · [AI prompts and disclosure](docs/ai-disclosure.md) · [walkthrough script](docs/walkthrough.md)
 
 ## Set up
 
@@ -54,6 +110,28 @@ documents. Set `LLM_REQUESTS_PER_MINUTE` and `LLM_REQUESTS_PER_DAY` to the limit
 **Accounts:** every user sees only their own documents. In a database from before there were accounts, the first person
 to sign up gets the existing documents.
 
+### Settings
+
+`setup.sh` writes `.env` with random secrets. These are the ones you may want to change. All of them are in
+[`app/config.py`](app/config.py).
+
+| Setting | Default | |
+|---|---|---|
+| `GEMINI_API_KEY` | empty | Turns Gemini on |
+| `WORKERS` | 6 | Worker processes. More is faster, up to the number of cores |
+| `ALLOW_SIGNUP` | true | `false` stops new accounts |
+| `MAX_UPLOAD_MB`, `MAX_PAGES` | 500, 5000 | Limits per file |
+| `REVIEW_CONFIDENCE` | 0.7 | Values below this are flagged for review |
+
+### Try it
+
+```bash
+.venv/bin/python -m eval.generate      # 121 sample files in eval/data/synthetic
+```
+
+Sign up at http://127.0.0.1:3210 and drop in a few, such as `wrong-total-0.pdf`, `no-number-0.pdf`,
+`register-two-sheets.xlsx` and `corrupt.pdf`.
+
 ## API
 
 Interactive documentation is at `http://127.0.0.1:8000/docs`. Every `/api` request needs two headers:
@@ -76,10 +154,13 @@ curl -H "X-API-Key: $KEY" -H 'Content-Type: application/json' \
 | `GET /api/documents/{id}/pages` | Extracted text. `/pages/{n}/image` shows a page |
 | `POST /api/documents/{id}/reprocess` | Process again, for example after a failure |
 | `DELETE /api/documents/{id}` | Delete the file and its results |
+| `GET /api/documents/{id}/file` | Download the original |
+| `GET /api/invoices` | Invoices of all documents, for example `?status=needs_review` |
 | `PATCH /api/invoices/{id}` | Correct values. The invoice is validated again and old values are kept |
 | `POST /api/invoices/{id}/approve` | Accept an invoice as it is |
 | `GET /api/search` | `mode` = `hybrid`, `keyword` or `semantic`, plus filters for supplier, customer, date, total, currency, status, type |
-| `POST /api/crosschecks` | Compare two documents: `{"left_document_id", "right_document_id"}` |
+| `POST /api/crosschecks` | Compare two documents: `{"left_document_id", "right_document_id"}`. `GET` lists earlier checks |
+| `GET /api/stats`, `GET /health` | Number of documents by status; whether the API is up |
 
 Example result (shortened):
 
@@ -98,13 +179,30 @@ A value that isn't in the document is `null` and listed in `issues`. It is never
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -n 4          # OCR, spreadsheets, extraction, validation, API, failures, search
+.venv/bin/python -m pytest -n 6        # reading, OCR, spreadsheets, extraction, validation, API, search, failures: about 35 s
+
 .venv/bin/python -m eval.generate --seed 20261226 --folder fresh
 .venv/bin/python -m eval.run fresh     # accuracy and speed on labelled documents
 ```
 
-Tests need the database to be running (`./scripts/db.sh start`). They create their own temporary databases.
-The frontend repository has browser tests that run the whole system, started through `tests/e2e_server.py`.
+The database must be running (`./scripts/db.sh start`). The tests create their own temporary databases. The browser tests,
+`npm run test:e2e` in the frontend, run the whole system through [`tests/e2e_server.py`](tests/e2e_server.py).
+
+## Project layout
+
+```
+app/
+  api/          routes, accounts, request checks
+  reading/      files to text: PDF, OCR, spreadsheets
+  extract/      text to values: rules, spreadsheets, Gemini and its prompt
+  validate.py   checks and duplicates      crosscheck.py  comparing two documents
+  pipeline.py   steps of a job             jobs.py, worker.py  queue and workers
+  search.py     words, meaning, filters    schema.sql  database
+eval/           sample generator, measurements and their raw results
+tests/          automated tests
+docs/           architecture, database, evaluation, AI disclosure
+scripts/        setup, start, database
+```
 
 ## Known limits
 - English OCR and English labels only. Handwriting is not supported.
