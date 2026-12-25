@@ -38,6 +38,7 @@ erDiagram
     text method "digital, ocr, sheet, failed"
     text text
     bytea layout "words with positions"
+    bytea[] other_layouts "more readings of a poor scan"
     real ocr_confidence
     tsvector tsv }
   invoices { uuid id PK
