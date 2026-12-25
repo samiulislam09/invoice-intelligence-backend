@@ -74,6 +74,21 @@ Gemini only about gaps. An answer from Gemini is accepted only if its quote is f
 More: [architecture, scaling and security](docs/architecture.md) · [database schema](docs/database.md) ·
 [design decisions](docs/design.md) · [AI prompts and disclosure](docs/ai-disclosure.md) · [walkthrough script](docs/walkthrough.md)
 
+### Vector search
+
+Searching "hand protection" finds an invoice for "Safety gloves size L", although they share no word. The vector database for
+this is **pgvector**, an extension of PostgreSQL.
+
+1. **After extraction,** a worker joins each invoice's item descriptions and supplier into a short text. A small local model
+   (`bge-small-en-v1.5`) turns it into 384 numbers that stand for its meaning, stored in `invoices.embedding`.
+2. **On a search,** the question is turned into numbers the same way. PostgreSQL returns the closest invoices by cosine
+   distance, using an HNSW index. Up to 100 are considered, and those below a similarity of 0.55 are dropped.
+3. **"Best match"** (`hybrid`) merges this list with the exact-word results, so invoice numbers still come first.
+
+**Why not a separate vector database?** The vectors sit next to the invoice data, so meaning, filters and the owner check are
+one query, and nothing has to be kept in sync. With many millions of invoices, a dedicated one such as Qdrant would be
+worth measuring. Code: [`app/search.py`](app/search.py) and `index` in [`app/pipeline.py`](app/pipeline.py).
+
 ## Set up
 
 You need [uv](https://docs.astral.sh/uv/), Node 20+, and PostgreSQL 17 with
