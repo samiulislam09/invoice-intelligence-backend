@@ -294,12 +294,19 @@ def index(job: dict) -> None:
     vectors = embed_passages([r["meaning"] for r in rows]) if rows else []
     with tx() as conn:
         jobs.finish(conn, job)
+        # An invoice that is being edited is left for the next job. Waiting for it while holding the document is a deadlock.
+        free = conn.execute(
+            "SELECT id FROM invoices WHERE id = ANY(%s) FOR UPDATE SKIP LOCKED", ([r["id"] for r in rows],)
+        ).fetchall()
+        free = {r["id"] for r in free}
         for r, vector in zip(rows, vectors, strict=True):
+            if r["id"] not in free:
+                continue
             # Skipped when the invoice was corrected meanwhile: that queued its own index job.
             conn.execute(
                 "UPDATE invoices SET embedding = %s WHERE id = %s AND updated_at = %s", (vector, r["id"], r["updated_at"])
             )
-        if len(rows) == EMBED_BATCH:
+        if len(rows) == EMBED_BATCH or len(free) < len(rows):
             jobs.enqueue(conn, document["id"], job["run"], "index", priority=7)
 
 

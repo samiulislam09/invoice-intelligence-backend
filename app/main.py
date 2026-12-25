@@ -2,7 +2,9 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, Depends, FastAPI
+import psycopg
+from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from .api import auth, crosschecks, documents, invoices, search
 from .api.security import BodyLimit, Owner, require_key, security_headers
@@ -22,6 +24,13 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Document Intelligence API", version="1.0.0", lifespan=lifespan)
 app.middleware("http")(security_headers)
 app.add_middleware(BodyLimit, max_bytes=max(settings.max_upload_mb * 2, 1000) * 1_000_000)
+
+
+@app.exception_handler(psycopg.errors.DeadlockDetected)
+def clash(_: Request, __: Exception) -> JSONResponse:
+    """A worker was changing the same document. Nothing was saved."""
+    return JSONResponse({"detail": "The document is being processed. Try again in a moment."}, 409)
+
 
 api = APIRouter(prefix="/api", dependencies=[Depends(require_key)])
 

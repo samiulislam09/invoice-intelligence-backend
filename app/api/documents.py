@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote
 
-import psycopg
 from fastapi import APIRouter, HTTPException, Query, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, StreamingResponse
@@ -229,12 +228,9 @@ def reprocess(owner: Owner, document_id: uuid.UUID) -> dict:
 
 @router.delete("/{document_id}", status_code=204)
 def delete_document(owner: Owner, document_id: uuid.UUID) -> None:
-    try:
-        with tx() as conn:
-            _get(conn, owner, document_id)
-            keys = duplicate_keys(conn, document_id)
-            conn.execute("DELETE FROM documents WHERE id = %s", (document_id,))
-            recheck_flagged_duplicates(conn, owner, *keys)
-    except psycopg.errors.DeadlockDetected:
-        raise HTTPException(409, "The document is being processed. Try again in a moment.") from None
+    with tx() as conn:
+        _get(conn, owner, document_id)
+        keys = duplicate_keys(conn, document_id)
+        conn.execute("DELETE FROM documents WHERE id = %s", (document_id,))
+        recheck_flagged_duplicates(conn, owner, *keys)
     file_path(document_id).unlink(missing_ok=True)

@@ -1,6 +1,8 @@
 import json
+import threading
 
 import httpx
+import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -393,3 +395,42 @@ def test_gemini_minute_limit(client, monkeypatch):
     monkeypatch.setattr(settings, "llm_requests_per_minute", 2)
     assert [jobs.reserve_llm_call() == 0 for _ in range(3)] == [True, True, False]
     assert 1 <= jobs.reserve_llm_call() <= 60
+
+
+def test_indexing_does_not_wait_for_an_invoice_that_is_being_edited(client, work):
+    """It holds the document meanwhile, which the edit needs too: each would wait for the other."""
+    document = process(client, work, "one.pdf", pdf_bytes({}))
+    with tx() as conn:
+        conn.execute("UPDATE invoices SET embedding = NULL")
+        run = conn.execute("SELECT run FROM documents WHERE id = %s", (document,)).fetchone()["run"]
+        jobs.enqueue(conn, document, run, "index")
+    job = jobs.claim()
+    indexing = threading.Thread(target=pipeline.run_job, args=(job,))
+    with tx() as edit:
+        edit.execute("SELECT 1 FROM invoices FOR UPDATE")
+        indexing.start()
+        indexing.join(10)
+        waited = indexing.is_alive()
+    indexing.join(10)
+    assert not waited
+    work()
+    with tx() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM invoices WHERE embedding IS NULL").fetchone()["n"] == 0
+
+
+@pytest.mark.parametrize("action", ["correct", "delete"])
+def test_a_clash_with_a_worker_asks_to_try_again(client, work, monkeypatch, action):
+    document = process(client, work, "one.pdf", pdf_bytes({}))
+    (inv,) = invoices(client, document)
+
+    def clash(*_):
+        raise psycopg.errors.DeadlockDetected
+
+    monkeypatch.setattr("app.api.invoices.recheck_flagged_duplicates", clash)
+    monkeypatch.setattr("app.api.documents.recheck_flagged_duplicates", clash)
+    if action == "correct":
+        r = client.patch(f"/api/invoices/{inv['id']}", json={"total": "1.00"})
+    else:
+        r = client.delete(f"/api/documents/{document}")
+    assert r.status_code == 409 and "Try again" in r.json()["detail"]
+    assert invoices(client, document)[0]["total"] == inv["total"] and pipeline.file_path(document).exists()
