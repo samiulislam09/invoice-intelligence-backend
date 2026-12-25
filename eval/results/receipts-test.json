@@ -1,0 +1,1152 @@
+{
+ "name": "receipts-test",
+ "documents": 100,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "e8ff1337ad7b9534",
+ "upload_seconds": 0.7,
+ "seconds_until_everything_done": 31.5,
+ "unexpected_failures": 0,
+ "unreadable_files": 0,
+ "unreadable_files_refused": 0,
+ "planted_mistakes": {
+  "expected": 0,
+  "found": 0
+ },
+ "correct_invoices": 32,
+ "correct_invoices_flagged": 32,
+ "groups": {
+  "Receipts from shops": {
+   "documents": 100,
+   "read": 100,
+   "perfect": 32,
+   "invoices": 100,
+   "pages": 100,
+   "field_accuracy": 0.6388,
+   "missing_rate": 0.1639,
+   "wrong_rate": 0.1973,
+   "wrong_values_flagged": 59,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_date": {
+     "accuracy": 0.7576,
+     "correct": 75,
+     "missing": 18,
+     "wrong": 6,
+     "of": 99
+    },
+    "supplier_name": {
+     "accuracy": 0.6,
+     "correct": 60,
+     "missing": 4,
+     "wrong": 36,
+     "of": 100
+    },
+    "total": {
+     "accuracy": 0.56,
+     "correct": 56,
+     "missing": 27,
+     "wrong": 17,
+     "of": 100
+    }
+   },
+   "seconds_median": 14.95,
+   "seconds_max": 26.82
+  }
+ },
+ "all": {
+  "documents": 100,
+  "read": 100,
+  "perfect": 32,
+  "invoices": 100,
+  "pages": 100,
+  "field_accuracy": 0.6388,
+  "missing_rate": 0.1639,
+  "wrong_rate": 0.1973,
+  "wrong_values_flagged": 59,
+  "wrong_values_not_flagged": 0,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_date": {
+    "accuracy": 0.7576,
+    "correct": 75,
+    "missing": 18,
+    "wrong": 6,
+    "of": 99
+   },
+   "supplier_name": {
+    "accuracy": 0.6,
+    "correct": 60,
+    "missing": 4,
+    "wrong": 36,
+    "of": 100
+   },
+   "total": {
+    "accuracy": 0.56,
+    "correct": 56,
+    "missing": 27,
+    "wrong": 17,
+    "of": 100
+   }
+  },
+  "seconds_median": 14.95,
+  "seconds_max": 26.82
+ },
+ "misses": [
+  {
+   "file": "X51005745213.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005745213.jpg",
+   "field": "supplier_name",
+   "expected": "MUN HENG ELECTRICAL & HARDWARE SUPPLY",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005745213.jpg",
+   "field": "total",
+   "expected": "7.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757342.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": "SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005757342.jpg",
+   "field": "total",
+   "expected": "6.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008206.jpg",
+   "field": "total",
+   "expected": "63.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005230657.jpg",
+   "field": "supplier_name",
+   "expected": "CROSS CHANNEL NETWORK SDN. BHD.",
+   "got": "CROSS CHANNEL NE/WORK SDN. BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51008042786.jpg",
+   "field": "invoice_date",
+   "expected": "2018-05-30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008042786.jpg",
+   "field": "supplier_name",
+   "expected": "GERBANG ALAF RESTAURANTS SDN BHD",
+   "got": "Gerbang Alaf Restaurants Sdn 8ha",
+   "flagged": true
+  },
+  {
+   "file": "X51005442382.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked.",
+    "The line items add up to 8.60, but the total is 6.60."
+   ]
+  },
+  {
+   "file": "X51005568892.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51005676542.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "The amounts add up to 10.00, but the total is 10.60.",
+    "The line items add up to 2120, but the subtotal is 10.00."
+   ]
+  },
+  {
+   "file": "X51007103668.jpg",
+   "field": "total",
+   "expected": "27.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007846379.jpg",
+   "field": "total",
+   "expected": "79.45",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006349083.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-19",
+   "got": "2016-04-19",
+   "flagged": true
+  },
+  {
+   "file": "X51006349083.jpg",
+   "field": "supplier_name",
+   "expected": "CHA FOR TEA",
+   "got": "Gi FOR TER",
+   "flagged": true
+  },
+  {
+   "file": "X51006349083.jpg",
+   "field": "total",
+   "expected": "46.25",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006912998.jpg",
+   "field": "total",
+   "expected": "50.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005444046.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51005684949.jpg",
+   "field": "supplier_name",
+   "expected": "WESTERN EASTERN STATIONERY SDN. BHD",
+   "got": "STATIONERY SDN. BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005684949.jpg",
+   "field": "total",
+   "expected": "7.42",
+   "got": "42.00",
+   "flagged": true
+  },
+  {
+   "file": "X51007339163.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51007339163.jpg",
+   "field": "total",
+   "expected": "10.90",
+   "got": "10.89",
+   "flagged": true
+  },
+  {
+   "file": "X51005447841.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51006913018.jpg",
+   "field": "supplier_name",
+   "expected": "AEON CO. (M) BHD",
+   "got": "AOS0 22",
+   "flagged": true
+  },
+  {
+   "file": "X51006913018.jpg",
+   "field": "total",
+   "expected": "458.55",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007846397.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERANTIONAL SDN BHD",
+   "got": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51007846268.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51008042787.jpg",
+   "field": "invoice_date",
+   "expected": "2018-05-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008042781.jpg",
+   "field": "invoice_date",
+   "expected": "2018-05-11",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008042781.jpg",
+   "field": "total",
+   "expected": "1.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006388089.jpg",
+   "field": "invoice_date",
+   "expected": "2017-05-21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006388089.jpg",
+   "field": "supplier_name",
+   "expected": "YONG CEN ENTERPRISE",
+   "got": "YONG CEN",
+   "flagged": true
+  },
+  {
+   "file": "X51006388089.jpg",
+   "field": "total",
+   "expected": "108.00",
+   "got": "103.00",
+   "flagged": true
+  },
+  {
+   "file": "X51007846289.jpg",
+   "field": "total",
+   "expected": "15.00",
+   "got": "14.98",
+   "flagged": true
+  },
+  {
+   "file": "X51006008093.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-06",
+   "got": "2018-03-08",
+   "flagged": true
+  },
+  {
+   "file": "X51006619766.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": "WR. D.1.Y. (M) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006502534.jpg",
+   "field": "supplier_name",
+   "expected": "MAXINCOME RESOURCES SDN BHD",
+   "got": "FamilyMart",
+   "flagged": true
+  },
+  {
+   "file": "X51006502534.jpg",
+   "field": "total",
+   "expected": "5.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006349081.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "The amounts add up to 89.60, but the total is 84.80.",
+    "The line items add up to 80.00, but the subtotal is 84.80."
+   ]
+  },
+  {
+   "file": "X51007339134.jpg",
+   "field": "invoice_date",
+   "expected": "2017-10-06",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339134.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51005719905.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-25",
+   "got": "2018-03-26",
+   "flagged": true
+  },
+  {
+   "file": "X51005677337.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Tax (750673920) is more than half of the subtotal (88.80).",
+    "The amounts add up to 750674008.80, but the total is 94.13.",
+    "The line items add up to 16307.44, but the subtotal is 88.80."
+   ]
+  },
+  {
+   "file": "X51005676537.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006387660.jpg",
+   "field": "invoice_date",
+   "expected": "2017-04-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006387660.jpg",
+   "field": "supplier_name",
+   "expected": "TANJONGMAS BOOKCENTRE (PJ) SDN BHD",
+   "got": "TANTONGHAS BODKCENTRE (FT) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006387660.jpg",
+   "field": "total",
+   "expected": "4.30",
+   "got": "4.28",
+   "flagged": true
+  },
+  {
+   "file": "X51005447851.jpg",
+   "field": "total",
+   "expected": "1.70",
+   "got": "170.00",
+   "flagged": true
+  },
+  {
+   "file": "X51007231274.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006466070.jpg",
+   "field": "supplier_name",
+   "expected": "WESTERN EASTERN STATIONERY SDN. BHD",
+   "got": "STATIONERY SDN. BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006466070.jpg",
+   "field": "total",
+   "expected": "42.88",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005605332.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Total was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts.",
+    "The same invoice number and supplier are in X51006008093.jpg, page 1."
+   ]
+  },
+  {
+   "file": "X51005711444.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "The amounts add up to 4.54, but the total is 4.80."
+   ]
+  },
+  {
+   "file": "X51006555833.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-31",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006555833.jpg",
+   "field": "total",
+   "expected": "1.52",
+   "got": "1.82",
+   "flagged": true
+  },
+  {
+   "file": "X51007579714.jpg",
+   "field": "total",
+   "expected": "61.70",
+   "got": "61.10",
+   "flagged": true
+  },
+  {
+   "file": "X51005444041.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51005663300.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found."
+   ]
+  },
+  {
+   "file": "X51007391390.jpg",
+   "field": "total",
+   "expected": "3.00",
+   "got": "2.99",
+   "flagged": true
+  },
+  {
+   "file": "X51006619503.jpg",
+   "field": "invoice_date",
+   "expected": "2016-12-21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619503.jpg",
+   "field": "supplier_name",
+   "expected": "KEDAI UBAT & RUNCIT HONG NING SDN. BHD.",
+   "got": "Duplicated Receipt",
+   "flagged": true
+  },
+  {
+   "file": "X51006619503.jpg",
+   "field": "total",
+   "expected": "8.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006554841.jpg",
+   "field": "supplier_name",
+   "expected": "NSK TRADE CITY-SELAYANG",
+   "got": "BATU",
+   "flagged": true
+  },
+  {
+   "file": "X51006554841.jpg",
+   "field": "total",
+   "expected": "9.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007846400.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "The amounts add up to 139.00, but the total is 152.90.",
+    "Line 2: 2 x 16.00 = 32.00, not 16.00."
+   ]
+  },
+  {
+   "file": "X51006619570.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": "MR. D.I.Y. (4) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006619570.jpg",
+   "field": "total",
+   "expected": "30.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556603.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "GARDENIA BAKE RIES (KD) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006556603.jpg",
+   "field": "total",
+   "expected": "35.03",
+   "got": "38.03",
+   "flagged": true
+  },
+  {
+   "file": "X51006414708.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "The line items add up to 0.00, but the total is 91.50."
+   ]
+  },
+  {
+   "file": "X51006556658.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "KAKERIES",
+   "flagged": true
+  },
+  {
+   "file": "X51006556658.jpg",
+   "field": "total",
+   "expected": "32.13",
+   "got": "32.30",
+   "flagged": true
+  },
+  {
+   "file": "X51005568889.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51007846321.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-05",
+   "got": "2015-06-05",
+   "flagged": true
+  },
+  {
+   "file": "X51008099047.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557173.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "(KL) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005268408.jpg",
+   "field": "supplier_name",
+   "expected": "99 SPEED MART S/B",
+   "got": "9? SPEED MART 5/8 {S$",
+   "flagged": true
+  },
+  {
+   "file": "X51005268408.jpg",
+   "field": "total",
+   "expected": "169.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006389898.jpg",
+   "field": "supplier_name",
+   "expected": "RESTORAN WAN SHE",
+   "got": "RESTORAN WAN SHF",
+   "flagged": true
+  },
+  {
+   "file": "X51005442388.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-20",
+   "got": "2016-03-20",
+   "flagged": true
+  },
+  {
+   "file": "X51005442388.jpg",
+   "field": "total",
+   "expected": "21.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005746207.jpg",
+   "field": "total",
+   "expected": "18.30",
+   "got": "18.29",
+   "flagged": true
+  },
+  {
+   "file": "X51005724609.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51005677336.jpg",
+   "field": "total",
+   "expected": "22.26",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X00016469671.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51006502535.jpg",
+   "field": "supplier_name",
+   "expected": "MAXINCOME RESOURCES SDN BHD",
+   "got": "FamilyMart",
+   "flagged": true
+  },
+  {
+   "file": "X51006502535.jpg",
+   "field": "total",
+   "expected": "2.40",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619764.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (KUCHAI) SDN BHD",
+   "got": "MR. U.I.\u00a5. (KUCHAT) SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51007579725.jpg",
+   "field": "supplier_name",
+   "expected": "THONG RECIPE",
+   "got": "OrderNow001",
+   "flagged": true
+  },
+  {
+   "file": "X51007579725.jpg",
+   "field": "total",
+   "expected": "58.70",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008099088.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-27",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806719.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-13",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806719.jpg",
+   "field": "total",
+   "expected": "63.00",
+   "got": "3.90",
+   "flagged": true
+  },
+  {
+   "file": "X51005337867.jpg",
+   "field": "supplier_name",
+   "expected": "OLD TOWN KOPITAM SND BHD",
+   "got": "Old Town Kopitiam Sdn Bhd",
+   "flagged": true
+  },
+  {
+   "file": "X51005337867.jpg",
+   "field": "total",
+   "expected": "30.25",
+   "got": "30.24",
+   "flagged": true
+  },
+  {
+   "file": "X51006414532.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "The amounts add up to 84.05, but the total is 98.00."
+   ]
+  },
+  {
+   "file": "X51005361908.jpg",
+   "field": "supplier_name",
+   "expected": "TEO HENG STATIONERY & BOOKS",
+   "got": "TEO HENG",
+   "flagged": true
+  },
+  {
+   "file": "X51007579719.jpg",
+   "field": "supplier_name",
+   "expected": "SOUP & PORRIDGE",
+   "got": "ARAH UTARA, PLUS BERHAD.",
+   "flagged": true
+  },
+  {
+   "file": "X51005742110.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Total was read with low confidence. Please check it.",
+    "The amounts add up to 61.99, but the total is 65.70."
+   ]
+  },
+  {
+   "file": "X51006556806.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "MAKASSAR FRESH MARKET SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006392167.jpg",
+   "field": "supplier_name",
+   "expected": "ANEKA INTERTRADE MARKETING SDN BHD",
+   "got": "Wellmart",
+   "flagged": true
+  },
+  {
+   "file": "X51006392167.jpg",
+   "field": "total",
+   "expected": "23.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007231275.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005719888.jpg",
+   "field": "total",
+   "expected": "39.80",
+   "got": "59.80",
+   "flagged": true
+  },
+  {
+   "file": "X51005230621.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-05",
+   "got": "2018-02-08",
+   "flagged": true
+  },
+  {
+   "file": "X51005676535.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "The line items add up to 178.08, but the subtotal is 84.00."
+   ]
+  },
+  {
+   "file": "X51005230648.jpg",
+   "field": "total",
+   "expected": "6.35",
+   "got": "6.36",
+   "flagged": true
+  },
+  {
+   "file": "X51006857126.jpg",
+   "field": "invoice_date",
+   "expected": "2017-07-28",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006857126.jpg",
+   "field": "total",
+   "expected": "28.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005705784.jpg",
+   "field": "supplier_name",
+   "expected": "KEDAI BUKU NEW ACHEIVERS",
+   "got": "CEDAI BUKU NEW ACHEIVERS (CO NO. SA",
+   "flagged": true
+  },
+  {
+   "file": "X51006557194.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "HAKASSAR FRESH HARKET SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005711449.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-07",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008030563.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008030563.jpg",
+   "field": "supplier_name",
+   "expected": "RESTORAN WAN SHENG",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008030563.jpg",
+   "field": "total",
+   "expected": "6.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006349085.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "The line items add up to 11.60, but the total is 23.00."
+   ]
+  },
+  {
+   "file": "X51006913060.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51005568887.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Total was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51006008090.jpg",
+   "field": "total",
+   "expected": "30.50",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339122.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51005577191.jpg",
+   "field": "invoice_date",
+   "expected": "2017-12-07",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005577191.jpg",
+   "field": "supplier_name",
+   "expected": "FY EAGLE ENTERPRISE",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005577191.jpg",
+   "field": "total",
+   "expected": "10.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006334770.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006414715.jpg",
+   "field": "total",
+   "expected": "41.81",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006828200.jpg",
+   "field": "supplier_name",
+   "expected": "YHM MID VALLEY",
+   "got": "Hid Valley City",
+   "flagged": true
+  },
+  {
+   "file": "X51006414717.jpg",
+   "field": "supplier_name",
+   "expected": "AEON CO. (M) BHD",
+   "got": "Nols",
+   "flagged": true
+  },
+  {
+   "file": "X51006414717.jpg",
+   "field": "total",
+   "expected": "24.10",
+   "got": "24.11",
+   "flagged": true
+  },
+  {
+   "file": "X51006857132.jpg",
+   "field": "total",
+   "expected": "23.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005677333.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found."
+   ]
+  },
+  {
+   "file": "X51007339116.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "Counter",
+   "flagged": true
+  },
+  {
+   "file": "X51005719903.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Currency was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Only the total was found, so it can't be checked against other amounts."
+   ]
+  },
+  {
+   "file": "X51007846266.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006414433.jpg",
+   "field": "false flag",
+   "got": [
+    "Customer was not found.",
+    "Invoice number was read with low confidence. Please check it.",
+    "Subtotal was not found, so the total can't be checked."
+   ]
+  },
+  {
+   "file": "X51006311714.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006311714.jpg",
+   "field": "supplier_name",
+   "expected": "GUARDIAN HEALTH AND BEAUTY SDN BHD",
+   "got": "huardian Health And Beauty Sia Bhd",
+   "flagged": true
+  },
+  {
+   "file": "X51006334819.jpg",
+   "field": "invoice_date",
+   "expected": "2017-01-20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006334819.jpg",
+   "field": "supplier_name",
+   "expected": "BEMED (SP) SDN. BHD.",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006334819.jpg",
+   "field": "total",
+   "expected": "203.00",
+   "got": null,
+   "flagged": true
+  }
+ ]
+}

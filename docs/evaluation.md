@@ -11,6 +11,7 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | Field accuracy, unseen synthetic documents | **97.9%** |
 | Same with Gemini, on a newer unseen set | 98.5% without, **99.5%** with |
 | Field accuracy, unseen public invoice images | **97.8%** |
+| Field accuracy, unseen real shop receipts (company, date, total) | **63.9%**, see [below](#real-shop-receipts) |
 | Wrong or missing values not flagged for review, unseen synthetic | **0** of 38 |
 | Readable documents processed (success rate) | **116 of 116**, failure rate 0% |
 | Damaged or empty files refused with a reason | 5 of 5 |
@@ -19,8 +20,8 @@ Measured on 25 December 2026 through the real API, database and 6 worker process
 | 1,000-page scanned PDF | 167.33 s, 99.1% of fields correct |
 | Cross-verification, 200 invoices | PDF-PDF and PDF-Excel: all planted differences found, see [below](#cross-verification) |
 
-**The weak spot is poor scans:** 80.2% of fields. What is lost there is mostly left empty and flagged, not wrong.
-Gemini recovers part of it.
+**The weak spots are real shop receipts and poor scans** (80.2% of fields). On the scans, what is lost is mostly left empty and
+flagged, not wrong. Gemini recovers part of it.
 
 ## By document type (fresh set)
 
@@ -89,6 +90,27 @@ Live runs with `gemini-3.5-flash-lite` on the free tier. Only unclear invoices a
 - **Model:** `gemini-3.8-flash` took 11 to 24 s for one invoice (and once over 90 s), Flash-Lite 4 to 6 s, with the same answers on
   that invoice. This was a quick comparison, not a full one.
 
+## Real shop receipts
+
+[SROIE](https://rrc.cvc.uab.es/?ch=13) (ICDAR 2019) holds photos and scans of receipts from Malaysian shops. This is the hardest and most
+realistic test here: hundreds of layouts, faded print, creases. Company, date and total are labelled. Gemini was off.
+
+100 receipts were used to improve the rules. Another 100 were scored once those changes were finished, and nothing was tuned on them.
+
+| 100 receipts not used for tuning | Company | Date | Total | All three fields | Receipts fully right |
+|---|---|---|---|---|---|
+| Before the receipt rules | 21.0% | 53.5% | 32.0% | 35.4% | 6 |
+| **After** | **60.0%** | **75.8%** | **56.0%** | **63.9%** | **32** |
+
+- **It carries over:** the 100 receipts used for tuning reach a similar 64.7%, so the rules were not just fitted to them.
+- **All 100 were processed**, and every wrong or missing value was on a receipt marked for review. But so were the 32 correct ones:
+  a shop receipt names no customer, which always asks for a look. So the flag does not separate good from bad here.
+- **What still fails:** letters misread by OCR (`SANYO` for `SANYU`; a name must match exactly), company names hidden in a logo, and totals
+  too faint to read.
+- **What it changed:** wordings such as "Total Sales (Inclusive of GST)", registration numbers after names, the date beside the time of
+  sale, and the order of day and month taken from the country in the address. The other sets stayed as they were (`fresh` 98.0%,
+  `unseen` 98.5%, public 97.8%, 1,000 pages 100.0% and 99.1%). The tables in the rest of this report are from before that change.
+
 ## Cross-verification
 
 One PDF with 200 invoices was compared with three copies in another order. Each copy had 10 changed totals, 5 invoices left out
@@ -112,7 +134,8 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 
 ## How far these numbers can be trusted
 - The synthetic documents and the rules have the same author. Real invoices are more varied, so expect lower accuracy.
-- The public images all share one layout. One of them was looked at during development.
+- The public invoice images all share one layout. One of them was looked at during development.
+- The receipts come from one country, and only three fields are labelled.
 - Gemini was measured on synthetic documents only. Its answers can vary from run to run.
 - Not measured: handwriting, other languages, real customer documents.
 - Results vary slightly between runs, because the order in which workers finish varies.
@@ -128,6 +151,8 @@ The false alarms on scans are misread digits and dates, mostly in line items. Th
 ```
 
 Run one at a time, as they share a database. For the public set, save the dataset's test split as
-`eval/data/public/test.parquet`, then run `public-test`. 
+`eval/data/public/test.parquet`, then run `public-test`. For the receipts, save the test split of
+[jsdnrs/ICDAR2019-SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (marked CC BY 4.0 there) as `eval/data/sroie/test.parquet`,
+then run `receipts-dev` or `receipts-test`. The images are not part of this repository.
 With a Gemini key in `.env` the same commands use Gemini. Put `GEMINI_API_KEY=` in front of a command to measure the rules alone.
 The `unseen` set has seed 20261227; `--name unseen-gemini` keeps its results apart.

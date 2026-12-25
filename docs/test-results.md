@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **216 passed**, none failed or skipped, 26 s.
+25 December 2026, `python -m pytest -n 6`: **228 passed**, none failed or skipped, 28 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -74,7 +74,7 @@ API, workers and an empty database in Chrome, without Gemini.
 
 </details>
 
-<details><summary><code>tests/test_extraction.py</code>: 64 passed</summary>
+<details><summary><code>tests/test_extraction.py</code>: 76 passed</summary>
 
 - `test_a_letter_is_not_an_invoice`
 - `test_ambiguous_date_is_not_guessed`
@@ -92,9 +92,11 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_amounts[USD 5-False-5]`
 - `test_amounts[\xa31,200-False-1200]`
 - `test_an_address_is_not_taken_for_a_lost_name`
+- `test_an_unclear_date_without_a_label_is_asked`
 - `test_an_unknown_table_does_not_turn_titles_into_companies`
 - `test_columns_at_different_heights_are_not_mixed`
 - `test_currency`
+- `test_date_next_to_the_time_of_sale`
 - `test_dates[03/14/2026]`
 - `test_dates[14 March 2026]`
 - `test_dates[14-Mar-26]`
@@ -119,6 +121,7 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_llm_value_seen_only_in_the_image_needs_review`
 - `test_long_pdf_is_split_into_invoices`
 - `test_missing_values_stay_missing`
+- `test_name_over_two_lines_and_pieces_of_a_logo`
 - `test_not_amounts[(5.00]`
 - `test_not_amounts[1,2,3]`
 - `test_not_amounts[10%]`
@@ -126,8 +129,10 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_not_amounts[INV-20]`
 - `test_not_amounts[]`
 - `test_not_amounts[abc]`
+- `test_order_of_day_and_month`
 - `test_reads_a_complete_invoice`
 - `test_reads_a_scan`
+- `test_receipt_with_registration_number_and_day_first_country`
 - `test_register_with_one_row_per_invoice`
 - `test_register_with_one_row_per_line_item`
 - `test_registers_with_other_titles[rows0-expected0]`
@@ -140,6 +145,13 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_sheet_laid_out_like_an_invoice`
 - `test_supplier_of_an_enlarged_scan`
 - `test_table_continues_on_the_next_page`
+- `test_wordings_of_the_total[lines0-105.00]`
+- `test_wordings_of_the_total[lines1-105.00]`
+- `test_wordings_of_the_total[lines2-24.50]`
+- `test_wordings_of_the_total[lines3-52.45]`
+- `test_wordings_of_the_total[lines4-96.90]`
+- `test_wordings_of_the_total[lines5-95.48]`
+- `test_wordings_of_the_total[lines6-16.20]`
 
 </details>
 

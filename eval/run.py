@@ -84,12 +84,18 @@ def load_receipts(part: str) -> list[tuple[str, bytes, dict]]:
     for name in names[:100] if part == "dev" else names[100:200]:
         truth = rows[name]["entities"]
         invoice = dict.fromkeys(FIELDS) | {
-            "invoice_date": _day_first(truth["date"]), "supplier_name": truth["company"], "total": parse_amount(truth["total"] or "", True),
+            "invoice_date": _day_first(truth["date"]), "supplier_name": truth["company"], "total": _plain_amount(truth["total"]),
         }  # fmt: skip
         label = {"unlabelled": [f for f in FIELDS if invoice[f] is None] + ["items"], "group": "Receipts from shops"}
         out.append((f"{rows[name]['key']}.jpg", rows[name]["image"]["bytes"],
                     label | {"invoices": [invoice | {"items": []}], "expect_failure": False, "expected_codes": []}))  # fmt: skip
     return out
+
+
+def _plain_amount(text: str | None) -> Decimal | None:
+    """Not read with the app's own parser, so that a gap there can't hide a miss."""
+    m = re.fullmatch(r"\D*?(-?\d+(?:\.\d+)?)\D*", (text or "").replace(",", ""))
+    return Decimal(m[1]) if m else None
 
 
 def _day_first(text: str | None) -> str | None:
