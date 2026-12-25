@@ -153,7 +153,9 @@ def find_duplicates(conn, invoice_id, invoice: Invoice, printed: bool) -> list[I
     if number:
         row = conn.execute(
             """SELECT d.filename, i.page_from FROM invoices i JOIN documents d ON d.id = i.document_id
-               WHERE i.number_key = %(n)s AND i.id <> %(id)s AND (d.kind IN ('pdf', 'image')) = %(printed)s
+               WHERE d.owner_id IS NOT DISTINCT FROM (
+                   SELECT o.owner_id FROM invoices x JOIN documents o ON o.id = x.document_id WHERE x.id = %(id)s)
+                 AND i.number_key = %(n)s AND i.id <> %(id)s AND (d.kind IN ('pdf', 'image')) = %(printed)s
                  AND (i.supplier_key = %(s)s OR i.supplier_key IS NULL OR %(s)s::text IS NULL)
                ORDER BY i.created_at, i.seq LIMIT 1""",
             {"n": number, "id": invoice_id, "s": supplier, "printed": printed},
@@ -165,10 +167,12 @@ def find_duplicates(conn, invoice_id, invoice: Invoice, printed: bool) -> list[I
     if supplier and total is not None and date:
         row = conn.execute(
             """SELECT d.filename, i.invoice_number FROM invoices i JOIN documents d ON d.id = i.document_id
-               WHERE i.supplier_key = %s AND i.total = %s AND i.invoice_date = %s AND i.id <> %s
+               WHERE d.owner_id IS NOT DISTINCT FROM (
+                   SELECT o.owner_id FROM invoices x JOIN documents o ON o.id = x.document_id WHERE x.id = %s)
+                 AND i.supplier_key = %s AND i.total = %s AND i.invoice_date = %s AND i.id <> %s
                  AND i.number_key IS DISTINCT FROM %s AND (d.kind IN ('pdf', 'image')) = %s
                ORDER BY i.created_at LIMIT 1""",
-            (supplier, total, date, invoice_id, number, printed),
+            (invoice_id, supplier, total, date, invoice_id, number, printed),
         ).fetchone()
         if row:
             message = f"Same supplier, date and total as {row['invoice_number'] or 'an invoice'} in {row['filename']}."

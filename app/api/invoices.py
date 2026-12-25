@@ -12,6 +12,7 @@ from ..extract.types import FIELDS, Item, Value
 from ..store import check_invoice, load_invoice, recheck_flagged_duplicates, refresh_document_status, write_invoice
 from ..validate import number_key
 from .schemas import Correction
+from .security import Owner
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -46,8 +47,11 @@ def invoice_json(conn, rows: list[dict]) -> list[dict]:
     ]
 
 
-def _one(conn, invoice_id: uuid.UUID) -> dict:
-    row = conn.execute("SELECT * FROM invoices WHERE id = %s", (invoice_id,)).fetchone()
+_OWNED = "document_id IN (SELECT id FROM documents WHERE owner_id = %(owner)s)"
+
+
+def _one(conn, owner: uuid.UUID, invoice_id: uuid.UUID) -> dict:
+    row = conn.execute(f"SELECT * FROM invoices WHERE id = %(id)s AND {_OWNED}", {"id": invoice_id, "owner": owner}).fetchone()
     if not row:
         raise HTTPException(404, "Invoice not found.")
     return invoice_json(conn, [row])[0]
@@ -55,12 +59,13 @@ def _one(conn, invoice_id: uuid.UUID) -> dict:
 
 @router.get("")
 def list_invoices(
+    owner: Owner,
     status: Literal["valid", "needs_review", "approved"] | None = None,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ) -> dict:
-    where = "(%(status)s::text IS NULL OR status = %(status)s)"
-    args = {"status": status, "limit": limit, "offset": offset}
+    where = f"{_OWNED} AND (%(status)s::text IS NULL OR status = %(status)s)"
+    args = {"owner": owner, "status": status, "limit": limit, "offset": offset}
     with tx() as conn:
         total = conn.execute(f"SELECT count(*) AS n FROM invoices WHERE {where}", args).fetchone()["n"]
         rows = conn.execute(
@@ -70,9 +75,9 @@ def list_invoices(
 
 
 @router.get("/{invoice_id}")
-def get_invoice(invoice_id: uuid.UUID) -> dict:
+def get_invoice(owner: Owner, invoice_id: uuid.UUID) -> dict:
     with tx() as conn:
-        invoice = _one(conn, invoice_id)
+        invoice = _one(conn, owner, invoice_id)
         history = conn.execute(
             "SELECT field, old_value, new_value, created_at FROM corrections WHERE invoice_id = %s ORDER BY id DESC",
             (invoice_id,),
@@ -81,12 +86,14 @@ def get_invoice(invoice_id: uuid.UUID) -> dict:
 
 
 @router.patch("/{invoice_id}")
-def correct_invoice(invoice_id: uuid.UUID, correction: Correction) -> dict:
+def correct_invoice(owner: Owner, invoice_id: uuid.UUID, correction: Correction) -> dict:
     """Correct values by hand. The invoice is validated again and the old values are kept as history."""
     sent = correction.model_dump(exclude_unset=True)
     with tx() as conn:
-        conn.execute("SELECT 1 FROM invoices WHERE id = %s FOR UPDATE", (invoice_id,))
-        loaded = load_invoice(conn, invoice_id)
+        mine = conn.execute(
+            f"SELECT 1 FROM invoices WHERE id = %(id)s AND {_OWNED} FOR UPDATE", {"id": invoice_id, "owner": owner}
+        ).fetchone()
+        loaded = load_invoice(conn, invoice_id) if mine else None
         if not loaded:
             raise HTTPException(404, "Invoice not found.")
         row, invoice = loaded
@@ -118,14 +125,14 @@ def correct_invoice(invoice_id: uuid.UUID, correction: Correction) -> dict:
                 (invoice_id, name, Jsonb(old), Jsonb(new)),
             )
         check_invoice(conn, invoice_id, invoice)
-        recheck_flagged_duplicates(conn, {k for k in (old_key, number_key(invoice.get("invoice_number"))) if k})
+        recheck_flagged_duplicates(conn, owner, {k for k in (old_key, number_key(invoice.get("invoice_number"))) if k})
         refresh_document_status(conn, row["document_id"])
         run = conn.execute("SELECT run FROM documents WHERE id = %s", (row["document_id"],)).fetchone()["run"]
         jobs.enqueue(conn, row["document_id"], run, "index", priority=4)
         if changes:
             names = ", ".join(c[0].replace("_", " ") for c in changes)
             log_event(conn, row["document_id"], "correction", f"Corrected by hand: {names}.")
-        return _one(conn, invoice_id)
+        return _one(conn, owner, invoice_id)
 
 
 def _items_json(items: list[Item]) -> list[dict]:
@@ -133,15 +140,16 @@ def _items_json(items: list[Item]) -> list[dict]:
 
 
 @router.post("/{invoice_id}/approve")
-def approve_invoice(invoice_id: uuid.UUID) -> dict:
+def approve_invoice(owner: Owner, invoice_id: uuid.UUID) -> dict:
     """Accept the invoice as it is, even if issues remain."""
     with tx() as conn:
         row = conn.execute(
-            "UPDATE invoices SET status = 'approved', updated_at = now() WHERE id = %s RETURNING document_id, invoice_number",
-            (invoice_id,),
+            f"""UPDATE invoices SET status = 'approved', updated_at = now() WHERE id = %(id)s AND {_OWNED}
+                RETURNING document_id, invoice_number""",
+            {"id": invoice_id, "owner": owner},
         ).fetchone()
         if not row:
             raise HTTPException(404, "Invoice not found.")
         log_event(conn, row["document_id"], "review", f"Approved invoice {row['invoice_number'] or 'without a number'}.")
         refresh_document_status(conn, row["document_id"])
-        return _one(conn, invoice_id)
+        return _one(conn, owner, invoice_id)

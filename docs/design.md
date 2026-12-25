@@ -20,6 +20,8 @@ Never invent a value.
 - **Work is split into page batches** which run in parallel processes and are retried independently.
 - **openpyxl, xlrd and csv without pandas.** pandas guesses types, which turns invoice number `00123` into `123`.
 - **Next.js with shadcn/ui.** Its server adds the API key, so the browser never has it.
+- **Accounts own their documents.** Duplicates, search and cross-checks stay within one account. Sessions are kept in Postgres
+  and not in signed tokens, so that logging out really ends them.
 - **Embeddings run locally** (`bge-small-en-v1.5`): free, no quota, and documents stay on the machine.
 - **Tesseract in-process** (`tesserocr`), only for pages without usable text.
 - **Every value carries evidence:** page, raw text, position, source and confidence. LLM values are
@@ -27,4 +29,4 @@ Never invent a value.
 - **Ambiguity is reported, not resolved silently:** `03/04/2026` is flagged instead of guessed.
 
 ## Non-goals
-User accounts and roles, handwriting, non-English OCR, and general document types beyond invoices/receipts.
+Roles and sharing between accounts, handwriting, non-English OCR, and general document types beyond invoices/receipts.

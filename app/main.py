@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
 
-from .api import crosschecks, documents, invoices, search
-from .api.security import BodyLimit, require_key, security_headers
+from .api import auth, crosschecks, documents, invoices, search
+from .api.security import BodyLimit, Owner, require_key, security_headers
 from .config import settings
 from .db import close_pool, migrate, tx
 
@@ -27,11 +27,21 @@ api = APIRouter(prefix="/api", dependencies=[Depends(require_key)])
 
 
 @api.get("/stats", tags=["system"])
-def stats() -> dict:
+def stats(owner: Owner) -> dict:
     with tx() as conn:
-        documents_ = conn.execute("SELECT status, count(*) AS n FROM documents GROUP BY status").fetchall()
-        invoices_ = conn.execute("SELECT status, count(*) AS n FROM invoices GROUP BY status").fetchall()
-        queue = conn.execute("SELECT count(*) AS n FROM jobs WHERE status IN ('queued', 'running')").fetchone()["n"]
+        documents_ = conn.execute(
+            "SELECT status, count(*) AS n FROM documents WHERE owner_id = %s GROUP BY status", (owner,)
+        ).fetchall()
+        invoices_ = conn.execute(
+            """SELECT i.status, count(*) AS n FROM invoices i JOIN documents d ON d.id = i.document_id
+               WHERE d.owner_id = %s GROUP BY i.status""",
+            (owner,),
+        ).fetchall()
+        queue = conn.execute(
+            """SELECT count(*) AS n FROM jobs j JOIN documents d ON d.id = j.document_id
+               WHERE d.owner_id = %s AND j.status IN ('queued', 'running')""",
+            (owner,),
+        ).fetchone()["n"]
     return {
         "documents": {r["status"]: r["n"] for r in documents_},
         "invoices": {r["status"]: r["n"] for r in invoices_},
@@ -40,7 +50,7 @@ def stats() -> dict:
     }
 
 
-for module in (documents, invoices, search, crosschecks):
+for module in (auth, documents, invoices, search, crosschecks):
     api.include_router(module.router)
 app.include_router(api)
 

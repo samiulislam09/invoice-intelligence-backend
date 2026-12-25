@@ -18,6 +18,7 @@ from ..reading.pdf import render_page
 from ..store import recheck_flagged_duplicates
 from .invoices import invoice_json
 from .schemas import UploadResult
+from .security import Owner
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 Status = Literal["queued", "processing", "completed", "needs_review", "failed"]
@@ -28,8 +29,8 @@ _COLUMNS = """d.id, d.filename, d.kind, d.size_bytes, d.status, d.llm_status, d.
   (SELECT count(*) FROM invoices i WHERE i.document_id = d.id AND i.status = 'needs_review') AS review_count"""
 
 
-def _get(conn, document_id: uuid.UUID) -> dict:
-    row = conn.execute(f"SELECT {_COLUMNS} FROM documents d WHERE d.id = %s", (document_id,)).fetchone()
+def _get(conn, owner: uuid.UUID, document_id: uuid.UUID) -> dict:
+    row = conn.execute(f"SELECT {_COLUMNS} FROM documents d WHERE d.id = %s AND d.owner_id = %s", (document_id, owner)).fetchone()
     if not row:
         raise HTTPException(404, "Document not found.")
     return row
@@ -41,14 +42,14 @@ def _clean_filename(name: str | None) -> str:
 
 
 @router.post("", status_code=202)
-def upload_documents(files: list[UploadFile]) -> list[UploadResult]:
+def upload_documents(files: list[UploadFile], owner: Owner) -> list[UploadResult]:
     """Accept files and queue them. One bad file does not affect the others."""
     if len(files) > settings.max_files_per_upload:
         raise HTTPException(413, f"Upload at most {settings.max_files_per_upload} files at a time.")
-    return [_accept(f) for f in files]
+    return [_accept(f, owner) for f in files]
 
 
-def _accept(upload: UploadFile) -> UploadResult:
+def _accept(upload: UploadFile, owner: uuid.UUID) -> UploadResult:
     name = _clean_filename(upload.filename)
     document_id = uuid.uuid4()
     settings.files_dir.mkdir(parents=True, exist_ok=True)
@@ -66,12 +67,14 @@ def _accept(upload: UploadFile) -> UploadResult:
         kind = detect_kind(path, name)
         with tx() as conn:
             row = conn.execute(
-                """INSERT INTO documents (id, filename, sha256, kind, size_bytes) VALUES (%s, %s, %s, %s, %s)
-                   ON CONFLICT (sha256) DO NOTHING RETURNING id""",
-                (document_id, name, digest.hexdigest(), kind, size),
+                """INSERT INTO documents (id, owner_id, filename, sha256, kind, size_bytes) VALUES (%s, %s, %s, %s, %s, %s)
+                   ON CONFLICT (owner_id, sha256) DO NOTHING RETURNING id""",
+                (document_id, owner, name, digest.hexdigest(), kind, size),
             ).fetchone()
             if row is None:
-                known = conn.execute("SELECT id, filename FROM documents WHERE sha256 = %s", (digest.hexdigest(),)).fetchone()
+                known = conn.execute(
+                    "SELECT id, filename FROM documents WHERE owner_id = %s AND sha256 = %s", (owner, digest.hexdigest())
+                ).fetchone()
                 message = f"This file was already uploaded as {known['filename']}."
                 return UploadResult(filename=name, document_id=known["id"], status="duplicate", message=message)
             jobs.enqueue(conn, document_id, 1, "ingest", priority=1)
@@ -87,15 +90,14 @@ def _accept(upload: UploadFile) -> UploadResult:
 
 @router.get("")
 def list_documents(
+    owner: Owner,
     status: Status | None = None,
     q: str = Query("", max_length=200, description="Part of the file name"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ) -> dict:
-    where = (
-        "(%(status)s::text IS NULL OR d.status = %(status)s) AND (%(q)s = '' OR position(lower(%(q)s) in lower(d.filename)) > 0)"
-    )
-    args = {"status": status, "q": q.strip(), "limit": limit, "offset": offset}
+    where = "d.owner_id = %(owner)s AND (%(status)s::text IS NULL OR d.status = %(status)s) AND (%(q)s = '' OR position(lower(%(q)s) in lower(d.filename)) > 0)"
+    args = {"owner": owner, "status": status, "q": q.strip(), "limit": limit, "offset": offset}
     with tx() as conn:
         total = conn.execute(f"SELECT count(*) AS n FROM documents d WHERE {where}", args).fetchone()["n"]
         rows = conn.execute(
@@ -106,10 +108,10 @@ def list_documents(
 
 
 @router.get("/{document_id}")
-def get_document(document_id: uuid.UUID) -> dict:
+def get_document(owner: Owner, document_id: uuid.UUID) -> dict:
     """Status, progress and processing history."""
     with tx() as conn:
-        document = _get(conn, document_id)
+        document = _get(conn, owner, document_id)
         events = conn.execute(
             "SELECT stage, message, created_at FROM events WHERE document_id = %s ORDER BY id DESC LIMIT 100", (document_id,)
         ).fetchall()
@@ -118,6 +120,7 @@ def get_document(document_id: uuid.UUID) -> dict:
 
 @router.get("/{document_id}/result")
 def get_result(
+    owner: Owner,
     document_id: uuid.UUID,
     status: Literal["valid", "needs_review", "approved"] | None = None,
     limit: int = Query(100, ge=1, le=500),
@@ -127,7 +130,7 @@ def get_result(
     where = "document_id = %(id)s AND (%(status)s::text IS NULL OR status = %(status)s)"
     args = {"id": document_id, "status": status, "limit": limit, "offset": offset}
     with tx() as conn:
-        document = _get(conn, document_id)
+        document = _get(conn, owner, document_id)
         total = conn.execute(f"SELECT count(*) AS n FROM invoices WHERE {where}", args).fetchone()["n"]
         rows = conn.execute(
             f"SELECT * FROM invoices WHERE {where} ORDER BY seq LIMIT %(limit)s OFFSET %(offset)s", args
@@ -137,10 +140,12 @@ def get_result(
 
 
 @router.get("/{document_id}/pages")
-def get_pages(document_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)) -> list[dict]:
+def get_pages(
+    owner: Owner, document_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)
+) -> list[dict]:
     """Extracted text. For a spreadsheet, `first_row` is the sheet row that the text starts at."""
     with tx() as conn:
-        _get(conn, document_id)
+        _get(conn, owner, document_id)
         return conn.execute(
             """SELECT page_no, label, method, text, ocr_confidence, error,
                       CASE WHEN method = 'sheet'
@@ -151,9 +156,9 @@ def get_pages(document_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), offs
 
 
 @router.get("/{document_id}/pages/{page_no}/image", response_class=Response)
-def get_page_image(document_id: uuid.UUID, page_no: int) -> Response:
+def get_page_image(owner: Owner, document_id: uuid.UUID, page_no: int) -> Response:
     with tx() as conn:
-        document = _get(conn, document_id)
+        document = _get(conn, owner, document_id)
     if document["kind"] in SHEETS or not 1 <= page_no <= (document["page_count"] or 0):
         raise HTTPException(404, "There is no image for this page.")
     try:
@@ -164,9 +169,9 @@ def get_page_image(document_id: uuid.UUID, page_no: int) -> Response:
 
 
 @router.get("/{document_id}/file")
-def download(document_id: uuid.UUID) -> FileResponse:
+def download(owner: Owner, document_id: uuid.UUID) -> FileResponse:
     with tx() as conn:
-        document = _get(conn, document_id)
+        document = _get(conn, owner, document_id)
     path: Path = file_path(document_id)
     if not path.exists():
         raise HTTPException(404, "The stored file is missing.")
@@ -175,10 +180,10 @@ def download(document_id: uuid.UUID) -> FileResponse:
 
 
 @router.post("/{document_id}/reprocess", status_code=202)
-def reprocess(document_id: uuid.UUID) -> dict:
+def reprocess(owner: Owner, document_id: uuid.UUID) -> dict:
     """Start again from the stored file. Replaces earlier results, including corrections."""
     with tx() as conn:
-        _get(conn, document_id)
+        _get(conn, owner, document_id)
         row = conn.execute(
             """UPDATE documents SET run = run + 1, status = 'queued', llm_status = 'none', error = NULL, page_count = NULL,
                  pages_done = 0, started_at = NULL, finished_at = NULL WHERE id = %s RETURNING run""",
@@ -188,19 +193,19 @@ def reprocess(document_id: uuid.UUID) -> dict:
             conn.execute(f"DELETE FROM {table} WHERE document_id = %s", (document_id,))
         jobs.enqueue(conn, document_id, row["run"], "ingest", priority=1)
         log_event(conn, document_id, "reprocess", "Processing started again.")
-        return _get(conn, document_id)
+        return _get(conn, owner, document_id)
 
 
 @router.delete("/{document_id}", status_code=204)
-def delete_document(document_id: uuid.UUID) -> None:
+def delete_document(owner: Owner, document_id: uuid.UUID) -> None:
     try:
         with tx() as conn:
-            _get(conn, document_id)
+            _get(conn, owner, document_id)
             keys = conn.execute(
                 "SELECT DISTINCT number_key FROM invoices WHERE document_id = %s AND number_key IS NOT NULL", (document_id,)
             ).fetchall()
             conn.execute("DELETE FROM documents WHERE id = %s", (document_id,))
-            recheck_flagged_duplicates(conn, {k["number_key"] for k in keys})
+            recheck_flagged_duplicates(conn, owner, {k["number_key"] for k in keys})
     except psycopg.errors.DeadlockDetected:
         raise HTTPException(409, "The document is being processed. Try again in a moment.") from None
     file_path(document_id).unlink(missing_ok=True)

@@ -49,7 +49,7 @@ class Filters:
         return any(v is not None for v in self.args().values())
 
 
-_FILTER = """(%(supplier)s::text IS NULL OR position(lower(%(supplier)s) in lower(i.supplier_name)) > 0)
+_FILTER = """d.owner_id = %(owner)s AND (%(supplier)s::text IS NULL OR position(lower(%(supplier)s) in lower(i.supplier_name)) > 0)
   AND (%(customer)s::text IS NULL OR position(lower(%(customer)s) in lower(i.customer_name)) > 0)
   AND (%(currency)s::text IS NULL OR i.currency = %(currency)s) AND (%(status)s::text IS NULL OR i.status = %(status)s)
   AND (%(kind)s::text IS NULL OR d.kind = %(kind)s)
@@ -60,10 +60,10 @@ _MATCH = """(i.tsv @@ websearch_to_tsquery('simple', %(q)s)
   OR (%(key)s::text IS NOT NULL AND position(%(key)s in i.number_key) > 0))"""
 
 
-def search(conn, q: str, mode: str, filters: Filters, limit: int, offset: int) -> dict:
+def search(conn, owner, q: str, mode: str, filters: Filters, limit: int, offset: int) -> dict:
     # Part of an invoice number is enough, but only when the query looks like one.
     key = number_key(q) if any(c.isdigit() for c in q) and len(q) >= 3 else None
-    args = filters.args() | {"q": q, "key": key, "limit": limit, "offset": offset, "n": CANDIDATES}
+    args = filters.args() | {"owner": owner, "q": q, "key": key, "limit": limit, "offset": offset, "n": CANDIDATES}
     if not q:
         total = conn.execute(f"SELECT count(*) AS n {_FROM} WHERE {_FILTER}", args).fetchone()["n"]
         ids = conn.execute(
@@ -84,7 +84,7 @@ def search(conn, q: str, mode: str, filters: Filters, limit: int, offset: int) -
         total = len(order)
         ranked = [(i, scores.get(i)) for i in order[offset : offset + limit]]
     # Pages that belong to no invoice, such as letters, are only found by their text.
-    pages = _loose_pages(conn, q) if mode != "semantic" and not filters.any() and offset == 0 else []
+    pages = _loose_pages(conn, owner, q) if mode != "semantic" and not filters.any() and offset == 0 else []
     return {"total": total, "results": _details(conn, ranked, q), "pages": pages}
 
 
@@ -136,13 +136,13 @@ def _details(conn, ranked: list[tuple], q: str) -> list[dict]:
     return [by_id[i] | {"similarity": s} for i, s in ranked if i in by_id]
 
 
-def _loose_pages(conn, q: str) -> list[dict]:
+def _loose_pages(conn, owner, q: str) -> list[dict]:
     return conn.execute(
         """SELECT p.document_id, d.filename, p.page_no,
              ts_headline('simple', left(p.text, 100000), websearch_to_tsquery('simple', %(q)s), %(options)s) AS snippet
            FROM pages p JOIN documents d ON d.id = p.document_id
-           WHERE p.tsv @@ websearch_to_tsquery('simple', %(q)s) AND p.method <> 'sheet' AND NOT EXISTS (
+           WHERE d.owner_id = %(owner)s AND p.tsv @@ websearch_to_tsquery('simple', %(q)s) AND p.method <> 'sheet' AND NOT EXISTS (
              SELECT 1 FROM invoices i WHERE i.document_id = p.document_id AND p.page_no BETWEEN i.page_from AND i.page_to)
            ORDER BY p.id DESC LIMIT 10""",
-        {"q": q, "options": _HEADLINE},
+        {"owner": owner, "q": q, "options": _HEADLINE},
     ).fetchall()

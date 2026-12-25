@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     test_database_url: str = ""
     api_key: str = ""
 
+    allow_signup: bool = True
+    signups_per_hour: int = 50
+    login_attempts: int = 8  # wrong passwords per address in 15 minutes
+    session_days: int = 14
+
     data_dir: Path = ROOT / ".data"
     max_upload_mb: int = 500
     max_files_per_upload: int = 50

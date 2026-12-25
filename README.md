@@ -51,12 +51,23 @@ The setup was tested on an Intel Mac. It is also written for Apple Silicon and L
 `GEMINI_API_KEY`, and restart. Google may use free-tier content to improve its products, so don't send confidential
 documents. Set `LLM_REQUESTS_PER_MINUTE` and `LLM_REQUESTS_PER_DAY` to the limits AI Studio shows for your account.
 
+**Accounts:** every user sees only their own documents. In a database from before there were accounts, the first person
+to sign up gets the existing documents.
+
 ## API
 
-Interactive documentation is at `http://127.0.0.1:8000/docs`. Every `/api` request needs the header `X-API-Key`.
+Interactive documentation is at `http://127.0.0.1:8000/docs`. Every `/api` request needs two headers:
+`X-API-Key` with the key from `.env`, and `Authorization: Bearer <token>`. The token comes from signing up or logging in:
+
+```bash
+KEY=$(sed -n 's/^API_KEY=//p' .env)
+curl -H "X-API-Key: $KEY" -H 'Content-Type: application/json' \
+  -d '{"email": "me@example.com", "password": "a few words together"}' http://127.0.0.1:8000/api/auth/signup
+```
 
 | Request | Purpose |
 |---|---|
+| `POST /api/auth/signup`, `/login`, `/logout` | Accounts. `GET /api/auth/me` shows who is logged in |
 | `POST /api/documents` | Upload one or more files (form field `files`). Returns at once, work continues in the background |
 | `GET /api/documents` | List, with `status`, `q`, `limit`, `offset` |
 | `GET /api/documents/{id}` | Status, progress and processing history |
@@ -96,4 +107,5 @@ Tests need the database to be running (`./scripts/db.sh start`). They create the
 ## Known limits
 - English OCR and English labels only. Handwriting is not supported.
 - The rules know common invoice layouts. Unusual ones depend on Gemini or on a person.
-- One shared API key, no user accounts. See [security](docs/architecture.md#security).
+- Accounts have no email check, no reset by email and no roles. To set a new password: `.venv/bin/python -m app.accounts EMAIL`.
+  To stop new sign-ups, put `ALLOW_SIGNUP=false` in `.env`. See [security](docs/architecture.md#security).

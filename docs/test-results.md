@@ -1,9 +1,33 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **189 passed**, none failed or skipped, 23 s.
+25 December 2026, `python -m pytest -n 6`: **208 passed**, none failed or skipped, 26 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
+
+<details><summary><code>tests/test_accounts.py</code>: 19 passed</summary>
+
+- `test_an_address_has_one_account`
+- `test_bad_sign_ups[n@example.com-n@example.com]`
+- `test_bad_sign_ups[new@example.com-Password1]`
+- `test_bad_sign_ups[new@example.com-short]`
+- `test_bad_sign_ups[one-a long test phrase]`
+- `test_documents_from_before_accounts_go_to_the_first_one`
+- `test_every_route_needs_a_session`
+- `test_expired_session`
+- `test_guessing_is_stopped`
+- `test_new_password_ends_all_sessions`
+- `test_same_file_in_two_accounts`
+- `test_search_stays_within_the_account[hybrid]`
+- `test_search_stays_within_the_account[keyword]`
+- `test_search_stays_within_the_account[semantic]`
+- `test_secrets_are_not_stored`
+- `test_sign_up_can_be_limited_and_turned_off`
+- `test_sign_up_log_in_and_log_out`
+- `test_users_only_see_their_own_documents`
+- `test_wrong_password_and_unknown_address_look_the_same`
+
+</details>
 
 <details><summary><code>tests/test_api.py</code>: 33 passed</summary>
 

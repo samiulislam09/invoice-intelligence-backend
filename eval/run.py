@@ -12,6 +12,7 @@ import json
 import multiprocessing as mp
 import platform
 import re
+import secrets
 import statistics
 import tempfile
 import time
@@ -198,6 +199,9 @@ def run(name: str, files: list[tuple[str, bytes, dict]], workers: int, measure=N
             p.start()
         try:
             with TestClient(app, headers={"X-API-Key": KEY}) as client:
+                account = {"email": "eval@example.com", "password": secrets.token_urlsafe(16)}
+                token = client.post("/api/auth/signup", json=account).json()["token"]
+                client.headers["Authorization"] = f"Bearer {token}"
                 return (measure or measure_extraction)(name, files, client, workers)
         finally:
             stop.set()

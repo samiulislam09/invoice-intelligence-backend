@@ -108,14 +108,15 @@ def check_invoice(conn, invoice_id, invoice: Invoice, keep_approval: bool = Fals
     )
 
 
-def recheck_flagged_duplicates(conn, keys: set[str]) -> set:
+def recheck_flagged_duplicates(conn, owner_id, keys: set[str]) -> set:
     """After an invoice changed or was deleted, others may no longer be duplicates. Returns affected documents."""
     if not keys:
         return set()
     rows = conn.execute(
         """SELECT DISTINCT i.id, i.document_id FROM invoices i JOIN validation_issues v ON v.invoice_id = i.id
-           WHERE i.number_key = ANY(%s) AND v.code = 'duplicate_invoice' LIMIT 500""",
-        (list(keys),),
+             JOIN documents d ON d.id = i.document_id
+           WHERE d.owner_id = %s AND i.number_key = ANY(%s) AND v.code = 'duplicate_invoice' LIMIT 500""",
+        (owner_id, list(keys)),
     ).fetchall()
     for r in rows:
         check_invoice(conn, r["id"], load_invoice(conn, r["id"])[1], keep_approval=True)

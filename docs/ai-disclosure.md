@@ -42,4 +42,8 @@ Main instructions given by the candidate:
 
 > can you make the design more perfect. you can use shadcn for design.
 
-At the end the candidate gave the assignment text again and asked for a check of what was missing.
+> i think excel processing is not working. can you preview it and fix.
+
+> okay make a login and signup for it.
+
+The candidate also gave the assignment text again and asked for a check of what was missing.

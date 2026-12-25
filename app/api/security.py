@@ -1,8 +1,11 @@
 import hmac
+import uuid
+from typing import Annotated
 
-from fastapi import HTTPException, Security
-from fastapi.security import APIKeyHeader
+from fastapi import Depends, HTTPException, Security
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 
+from .. import accounts
 from ..config import settings
 
 _header = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -11,6 +14,27 @@ _header = APIKeyHeader(name="X-API-Key", auto_error=False)
 def require_key(key: str | None = Security(_header)) -> None:
     if not key or not hmac.compare_digest(key.encode(), settings.api_key.encode()):
         raise HTTPException(401, "Missing or wrong API key.")
+
+
+Token = Annotated[HTTPAuthorizationCredentials | None, Security(HTTPBearer(auto_error=False))]
+
+
+def _current_user(token: Token) -> dict:
+    user = accounts.session_user(token.credentials) if token else None
+    if not user:
+        raise HTTPException(401, "Please log in.")
+    return user
+
+
+CurrentUser = Annotated[dict, Depends(_current_user)]
+
+
+def _owner(user: CurrentUser) -> uuid.UUID:
+    return user["id"]
+
+
+# Every query on documents, or on anything inside them, is limited to this id.
+Owner = Annotated[uuid.UUID, Depends(_owner)]
 
 
 class BodyLimit:

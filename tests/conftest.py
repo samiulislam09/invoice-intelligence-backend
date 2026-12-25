@@ -35,6 +35,12 @@ def database(tmp_path_factory):
         conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
 
 
+def sign_up(client, email: str, password: str = "a long test phrase") -> None:
+    r = client.post("/api/auth/signup", json={"email": email, "password": password})
+    assert r.status_code == 201, r.text
+    client.headers["Authorization"] = f"Bearer {r.json()['token']}"
+
+
 @pytest.fixture
 def client(database):
     from fastapi.testclient import TestClient
@@ -43,8 +49,10 @@ def client(database):
     from app.main import app
 
     with tx() as conn:
-        conn.execute("TRUNCATE documents, llm_calls CASCADE")
-    return TestClient(app, headers={"X-API-Key": KEY})
+        conn.execute("TRUNCATE users, login_attempts, documents, llm_calls CASCADE")
+    client = TestClient(app, headers={"X-API-Key": KEY})
+    sign_up(client, "one@example.com")
+    return client
 
 
 @pytest.fixture

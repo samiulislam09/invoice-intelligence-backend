@@ -2,11 +2,12 @@
 
 **Before recording:** run `./scripts/dev.sh` and the frontend. Create the sample files with
 `.venv/bin/python -m eval.generate` and `.venv/bin/python -m eval.generate --large`. They are in `eval/data`.
-Start with an empty list: files that were uploaded before are refused as duplicates, so delete them in the app first.
+Log out, so that the recording starts at the login page. Start with an empty list: files that were uploaded before are refused as duplicates, so delete them in the app first.
 
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Architecture diagram | The problem, and the main idea: rules first, AI only for what is unclear |
+| 0:35 | Sign up with a new account | Every user sees only their own documents |
 | 0:45 | Documents page: drop in `digital-classic-00.pdf`, a `scan-poor-…jpg`, `register-two-sheets.xlsx`, `corrupt.pdf` | Many formats at once, live progress, a clear reason for the broken file |
 | 1:45 | Upload `digital-1000-pages.pdf` | 1,000 pages in parallel batches; other files are not held up |
 | 2:30 | Open `wrong-total-0.pdf`, click the message | The value is marked on the page. Correct it, save, status turns valid, see the history |

@@ -1,9 +1,31 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
+CREATE TABLE IF NOT EXISTS users (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         text NOT NULL UNIQUE,           -- lower case
+  password_hash text NOT NULL,                  -- scrypt with its own salt
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash text PRIMARY KEY,                  -- the token itself is never stored
+  user_id    uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS login_attempts (     -- wrong passwords of the last 15 minutes
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email      text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_attempts_email_idx ON login_attempts (email);
+
 CREATE TABLE IF NOT EXISTS documents (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id      uuid REFERENCES users ON DELETE CASCADE,  -- only empty for documents from before there were accounts
   filename      text NOT NULL,
-  sha256        text NOT NULL UNIQUE,           -- the same bytes are never processed twice
+  sha256        text NOT NULL,
   kind          text NOT NULL CHECK (kind IN ('pdf','image','xlsx','xls','csv')),
   size_bytes    bigint NOT NULL,
   status        text NOT NULL DEFAULT 'queued'
@@ -18,8 +40,13 @@ CREATE TABLE IF NOT EXISTS documents (
   started_at    timestamptz,
   finished_at   timestamptz
 );
-CREATE INDEX IF NOT EXISTS documents_status_idx ON documents (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS documents_created_idx ON documents (created_at DESC);
+-- Databases from before there were accounts:
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS owner_id uuid REFERENCES users ON DELETE CASCADE;
+ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_sha256_key;
+DROP INDEX IF EXISTS documents_status_idx, documents_created_idx;
+-- A user's file is never processed twice.
+CREATE UNIQUE INDEX IF NOT EXISTS documents_owner_file_idx ON documents (owner_id, sha256);
+CREATE INDEX IF NOT EXISTS documents_owner_created_idx ON documents (owner_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS pages (
   id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

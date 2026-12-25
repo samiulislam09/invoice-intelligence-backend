@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query
 
 from ..db import tx
 from ..search import Filters, search
+from .security import Owner
 
 router = APIRouter(prefix="/search", tags=["search"])
 Part = Annotated[str | None, Query(min_length=1, max_length=200)]
@@ -13,6 +14,7 @@ Part = Annotated[str | None, Query(min_length=1, max_length=200)]
 
 @router.get("")
 def search_invoices(
+    owner: Owner,
     q: str = Query("", max_length=300),
     mode: Literal["hybrid", "keyword", "semantic"] = "hybrid",
     supplier: Part = None,
@@ -30,4 +32,4 @@ def search_invoices(
     """Keyword search supports "exact phrases", OR and -exclusions. Semantic search finds related meaning."""
     filters = Filters(supplier, customer, currency, status, kind, date_from, date_to, total_min, total_max)
     with tx() as conn:
-        return search(conn, q.replace("\x00", "").strip(), mode, filters, limit, offset)
+        return search(conn, owner, q.replace("\x00", "").strip(), mode, filters, limit, offset)

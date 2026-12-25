@@ -6,12 +6,15 @@ from psycopg.types.json import Jsonb
 from ..crosscheck import compare
 from ..db import tx
 from .schemas import CrosscheckIn
+from .security import Owner
 
 router = APIRouter(prefix="/crosschecks", tags=["cross-verification"])
 
 
-def _invoices(conn, document_id: uuid.UUID) -> list[dict]:
-    document = conn.execute("SELECT filename, status FROM documents WHERE id = %s", (document_id,)).fetchone()
+def _invoices(conn, owner: uuid.UUID, document_id: uuid.UUID) -> list[dict]:
+    document = conn.execute(
+        "SELECT filename, status FROM documents WHERE id = %s AND owner_id = %s", (document_id, owner)
+    ).fetchone()
     if not document:
         raise HTTPException(404, "Document not found.")
     if document["status"] not in ("completed", "needs_review"):
@@ -29,25 +32,25 @@ def _invoices(conn, document_id: uuid.UUID) -> list[dict]:
 
 
 @router.post("", status_code=201)
-def create_crosscheck(body: CrosscheckIn) -> dict:
+def create_crosscheck(owner: Owner, body: CrosscheckIn) -> dict:
     """Compare two processed documents invoice by invoice."""
     if body.left_document_id == body.right_document_id:
         raise HTTPException(422, "Choose two different documents.")
     with tx() as conn:
-        outcome = compare(_invoices(conn, body.left_document_id), _invoices(conn, body.right_document_id))
+        outcome = compare(_invoices(conn, owner, body.left_document_id), _invoices(conn, owner, body.right_document_id))
         row = conn.execute(
             "INSERT INTO crosschecks (left_id, right_id, summary, result) VALUES (%s, %s, %s, %s) RETURNING id",
             (body.left_document_id, body.right_document_id, Jsonb(outcome["summary"]), Jsonb(outcome["results"])),
         ).fetchone()
-        return _load(conn, row["id"])
+        return _load(conn, owner, row["id"])
 
 
-def _load(conn, crosscheck_id: uuid.UUID) -> dict:
+def _load(conn, owner: uuid.UUID, crosscheck_id: uuid.UUID) -> dict:
     row = conn.execute(
         """SELECT c.id, c.left_id, c.right_id, l.filename AS left_name, r.filename AS right_name, c.summary, c.result AS results,
              c.created_at FROM crosschecks c JOIN documents l ON l.id = c.left_id JOIN documents r ON r.id = c.right_id
-           WHERE c.id = %s""",
-        (crosscheck_id,),
+           WHERE c.id = %s AND l.owner_id = %s AND r.owner_id = %s""",
+        (crosscheck_id, owner, owner),
     ).fetchone()
     if not row:
         raise HTTPException(404, "Cross-check not found.")
@@ -55,16 +58,17 @@ def _load(conn, crosscheck_id: uuid.UUID) -> dict:
 
 
 @router.get("")
-def list_crosschecks() -> list[dict]:
+def list_crosschecks(owner: Owner) -> list[dict]:
     with tx() as conn:
         return conn.execute(
             """SELECT c.id, l.filename AS left_name, r.filename AS right_name, c.summary, c.created_at
                FROM crosschecks c JOIN documents l ON l.id = c.left_id JOIN documents r ON r.id = c.right_id
-               ORDER BY c.created_at DESC LIMIT 50"""
+               WHERE l.owner_id = %s AND r.owner_id = %s ORDER BY c.created_at DESC LIMIT 50""",
+            (owner, owner),
         ).fetchall()
 
 
 @router.get("/{crosscheck_id}")
-def get_crosscheck(crosscheck_id: uuid.UUID) -> dict:
+def get_crosscheck(owner: Owner, crosscheck_id: uuid.UUID) -> dict:
     with tx() as conn:
-        return _load(conn, crosscheck_id)
+        return _load(conn, owner, crosscheck_id)
