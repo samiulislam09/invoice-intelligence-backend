@@ -1,0 +1,819 @@
+{
+ "name": "re-unseen",
+ "documents": 121,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "a9c4fadf067fd9f4",
+ "upload_seconds": 0.73,
+ "seconds_until_everything_done": 34.0,
+ "unexpected_failures": 0,
+ "unreadable_files": 5,
+ "unreadable_files_refused": 5,
+ "planted_mistakes": {
+  "expected": 20,
+  "found": 20
+ },
+ "correct_invoices": 191,
+ "correct_invoices_flagged": 2,
+ "groups": {
+  "PDF, digital": {
+   "documents": 38,
+   "read": 38,
+   "perfect": 38,
+   "invoices": 57,
+   "pages": 57,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 57,
+     "missing": 0,
+     "wrong": 0,
+     "of": 57
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 242,
+     "missing": 0,
+     "wrong": 0,
+     "of": 242
+    }
+   },
+   "seconds_median": 0.32,
+   "seconds_max": 17.99
+  },
+  "Scan or photo, good quality": {
+   "documents": 25,
+   "read": 25,
+   "perfect": 24,
+   "invoices": 27,
+   "pages": 27,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 27,
+     "missing": 0,
+     "wrong": 0,
+     "of": 27
+    },
+    "line_items": {
+     "accuracy": 0.9912,
+     "correct": 113,
+     "missing": 1,
+     "wrong": 0,
+     "of": 114
+    }
+   },
+   "seconds_median": 2.18,
+   "seconds_max": 16.99
+  },
+  "Scan or photo, poor quality": {
+   "documents": 24,
+   "read": 24,
+   "perfect": 14,
+   "invoices": 24,
+   "pages": 24,
+   "field_accuracy": 0.8646,
+   "missing_rate": 0.1094,
+   "wrong_rate": 0.026,
+   "wrong_values_flagged": 4,
+   "wrong_values_not_flagged": 1,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 0.8333,
+     "correct": 20,
+     "missing": 4,
+     "wrong": 0,
+     "of": 24
+    },
+    "invoice_date": {
+     "accuracy": 0.875,
+     "correct": 21,
+     "missing": 3,
+     "wrong": 0,
+     "of": 24
+    },
+    "supplier_name": {
+     "accuracy": 0.9167,
+     "correct": 22,
+     "missing": 1,
+     "wrong": 1,
+     "of": 24
+    },
+    "customer_name": {
+     "accuracy": 0.75,
+     "correct": 18,
+     "missing": 3,
+     "wrong": 3,
+     "of": 24
+    },
+    "currency": {
+     "accuracy": 0.9583,
+     "correct": 23,
+     "missing": 1,
+     "wrong": 0,
+     "of": 24
+    },
+    "subtotal": {
+     "accuracy": 0.875,
+     "correct": 21,
+     "missing": 3,
+     "wrong": 0,
+     "of": 24
+    },
+    "tax": {
+     "accuracy": 0.875,
+     "correct": 21,
+     "missing": 2,
+     "wrong": 1,
+     "of": 24
+    },
+    "total": {
+     "accuracy": 0.8333,
+     "correct": 20,
+     "missing": 4,
+     "wrong": 0,
+     "of": 24
+    },
+    "line_items": {
+     "accuracy": 0.7789,
+     "correct": 74,
+     "missing": 21,
+     "wrong": 4,
+     "of": 95
+    }
+   },
+   "seconds_median": 11.9,
+   "seconds_max": 32.28
+  },
+  "Excel and CSV": {
+   "documents": 9,
+   "read": 9,
+   "perfect": 9,
+   "invoices": 94,
+   "pages": 10,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 94,
+     "missing": 0,
+     "wrong": 0,
+     "of": 94
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 82,
+     "missing": 0,
+     "wrong": 0,
+     "of": 82
+    }
+   },
+   "seconds_median": 0.32,
+   "seconds_max": 0.4
+  },
+  "Planted mistakes": {
+   "documents": 20,
+   "read": 20,
+   "perfect": 20,
+   "invoices": 20,
+   "pages": 20,
+   "field_accuracy": 1.0,
+   "missing_rate": 0.0,
+   "wrong_rate": 0.0,
+   "wrong_values_flagged": 0,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_number": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "invoice_date": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "supplier_name": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "customer_name": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "currency": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "subtotal": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "tax": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "total": {
+     "accuracy": 1.0,
+     "correct": 20,
+     "missing": 0,
+     "wrong": 0,
+     "of": 20
+    },
+    "line_items": {
+     "accuracy": 1.0,
+     "correct": 65,
+     "missing": 0,
+     "wrong": 0,
+     "of": 65
+    }
+   },
+   "seconds_median": 17.22,
+   "seconds_max": 17.54
+  }
+ },
+ "all": {
+  "documents": 116,
+  "read": 116,
+  "perfect": 105,
+  "invoices": 222,
+  "pages": 138,
+  "field_accuracy": 0.9854,
+  "missing_rate": 0.0118,
+  "wrong_rate": 0.0028,
+  "wrong_values_flagged": 4,
+  "wrong_values_not_flagged": 1,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_number": {
+    "accuracy": 0.982,
+    "correct": 218,
+    "missing": 4,
+    "wrong": 0,
+    "of": 222
+   },
+   "invoice_date": {
+    "accuracy": 0.9865,
+    "correct": 219,
+    "missing": 3,
+    "wrong": 0,
+    "of": 222
+   },
+   "supplier_name": {
+    "accuracy": 0.991,
+    "correct": 220,
+    "missing": 1,
+    "wrong": 1,
+    "of": 222
+   },
+   "customer_name": {
+    "accuracy": 0.973,
+    "correct": 216,
+    "missing": 3,
+    "wrong": 3,
+    "of": 222
+   },
+   "currency": {
+    "accuracy": 0.9955,
+    "correct": 221,
+    "missing": 1,
+    "wrong": 0,
+    "of": 222
+   },
+   "subtotal": {
+    "accuracy": 0.9865,
+    "correct": 219,
+    "missing": 3,
+    "wrong": 0,
+    "of": 222
+   },
+   "tax": {
+    "accuracy": 0.9865,
+    "correct": 219,
+    "missing": 2,
+    "wrong": 1,
+    "of": 222
+   },
+   "total": {
+    "accuracy": 0.982,
+    "correct": 218,
+    "missing": 4,
+    "wrong": 0,
+    "of": 222
+   },
+   "line_items": {
+    "accuracy": 0.9632,
+    "correct": 576,
+    "missing": 22,
+    "wrong": 4,
+    "of": 598
+   }
+  },
+  "seconds_median": 2.48,
+  "seconds_max": 32.28
+ },
+ "misses": [
+  {
+   "file": "scan-good-sidebar-05.jpg",
+   "field": "false flag",
+   "got": [
+    "Line 2: 9 x 207.32 = 1865.88, not 2135.88."
+   ]
+  },
+  {
+   "file": "scan-good-receipt-19.pdf",
+   "field": "line_items",
+   "expected": [
+    "1705.77",
+    "3886.47",
+    "3220.56",
+    "11874.78",
+    "10582.44",
+    "322.97",
+    "2199.63"
+   ],
+   "got": [
+    "3886.47",
+    "3220.56",
+    "11874.78",
+    "10582.44",
+    "322.97",
+    "2199.63"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-continental-02.pdf",
+   "field": "line_items",
+   "expected": [
+    "8814.48",
+    "4969.68",
+    "11793.88"
+   ],
+   "got": [
+    null,
+    null,
+    null
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "invoice_number",
+   "expected": "A1059",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "invoice_date",
+   "expected": "2025-01-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "supplier_name",
+   "expected": "Castellan Security Services",
+   "got": "Castellan Security Services s",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "tax",
+   "expected": "1172.33",
+   "got": "172.33",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "total",
+   "expected": "24618.95",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-03.pdf",
+   "field": "line_items",
+   "expected": [
+    "4539.57",
+    "576.03",
+    "3733.46",
+    "4621.86",
+    "902.88",
+    "6154.80",
+    "2918.02"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "total",
+   "expected": "44048.89",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-07.jpg",
+   "field": "line_items",
+   "expected": [
+    "1707.06",
+    "4028.04",
+    "7480.00",
+    "2387.54",
+    "16396.56",
+    "1641.85",
+    "3066.36"
+   ],
+   "got": [
+    "1707.06",
+    "7480.00",
+    "2387.54",
+    "16396.56",
+    "1641.85",
+    "3066.36"
+   ],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-classic-08.png",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "Oaklield Properties",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-11.png",
+   "field": "false flag",
+   "got": [
+    "Invoice date was read with low confidence. Please check it."
+   ]
+  },
+  {
+   "file": "scan-poor-continental-14.tiff",
+   "field": "invoice_date",
+   "expected": "2025-10-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "invoice_number",
+   "expected": "2025-1071",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "customer_name",
+   "expected": "Stonehill Law LLP",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "subtotal",
+   "expected": "20849.18",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-15.tiff",
+   "field": "line_items",
+   "expected": [
+    "2355.90",
+    "444.75",
+    "11742.64",
+    "3299.52",
+    "2832.52",
+    "173.85"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "invoice_number",
+   "expected": "A1075",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "invoice_date",
+   "expected": "2025-07-15",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "supplier_name",
+   "expected": "Tidewater Marine LLC",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "customer_name",
+   "expected": "Harcourt Hotels Ltd",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "currency",
+   "expected": "EUR",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "subtotal",
+   "expected": "27630.38",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "tax",
+   "expected": "5249.77",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "total",
+   "expected": "32880.15",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-19.pdf",
+   "field": "line_items",
+   "expected": [
+    "12798.02",
+    "14832.36"
+   ],
+   "got": [],
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-classic-20.jpg",
+   "field": "customer_name",
+   "expected": "Westgate Hospital Trust",
+   "got": "Wesigate Hospital Trust",
+   "flagged": false
+  },
+  {
+   "file": "scan-poor-continental-22.jpg",
+   "field": "tax",
+   "expected": "1489.41",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "invoice_number",
+   "expected": "7553",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "customer_name",
+   "expected": "Oakfield Properties",
+   "got": "ia pas",
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "subtotal",
+   "expected": "24130.65",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "total",
+   "expected": "28956.78",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "scan-poor-receipt-23.jpg",
+   "field": "line_items",
+   "expected": [
+    "1386.00",
+    "68.17",
+    "9512.16",
+    "5811.00",
+    "1896.30",
+    "451.36",
+    "5005.66"
+   ],
+   "got": [
+    "1386.00",
+    "68.17",
+    "9512.16",
+    "1896.30",
+    "451.36",
+    "9005.66"
+   ],
+   "flagged": true
+  }
+ ]
+}

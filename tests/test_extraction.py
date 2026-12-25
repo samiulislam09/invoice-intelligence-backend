@@ -10,8 +10,8 @@ from app.extract import llm
 from app.extract.rules import Page, extract_document
 from app.extract.sheets import extract_sheet
 from app.extract.types import Invoice, Value
-from app.extract.values import find_currency, parse_amount, parse_date
-from app.reading.layout import Word, group_lines
+from app.extract.values import find_currency, infer_day_first, parse_amount, parse_date
+from app.reading.layout import PageLayout, Word, group_lines
 from app.reading.ocr import ocr_image
 from app.reading.pdf import read_pages
 
@@ -358,3 +358,73 @@ def test_llm_failures(response, retry):
     with pytest.raises(llm.LLMError) as e:
         llm.ask([llm.Request("0", PAGES)], fake_api(lambda _: response))
     assert e.value.retry_after == retry
+
+
+# ---- receipts from shops
+
+
+def receipt(*lines: str):
+    """Text as a till prints it. Three spaces separate columns."""
+    words = []
+    for n, line in enumerate(lines):
+        x = 10.0
+        for cell in line.split("   "):
+            for text in cell.split():
+                words.append(Word(x, 300 + n * 30, x + 10 * len(text), 320 + n * 30, text))
+                x += 10 * len(text) + 8
+            x += 40
+    (invoice,) = extract_document([Page.of(1, PageLayout(600, 1200, words))])
+    return invoice
+
+
+SHOP = ("ANN GIAP TRADING SDN BHD (557752-H)", "NO. 135, JALAN BANGI", "SEMENYIH, SELANGOR", "TAX INVOICE")
+
+
+def test_receipt_with_registration_number_and_day_first_country():
+    r = receipt(
+        *SHOP, "Doc No.   CS-0204", "Date   03/01/2018   Time:   17:08", "Total Sales (Inclusive of GST)   72.08", "CASH   72.08"
+    )
+    assert r.get("supplier_name") == "ANN GIAP TRADING SDN BHD"
+    assert r.get("invoice_date") == dt.date(2018, 1, 3) and r.get("total") == D("72.08")
+    assert r.get("invoice_number") == "CS-0204" and r.get("currency") == "MYR"
+
+
+@pytest.mark.parametrize(
+    "lines,total",
+    [
+        (["Total (Excluding GST):   99.06", "Total (Inclusive of GST):   105.00"], "105.00"),
+        (["Total   (Excluding GST):   99.06", "Total   (Inclusive of GST):   105.00"], "105.00"),
+        (["Sub Total   24.52", "Rounding   -0.02", "NET TOTAL:   24.50"], "24.50"),
+        (["Rounded Total(RM):   52.45"], "52.45"),
+        (["TOTAL INCL. GST@6%   RM 96.90"], "96.90"),
+        (["TOTAL", "RM 95.48", "Cash   RM 100.00"], "95.48"),
+        (["TOTAL QTY:   11", "Total Savings   2.00", "Grand totalRM16.20"], "16.20"),
+    ],
+)
+def test_wordings_of_the_total(lines, total):
+    assert receipt(*SHOP, *lines).get("total") == D(total)
+
+
+def test_name_over_two_lines_and_pieces_of_a_logo():
+    assert (
+        receipt("oo", "POPULAR BOOK", "CO.   (M)   SDN BHD", *["Pencil   1.00"] * 8, "Total   8.00").get("supplier_name")
+        == "POPULAR BOOK CO. (M) SDN BHD"
+    )
+    assert receipt("NO. 2, JALAN UDANG", "Total   5.00").get("supplier_name") is None  # an address is not a name
+
+
+def test_date_next_to_the_time_of_sale():
+    r = receipt(*SHOP, "23/12/2017 15:53", "Promotion until 31/01/2018", "Total   5.00")
+    assert r.get("invoice_date") == dt.date(2017, 12, 23)
+
+
+def test_an_unclear_date_without_a_label_is_asked():
+    r = receipt("Corner Shop", "03/04/2018", "Total   5.00")
+    assert r.get("invoice_date") is None and r.date_options == [dt.date(2018, 4, 3), dt.date(2018, 3, 4)]
+
+
+def test_order_of_day_and_month():
+    assert infer_day_first(["12 High Street, Leeds, United Kingdom"]) is True
+    assert infer_day_first(["1 Main St, Austin, TX 78701. Shipped from India"]) is False
+    assert infer_day_first(["Foo Ltd 03/04/2018"]) is None
+    assert infer_day_first(["05/64/2017"]) is None  # misread, proves nothing

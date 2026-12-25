@@ -20,15 +20,17 @@ NUMBER_LABEL = re.compile(
     r"\s*[:#.]?|\binvoice\s*:|^invoice\s+(?=[A-Z]{0,5}[-/]?\d)",
     re.I,
 )
-BARE_NUMBER_LABEL = re.compile(r"^(?:document\s+(?:no|number)\b\.?|reference(?:\s+no)?\b\.?|no\.|#)\s*:?", re.I)
+BARE_NUMBER_LABEL = re.compile(r"^(?:doc(?:ument)?\s*(?:no|number|#)\b\.?|reference(?:\s+no)?\b\.?|no\.|#)\s*:?", re.I)
 NUMBER_VALUE = re.compile(r"^[:#\s]*((?=[A-Z0-9/_.-]*\d)[A-Z0-9][A-Z0-9/_.-]*[A-Z0-9]|\d)(?=$|[\s,;|)])", re.I)
 DATE_LABEL = re.compile(
     r"\b(?:invoice|bill|billing|receipt)\s*date\b|\bdate\s+of\s+(?:issue|invoice)\b|\bissued?\s*(?:date|on)\b|"
-    r"\bdate\s+issued\b|\bissued\s*:",
+    r"\bdate\s+issued\b|\bissued\s*:|\b(?:invoice|inv|bill|receipt)\s*dt\b|(?<=\s)date\s*:",
     re.I,
 )
 BARE_DATE_LABEL = re.compile(r"^(?:date|dated)\b", re.I)
 OTHER_DATE = re.compile(r"\b(due|delivery|order|ship|payment|period|expir\w*|valid)\b", re.I)
+CARD = re.compile(r"\b(?:card|expi?r?y?|valid)\b", re.I)
+CLOCK = re.compile(r"\b\d{1,2}\s?:\s?\d{2}\b")
 SUPPLIER_LABEL = re.compile(
     r"^(?:seller|supplier|vendor|from|issued\s+by|sold\s+by|bill(?:ed)?\s+from|service\s+provider|merchant)"
     r"(?:\s+(?:name|details))?\s*(?::|$)",
@@ -42,15 +44,20 @@ CUSTOMER_LABEL = re.compile(
 WEAK_CUSTOMER_LABEL = re.compile(r"^(?:ship(?:ped)?\s+to|deliver(?:ed|y)?\s+to|to|attention|attn)\s*(?::|$)", re.I)
 
 _PAREN = r"(?:\s*\(?\s*(?:@\s*)?\d{1,2}(?:[.,]\d+)?\s*%\s*\)?)?"
-_CCY = rf"(?:\s*\(?\s*(?:\b(?:{'|'.join(CODES)})\b|[€£₹$])\s*\)?)?"
+_CCY = rf"(?:[\s:]*\(?\s*(?:(?:{'|'.join(CODES)}|RM)(?![A-Za-z])|[€£₹$])\s*\)?)?"
+_SALES = r"(?:\s+(?:sales|amount|amt|price))?"
 # (field, priority, pattern). Lower priority wins when nothing else decides.
 AMOUNT_LABELS = [
     (
         "subtotal",
         0,
         re.compile(
-            r"^(?:sub\s*-?\s*total|net\s+(?:total|amount|worth|value)|total\s+net|"
-            r"(?:total|amount)\s+(?:before|excl\w*\.?|ex)\s+(?:tax|vat|gst)|taxable\s+(?:amount|value))" + _CCY,
+            r"^(?:sub\s*-?\s*t(?:otal|tl)(?:\s*\(?excl\w*(?:\s+of)?\s*(?:gst|tax|vat|sst)\)?)?|"
+            r"net\s+(?:total|amount|worth|value)|total\s+net|"
+            r"(?:total|amount)"
+            + _SALES
+            + r"\s*\(?\s*(?:before|exc\S*|ex)(?:\s+of)?\s+(?:tax|vat|gst|sst)\s*\)?|taxable\s+(?:amount|value))"
+            + _CCY,
             re.I,
         ),
     ),
@@ -58,8 +65,8 @@ AMOUNT_LABELS = [
         "tax",
         1,
         re.compile(
-            r"^(?:total\s+)?(?:sales\s+tax|tax(?:es)?|vat|gst|hst|igst)(?:\s+(?:amount|total))?"
-            r"(?!\s*(?:id|no|number|reg|invoice|in\b|payer|code|rate|#|:?\s*[A-Z]{2}\d))" + _PAREN + _CCY,
+            r"^(?:total\s*)?(?:sales\s+tax|tax(?:es)?|vat|gst|sst|hst|igst)(?:\s+(?:amount|total))?"
+            r"(?!\s*(?:id|no|number|reg|summary|invoice|in\b|payer|code|rate|#|:?\s*[A-Z]{2}\d))" + _PAREN + _CCY,
             re.I,
         ),
     ),
@@ -77,17 +84,26 @@ AMOUNT_LABELS = [
         "total",
         0,
         re.compile(
-            r"^(?:grand\s+total|invoice\s+total|total\s+(?:amount\s+)?(?:due|payable)|"
-            r"total\s+(?:incl\w*\.?|including)(?:\s+(?:tax|vat|gst))?|gross\s+(?:total|amount|worth))" + _CCY,
+            r"^(?:grand\s+total|invoice\s+total|final\s+total|round(?:ed|ing)\s+total|"
+            r"(?:net+\s*)?total\s*(?:amount\s+|amt\s+)?(?:due|payable|rounded|after\s+(?:rounding|adj\w*))|"
+            r"total\s*\(?\s*(?:gst|tax|vat|sst)\s+incl\w*\.?\s*\)?|"
+            r"net\s*t\s+total|total"
+            + _SALES
+            + r"\s*\(?\s*inc\S*(?:\s+of)?(?:\s*(?:tax|vat|gst|sst))?(?:\s*@?\s*\d+\s*%)?\s*\)?|gross\s+(?:total|amount|worth))"
+            + _CCY,
             re.I,
         ),
     ),
     (
         "total",
         1,
-        re.compile(r"^total(?:\s+amount)?(?!\s*(?:net|tax|vat|items|qty|quantity|pages|discount|before|excl))" + _CCY, re.I),
+        re.compile(
+            r"^total(?:\s+(?:amount|amt|sales))?(?!\s*\(?(?:net|tax|vat|gst|sst|saving|items?|suppl|paid|rounding|qty|quantity|pages|discount|before|excl))"
+            + _CCY,
+            re.I,
+        ),
     ),
-    ("total", 2, re.compile(r"^(?:amount|balance)\s+(?:due|payable)" + _CCY, re.I)),
+    ("total", 2, re.compile(r"^(?:(?:amount|balance)\s+(?:due|payable)|total\s+paid)" + _CCY, re.I)),
 ]
 
 
@@ -96,11 +112,12 @@ def amount_label(text: str, exclude: str = "") -> tuple[str, int, re.Match] | No
     for name, priority, pattern in AMOUNT_LABELS:
         if name != exclude and (m := pattern.match(text)):
             rest = text[m.end() :].strip(" :.*")
-            if not rest or not re.match(r"[a-z]", rest, re.I) or parse_amount(rest) is not None:
+            if not rest or not re.match(r"\W*[a-z]", rest, re.I) or parse_amount(rest) is not None:
                 return name, priority, m
     return None
 
 
+RECEIPT = re.compile(r"\b(?:receipt|invoice|cashier|total|change)\b", re.I)
 PAGE_OF = re.compile(r"\bpage\s*:?\s*(\d+)\s*(?:of|/)\s*(\d+)\b", re.I)
 
 COLUMN_ROLES: list[tuple[str, re.Pattern]] = [
@@ -125,9 +142,10 @@ COLUMN_ROLES: list[tuple[str, re.Pattern]] = [
     ]
 ]
 NOT_A_NAME = re.compile(
-    r"^(?:(?:tax\s+|commercial\s+|sales\s+|pro\s?forma\s+)?(?:invoice|receipt|bill|statement)|original|copy|duplicate|"
+    r"^\W*(?:(?:co|company|business)\W+(?:no|reg)\b.*|(?:tax\s+|commercial\s+|sales\s+|pro\s?forma\s+)?(?:invoice|receipt|bill|statement)|original|copy|duplicate|"
     r"page\b.*|date\b.*|tel\b.*|phone\b.*|email\b.*|www\..*|http.*|vat\b.*|tax\b.*|gst.*|paid|unpaid|logo|"
-    r"thank you.*|cash receipt|welcome.*|(?:invoice|due|order|delivery)\s+(?:date|no|number)\b.*)\W*$",
+    r"(?:co|company|business|gst|sst|roc)?\W*(?:reg|id)\b.*|(?:simplified\s+)?tax\s+invoice|gst\b.*|cash(?:\s+(?:sales?|"
+    r"bill))?|thank you.*|cash receipt|welcome.*|(?:invoice|due|order|delivery)\s+(?:date|no|number)\b.*)\W*$",
     re.I,
 )
 # When OCR loses a faint name, the address is the next line. It must not be taken for the name.
@@ -136,8 +154,13 @@ STREET = re.compile(
     r"square|place|highway|parkway)\.?(?:\s*,.*)?$",
     re.I,
 )
+ADDRESS = re.compile(
+    r"^\W*(?:no|lot|unit|suite|level|block|blk|jalan|jln|p\.?o\.?\s*box)\b[\s.,:]*(?:\w*\d|\w+\s)|\b(?:jalan|jln)\b", re.I
+)
+LEGAL_FORM = re.compile(r"\b(?:sdn\W{0,3}bhd|berhad|s/b|ltd|limited|llc|gmbh|plc|inc|pvt|llp)\b", re.I)
 COMPANY = re.compile(
     r"\b(?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co|company|group|pvt|llp|sarl|s\.?a|bv|ag|"
+    r"sdn\.?\s*bhd|berhad|bhd|s/b|restaurant|restoran|cafe|pharmacy|hardware|mart|supermarket|bakery|kedai|syarikat|perniagaan|"
     r"supplies|solutions|services|traders|trading|enterprises?|industries|store|shop|and sons)\b\.?",
     re.I,
 )
@@ -226,8 +249,13 @@ def _parse_number(text: str) -> str | None:
     return value
 
 
+def _parse_bare_number(text: str) -> str | None:
+    """ "No. 135, Market Street" is an address."""
+    return None if re.search(r"\d[\s,]+[A-Za-z]{3,}", text) else _parse_number(text)
+
+
 def find_number(page: Page) -> Value | None:
-    hits = _lookup(page, NUMBER_LABEL, _parse_number) or _lookup(page, BARE_NUMBER_LABEL, _parse_number, base=0.78)
+    hits = _lookup(page, NUMBER_LABEL, _parse_number) or _lookup(page, BARE_NUMBER_LABEL, _parse_bare_number, base=0.78)
     if not hits:
         return None
     value, conf, words, raw = max(hits, key=lambda h: h[1])
@@ -253,12 +281,23 @@ def _find_date(pages: list[Page], day_first: bool | None, invoice: Invoice) -> N
         if invoice.date_options:
             return
     # No label: accept a date only if it is the only one on the first page.
-    dates = {}
+    dates, timed, unclear = {}, {}, {}
     for line in pages[0].lines:
+        if OTHER_DATE.search(line.text) or CARD.search(line.text):
+            continue
         for cell in line.cells:
-            date, _, raw = parse_date(cell.text, day_first)
-            if date and not OTHER_DATE.search(line.text):
+            date, options, raw = parse_date(cell.text, day_first)
+            if date:
                 dates[date] = (cell, raw)
+                if CLOCK.search(line.text):
+                    timed[date] = (cell, raw)
+            elif options:
+                unclear[tuple(options)] = raw
+    if len(timed) == 1:
+        dates = timed  # a till prints the time next to the date of the sale
+    if not dates and len(unclear) == 1:
+        options, invoice.date_raw = next(iter(unclear.items()))
+        invoice.date_options = list(options)
     if len(dates) == 1:
         date, (cell, raw) = next(iter(dates.items()))
         invoice.fields["invoice_date"] = Value(
@@ -297,28 +336,65 @@ def _find_party(pages: list[Page], label: re.Pattern, base: float) -> Value | No
     return None
 
 
+# "(1070687-M)" after a name is its registration number.
+_REGISTRATION = re.compile(r"\s*[(\[{]?\s*(?:(?:co|reg|no)\b[\s.:]*)*\d{4,}\s*-?\s*[A-Z]?\s*[)\]}]?\s*(?:\(\w{0,4}\))?\W*$", re.I)
+# "SDN BHD" is on every Malaysian receipt, and OCR often takes the D for an O.
+_SDN_BHD = re.compile(r"\bS[DO0]N(\W{1,3})BH[DO0]\b")
+_FORM = re.compile(r"^\W*(?:co|inc|ltd|llc|sdn|bhd|berhad|gmbh|pvt|limited|corporation|corp|enterprise|trading|&)(?:\W|$)", re.I)
+
+
+def _name_cells(line: Line) -> list[Cell]:
+    """Wide letter spacing splits "BOOK   CO.   (M) SDN BHD" into cells. A company form ends a name, it can't start one."""
+    cells = [line.cells[0]]
+    for n, cell in enumerate(line.cells[1:], start=1):
+        previous = cells[-1]
+        form = _FORM.match(cell.text) or any(LEGAL_FORM.search(c.text) for c in line.cells[n:])
+        near = cell.x0 - previous.x1 < (previous.y1 - previous.y0) * (4 if form else 1.6)
+        if near and _clean_name(previous.text) and not NUMBER_LABEL.search(cell.text):
+            cells[-1] = Cell(previous.words + cell.words)
+        else:
+            cells.append(cell)
+    return cells
+
+
 def _letterhead(page: Page) -> Value | None:
     """The supplier is often only named at the top of the page, usually in the largest type."""
-    limit = max((line.y1 for line in page.lines), default=0) * 0.3
-    best: tuple[float, Cell, str, float] | None = None
+    if not page.lines:
+        return None
+    top, bottom = page.lines[0].y0, max(line.y1 for line in page.lines)
+    limit = top + (bottom - top) * 0.3  # photos often have an empty margin above the receipt
+    sizes = sorted(w.y1 - w.y0 for w in page.layout.words)
+    largest = 2.5 * sizes[len(sizes) // 2]  # scribbles and pieces of a logo are read as huge letters
+    best: tuple[float, list[Word], str, float] | None = None
+    above: Cell | None = None
     for order, line in enumerate(page.lines[:12]):
         if line.y0 > limit:
             break
         if any(CUSTOMER_LABEL.match(c.text) or WEAK_CUSTOMER_LABEL.match(c.text) for c in line.cells):
             break
-        for cell in line.cells:
-            name = _clean_name(cell.text)
-            if not name or NUMBER_LABEL.search(name) or ":" in name or sum(c.isdigit() for c in name) > 3:
+        if re.match(r"\W*(?:customer|client|bill(?:ed)?\s+to)", line.text, re.I):
+            break  # the colon was lost
+        cells = _name_cells(line)
+        for cell in cells:
+            words = cell.words
+            text = _SDN_BHD.sub(r"SDN\1BHD", _REGISTRATION.sub("", cell.text))
+            if above and len(cells) == 1 and _FORM.match(text):  # the name was too long for one line
+                words, text = above.words + words, f"{above.text} {text}"
+            name = _clean_name(text)
+            if not name or ADDRESS.search(name) or NUMBER_LABEL.search(name) or ":" in name or sum(c.isdigit() for c in name) > 3:
                 continue
-            height = sorted(w.y1 - w.y0 for w in cell.words)[len(cell.words) // 2]
+            height = min(largest, sorted(w.y1 - w.y0 for w in cell.words)[len(cell.words) // 2])
             company = bool(COMPANY.search(name))
-            score = height * (1.4 if company else 1.0) * (1.0 - 0.04 * order)
+            form = 2.6 if order < 4 and LEGAL_FORM.search(name) else 1.4 if company else 1.0
+            speck = 1.0 if re.search(r"[A-Za-z]{4}|[A-Z]{3}", name) else 0.3
+            score = height * form * speck * (1.0 - 0.04 * order)
             if best is None or score > best[0]:
-                best = (score, cell, name, 0.85 if company else 0.72)
+                best = (score, words, name, 0.85 if company else 0.72)
+        above = cells[0] if len(cells) == 1 and _clean_name(cells[0].text) and not ADDRESS.search(cells[0].text) else None
     if not best:
         return None
-    _, cell, name, conf = best
-    return Value(name, _trust(conf, cell.words), "rule", page.number, cell.text, page.layout.bbox(cell.words))
+    _, words, name, conf = best
+    return Value(name, _trust(conf, words), "rule", page.number, " ".join(w.text for w in words), page.layout.bbox(words))
 
 
 # ---------------------------------------------------------------- line items
@@ -488,10 +564,12 @@ def _amount_candidates(pages: list[Page], comma: bool) -> dict[str, list[tuple[D
         found.setdefault(name, []).append((amount, value.confidence, priority, value))
 
     for page in pages:
-        for line in page.lines:
+        for i, line in enumerate(page.lines):
             if _header_columns(line):
                 continue
             for j, cell in enumerate(line.cells):
+                if j + 1 < len(line.cells) and _QUALIFIER.match(line.cells[j + 1].text):
+                    cell = Cell(cell.words + line.cells[j + 1].words)  # "Total   (Inclusive of GST):"
                 hit = amount_label(cell.text)
                 if not hit:
                     continue
@@ -511,8 +589,36 @@ def _amount_candidates(pages: list[Page], comma: bool) -> dict[str, list[tuple[D
                 if len(numbers) == 1 or (numbers and name != "total"):
                     amount, c = numbers[-1]
                     add(name, amount, 0.93, priority, page, c.words, f"{cell.text} {c.text}")
+                elif (
+                    not numbers
+                    and name == "total"
+                    and j == len(line.cells) - 1
+                    and (below := _amount_below(page, i, cell, comma))
+                ):
+                    amount, c = below
+                    add(name, amount, 0.8, priority, page, c.words, f"{cell.text} {c.text}")
         _totals_table(page, comma, add)
+    # "Net total" is before tax on an invoice, but what is paid on a receipt that also has a subtotal.
+    nets = [c for c in found.get("subtotal", []) if re.match(r"net\s*total", c[3].raw, re.I)]
+    if nets and "total" not in found and len(nets) < len(found["subtotal"]):
+        found["total"] = nets
+        found["subtotal"] = [c for c in found["subtotal"] if c not in nets]
     return found
+
+
+_QUALIFIER = re.compile(r"^\(?(?:inc|exc)[a-z]*\W*(?:of\s+)?(?:gst|tax|vat|sst)\b", re.I)
+
+
+def _amount_below(page: Page, index: int, label: Cell, comma: bool) -> tuple[Decimal, Cell] | None:
+    """Tills in large type print "TOTAL" on one line and the amount alone on the next."""
+    if index + 1 >= len(page.lines):
+        return None
+    line = page.lines[index + 1]
+    text = " ".join(c.text for c in line.cells)
+    amount = parse_amount(text, comma)
+    if amount is None or not re.search(r"\d[.,]\s?\d\d$", text) or line.y0 - label.y1 > 1.5 * (label.y1 - label.y0):
+        return None
+    return amount, Cell([w for c in line.cells for w in c.words])
 
 
 _TABLE_LABELS = [
@@ -651,5 +757,8 @@ def extract_invoice(pages: list[Page], day_first: bool | None = None) -> Invoice
 
 
 def extract_document(pages: list[Page]) -> list[Invoice]:
-    groups = split_invoices(pages)
-    return [invoice for g in groups if not (invoice := extract_invoice(g)).is_empty()]
+    invoices = [extract_invoice(g) for g in split_invoices(pages)]
+    found = [i for i in invoices if not i.is_empty()]
+    if not found and len(invoices) == 1 and "invoice_date" in invoices[0].fields and RECEIPT.search(pages[0].text):
+        return invoices  # a faint receipt: keep what could be read, the rest is flagged as missing
+    return found

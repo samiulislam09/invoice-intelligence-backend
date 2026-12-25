@@ -14,11 +14,12 @@ CODES = (
 _CODE = re.compile(r"\b(" + "|".join(CODES) + r")\b")
 _PREFIXED_DOLLAR = {"US$": "USD", "CA$": "CAD", "C$": "CAD", "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "S$": "SGD", "HK$": "HKD"}
 _PREFIXED = re.compile(r"(?<![A-Z])(US|CA|C|AU|A|NZ|S|HK)\$")
+_RINGGIT = re.compile(r"\bRM(?=\s?\d)|\(RM\)|\bRM\b(?=.*\bSDN\b)|\bSDN\.?\s*BHD\b", re.S)
 _SYMBOL = re.compile("[" + "".join(re.escape(s) for s in SYMBOLS) + "]")
 
 _CODES = "|".join(CODES)
 _MONEY = re.compile(
-    rf"^(?P<open>\()?\s*(?P<sign>[-−–])?\s*(?:(?:{_CODES}|Rs\.?|Tk\.?)\s?|(?:US|CA|C|AU|A|NZ|S|HK)(?=\$))?[€£₹৳₩₺¥$]?\s*(?P<sign2>[-−–])?\s*"
+    rf"^(?P<open>\()?\s*(?P<sign>[-−–])?\s*(?:(?:{_CODES}|Rs\.?|Tk\.?|RM)\s?|(?:US|CA|C|AU|A|NZ|S|HK)(?=\$))?[€£₹৳₩₺¥$]?\s*(?P<sign2>[-−–])?\s*"
     rf"(?P<num>\d[\d.,' \u00a0\u202f]*)\s*(?:[€£₹৳₩₺¥$]|{_CODES})?\s*(?P<close>\))?\s*(?P<cr>CR|-)?$"
 )
 
@@ -108,13 +109,22 @@ def parse_date(text: str, day_first: bool | None = None) -> tuple[dt.date | None
     return None, [], ""
 
 
+# Places and company forms of countries that write the day first. "Ltd" and "Inc" prove nothing.
+_DAY_FIRST_COUNTRY = re.compile(
+    r"\b(?:sdn\.?\s*bhd|s/b|berhad|jalan|jln|malaysia|kuala\s+lumpur|selangor|johor|penang|singapore|united\s+kingdom|england|"
+    r"bangladesh|dhaka|india|pakistan|australia|new\s+zealand|ireland|deutschland|germany|france|italia|italy|spain)\b",
+    re.I,
+)
+
+
 def infer_day_first(texts: Iterable[str]) -> bool | None:
-    """Day/month order proven by other dates in the document, or by US-style addresses."""
-    day_first = month_first = us_addresses = 0
+    """Day/month order proven by other dates in the document, or by the country in the addresses."""
+    day_first = month_first = us_addresses = countries = 0
     for text in texts:
         for a, _, b, _ in _DMY.findall(text):
-            day_first += int(a) > 12 >= int(b)
-            month_first += int(b) > 12 >= int(a)
+            day_first += 31 >= int(a) > 12 >= int(b) > 0
+            month_first += 31 >= int(b) > 12 >= int(a) > 0
+        countries += len(_DAY_FIRST_COUNTRY.findall(text))
         us_addresses += len(re.findall(r",\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b", text))
     if day_first and not month_first:
         return True
@@ -122,6 +132,8 @@ def infer_day_first(texts: Iterable[str]) -> bool | None:
         return False
     if not day_first and not month_first and us_addresses:
         return False
+    if not day_first and not month_first and countries:
+        return True
     return None
 
 
@@ -131,6 +143,8 @@ def find_currency(text: str) -> tuple[str, float, str] | None:
     if codes:
         best = max(set(codes), key=codes.count)
         return best, (0.97 if len(set(codes)) == 1 else 0.6), best
+    if m := _RINGGIT.search(text):
+        return "MYR", 0.95, m[0]
     if m := _PREFIXED.search(text):
         return _PREFIXED_DOLLAR[m[0]], 0.95, m[0]
     symbols = _SYMBOL.findall(text)

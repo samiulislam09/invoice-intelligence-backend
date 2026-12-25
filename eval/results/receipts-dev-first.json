@@ -1,0 +1,1435 @@
+{
+ "name": "receipts-dev-first",
+ "documents": 100,
+ "workers": 6,
+ "gemini": false,
+ "machine": "Darwin x86_64, 16 threads",
+ "dataset_sha256": "ab8c1bd6ca3605de",
+ "upload_seconds": 0.65,
+ "seconds_until_everything_done": 31.3,
+ "unexpected_failures": 0,
+ "unreadable_files": 0,
+ "unreadable_files_refused": 0,
+ "planted_mistakes": {
+  "expected": 0,
+  "found": 0
+ },
+ "correct_invoices": 2,
+ "correct_invoices_flagged": 2,
+ "groups": {
+  "Receipts from shops": {
+   "documents": 100,
+   "read": 100,
+   "perfect": 2,
+   "invoices": 100,
+   "pages": 100,
+   "field_accuracy": 0.3562,
+   "missing_rate": 0.4212,
+   "wrong_rate": 0.2226,
+   "wrong_values_flagged": 65,
+   "wrong_values_not_flagged": 0,
+   "missing_values_not_flagged": 0,
+   "fields": {
+    "invoice_date": {
+     "accuracy": 0.46,
+     "correct": 46,
+     "missing": 53,
+     "wrong": 1,
+     "of": 100
+    },
+    "supplier_name": {
+     "accuracy": 0.21,
+     "correct": 21,
+     "missing": 22,
+     "wrong": 57,
+     "of": 100
+    },
+    "total": {
+     "accuracy": 0.4022,
+     "correct": 37,
+     "missing": 48,
+     "wrong": 7,
+     "of": 92
+    }
+   },
+   "seconds_median": 13.82,
+   "seconds_max": 28.68
+  }
+ },
+ "all": {
+  "documents": 100,
+  "read": 100,
+  "perfect": 2,
+  "invoices": 100,
+  "pages": 100,
+  "field_accuracy": 0.3562,
+  "missing_rate": 0.4212,
+  "wrong_rate": 0.2226,
+  "wrong_values_flagged": 65,
+  "wrong_values_not_flagged": 0,
+  "missing_values_not_flagged": 0,
+  "fields": {
+   "invoice_date": {
+    "accuracy": 0.46,
+    "correct": 46,
+    "missing": 53,
+    "wrong": 1,
+    "of": 100
+   },
+   "supplier_name": {
+    "accuracy": 0.21,
+    "correct": 21,
+    "missing": 22,
+    "wrong": 57,
+    "of": 100
+   },
+   "total": {
+    "accuracy": 0.4022,
+    "correct": 37,
+    "missing": 48,
+    "wrong": 7,
+    "of": 92
+   }
+  },
+  "seconds_median": 13.82,
+  "seconds_max": 28.68
+ },
+ "misses": [
+  {
+   "file": "X51006414702.jpg",
+   "field": "supplier_name",
+   "expected": "TRIPLE SIX POINT ENTERPRISE 666",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005719855.jpg",
+   "field": "supplier_name",
+   "expected": "CPI ROCKU SDN. BHD.",
+   "got": "ROCKU",
+   "flagged": true
+  },
+  {
+   "file": "X51005568895.jpg",
+   "field": "supplier_name",
+   "expected": "VIVOPAC MARKETING SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568895.jpg",
+   "field": "total",
+   "expected": "52.45",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005663310.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-09",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005663310.jpg",
+   "field": "supplier_name",
+   "expected": "LIM SENG THO HARDWARE TRADING",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005663310.jpg",
+   "field": "total",
+   "expected": "8.40",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005676534.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005676534.jpg",
+   "field": "total",
+   "expected": "72.08",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619509.jpg",
+   "field": "invoice_date",
+   "expected": "2016-12-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724624.jpg",
+   "field": "supplier_name",
+   "expected": "KEDAI PAPAN YEW CHUAN",
+   "got": "\u2018Bill To",
+   "flagged": true
+  },
+  {
+   "file": "X51005724624.jpg",
+   "field": "total",
+   "expected": "135.68",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619346.jpg",
+   "field": "invoice_date",
+   "expected": "2016-04-18",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619346.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008099090.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008099090.jpg",
+   "field": "total",
+   "expected": "4.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339105.jpg",
+   "field": "invoice_date",
+   "expected": "2017-04-05",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339105.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51006619779.jpg",
+   "field": "false flag",
+   "got": [
+    "Total was not found.",
+    "Customer was not found.",
+    "Currency was not found."
+   ]
+  },
+  {
+   "file": "X51005719898.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D. I. Y. (KUCHAI) SDN BHD",
+   "got": "(CO Reg",
+   "flagged": true
+  },
+  {
+   "file": "X51005719898.jpg",
+   "field": "total",
+   "expected": "11.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557209.jpg",
+   "field": "invoice_date",
+   "expected": "2017-10-06",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557209.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "oo",
+   "flagged": true
+  },
+  {
+   "file": "X51005337877.jpg",
+   "field": "supplier_name",
+   "expected": "UROKO JAPANESE CUISINE SDN BHD",
+   "got": "PR he ho vd",
+   "flagged": true
+  },
+  {
+   "file": "X51006557169.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "HAKASSAR FRESH MARKET SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006828201.jpg",
+   "field": "supplier_name",
+   "expected": "THE COFFEE BEAN & TEA LEAF (M) SDN. BHD.",
+   "got": "THE COFFEE BEAN",
+   "flagged": true
+  },
+  {
+   "file": "X51005442322.jpg",
+   "field": "invoice_date",
+   "expected": "2019-03-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005442322.jpg",
+   "field": "supplier_name",
+   "expected": "GRAND COMPANIONS SDN BHD",
+   "got": "RESTAURANT",
+   "flagged": true
+  },
+  {
+   "file": "X51006334139.jpg",
+   "field": "invoice_date",
+   "expected": "2017-01-05",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006334139.jpg",
+   "field": "supplier_name",
+   "expected": "FIVE STAR CASH & CARRY",
+   "got": "STAR CASH & CARRY",
+   "flagged": true
+  },
+  {
+   "file": "X51006334139.jpg",
+   "field": "total",
+   "expected": "90.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008030561.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-09",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008030561.jpg",
+   "field": "total",
+   "expected": "17.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008092.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-06",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008092.jpg",
+   "field": "supplier_name",
+   "expected": "POPULAR BOOK CO. (M) SDN BHD",
+   "got": "CO.",
+   "flagged": true
+  },
+  {
+   "file": "X51006328967.jpg",
+   "field": "total",
+   "expected": "62.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724628.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-10",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724628.jpg",
+   "field": "total",
+   "expected": "84.80",
+   "got": "4.80",
+   "flagged": true
+  },
+  {
+   "file": "X51006008105.jpg",
+   "field": "supplier_name",
+   "expected": "AEON CO. (M) BHD",
+   "got": "SRD FLR, AEON TAMAN MALURI SC",
+   "flagged": true
+  },
+  {
+   "file": "X51006008105.jpg",
+   "field": "total",
+   "expected": "65.10",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005719823.jpg",
+   "field": "supplier_name",
+   "expected": "AA PHARMACY",
+   "got": "BUKIT\u2019 SRI RINTANS",
+   "flagged": true
+  },
+  {
+   "file": "X51006414632.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006414632.jpg",
+   "field": "total",
+   "expected": "10.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619564.jpg",
+   "field": "invoice_date",
+   "expected": "2016-12-06",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619564.jpg",
+   "field": "supplier_name",
+   "expected": "99 SPEED MART S/B",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619564.jpg",
+   "field": "total",
+   "expected": "85.45",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005764154.jpg",
+   "field": "supplier_name",
+   "expected": "PANA JAYA ENTERPRISE",
+   "got": "Dy ob",
+   "flagged": true
+  },
+  {
+   "file": "X51005764154.jpg",
+   "field": "total",
+   "expected": "205.5",
+   "got": "193.00",
+   "flagged": true
+  },
+  {
+   "file": "X51005724625.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-12",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724625.jpg",
+   "field": "supplier_name",
+   "expected": "KEDAI PAPAN YEW CHUAN",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724625.jpg",
+   "field": "total",
+   "expected": "283.55",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006913067.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006857137.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-14",
+   "got": "2017-03-14",
+   "flagged": true
+  },
+  {
+   "file": "X51006857137.jpg",
+   "field": "supplier_name",
+   "expected": "99 SPEED MART S/B",
+   "got": "BERKELEY",
+   "flagged": true
+  },
+  {
+   "file": "X51006857137.jpg",
+   "field": "total",
+   "expected": "3.30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008082.jpg",
+   "field": "supplier_name",
+   "expected": "PRINT EXPERT SDN BHD",
+   "got": "EXPERT SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51006008082.jpg",
+   "field": "total",
+   "expected": "204.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006327960.jpg",
+   "field": "invoice_date",
+   "expected": "2017-02-07",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006327960.jpg",
+   "field": "supplier_name",
+   "expected": "KING'S CONFECTIONERY S/B",
+   "got": "LOT NO. 623, GIANT KELANA",
+   "flagged": true
+  },
+  {
+   "file": "X51006327960.jpg",
+   "field": "total",
+   "expected": "9.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006714066.jpg",
+   "field": "supplier_name",
+   "expected": "ANN GIAP TRADING SDN BHD",
+   "got": "WET",
+   "flagged": true
+  },
+  {
+   "file": "X51006714066.jpg",
+   "field": "total",
+   "expected": "47.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568855.jpg",
+   "field": "invoice_date",
+   "expected": "2017-12-23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568855.jpg",
+   "field": "supplier_name",
+   "expected": "POPULAR BOOK CO. (M) SDN BHD",
+   "got": "CO.",
+   "flagged": true
+  },
+  {
+   "file": "X51005568855.jpg",
+   "field": "total",
+   "expected": "140.65",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007103610.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-14",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007103610.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556728.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-07",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556728.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "ADJUSTMENT NOTE",
+   "flagged": true
+  },
+  {
+   "file": "X51006556728.jpg",
+   "field": "total",
+   "expected": "60.26",
+   "got": "39.40",
+   "flagged": true
+  },
+  {
+   "file": "X51006414593.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": "fi",
+   "flagged": true
+  },
+  {
+   "file": "X51007846288.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005442375.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006856982.jpg",
+   "field": "false flag",
+   "got": [
+    "Invoice number was not found.",
+    "Customer was not found.",
+    "Invoice date was read with low confidence. Please check it.",
+    "Supplier was read with low confidence. Please check it.",
+    "Only \"$\" is printed, so USD is assumed."
+   ]
+  },
+  {
+   "file": "X51005582745.jpg",
+   "field": "invoice_date",
+   "expected": "2016-12-04",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005582745.jpg",
+   "field": "supplier_name",
+   "expected": "MODERN DEPOT SDN BHD",
+   "got": "REPOT",
+   "flagged": true
+  },
+  {
+   "file": "X51007846282.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007846282.jpg",
+   "field": "supplier_name",
+   "expected": "MOONLIGHT CAKE HOUSE SDN BHD",
+   "got": "Ado ao",
+   "flagged": true
+  },
+  {
+   "file": "X51006619328.jpg",
+   "field": "supplier_name",
+   "expected": "YIN MA (M) SDN.BHD.",
+   "got": "NO.2, JALAN UDANG SIAR 2",
+   "flagged": true
+  },
+  {
+   "file": "X51006619328.jpg",
+   "field": "total",
+   "expected": "5.40",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006328345.jpg",
+   "field": "invoice_date",
+   "expected": "2017-02-23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006328345.jpg",
+   "field": "supplier_name",
+   "expected": "KING'S CONFECTIONERY S/B",
+   "got": "KING?S",
+   "flagged": true
+  },
+  {
+   "file": "X51006328345.jpg",
+   "field": "total",
+   "expected": "7.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005433518.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006389894.jpg",
+   "field": "supplier_name",
+   "expected": "KING'S CONFECTIONERY S/B",
+   "got": "Jinjang Utara",
+   "flagged": true
+  },
+  {
+   "file": "X51006389894.jpg",
+   "field": "total",
+   "expected": "70.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006414512.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006414512.jpg",
+   "field": "supplier_name",
+   "expected": "BHPETROL PERMAS JAYA 2",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006414512.jpg",
+   "field": "total",
+   "expected": "50.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619567.jpg",
+   "field": "invoice_date",
+   "expected": "2016-02-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619567.jpg",
+   "field": "supplier_name",
+   "expected": "KEDAI UBAT & RUNCIT HONG NING SDN. BHD.",
+   "got": "KEDAI UBAT & RUNCIT HONG",
+   "flagged": true
+  },
+  {
+   "file": "X51006619567.jpg",
+   "field": "total",
+   "expected": "676.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007433809.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-08",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006620182.jpg",
+   "field": "invoice_date",
+   "expected": "2016-05-08",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006620182.jpg",
+   "field": "supplier_name",
+   "expected": "PACIFIC ASIAN FOOD DELIGHTS S/B",
+   "got": "Company No",
+   "flagged": true
+  },
+  {
+   "file": "X51006620182.jpg",
+   "field": "total",
+   "expected": "78.50",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X00016469670.jpg",
+   "field": "supplier_name",
+   "expected": "OJC MARKETING SDN BHD",
+   "got": "tan chay yee",
+   "flagged": true
+  },
+  {
+   "file": "X51006557115.jpg",
+   "field": "invoice_date",
+   "expected": "2017-10-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557115.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "(KL",
+   "flagged": true
+  },
+  {
+   "file": "X51007231276.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": "ij",
+   "flagged": true
+  },
+  {
+   "file": "X51006619842.jpg",
+   "field": "invoice_date",
+   "expected": "2016-06-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619842.jpg",
+   "field": "supplier_name",
+   "expected": "YIN MA (M) SDN.BHD.",
+   "got": "NO.2,, JALAN UDANG SIAR 2",
+   "flagged": true
+  },
+  {
+   "file": "X51006619842.jpg",
+   "field": "total",
+   "expected": "32.70",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806695.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-28",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806695.jpg",
+   "field": "supplier_name",
+   "expected": "SAYANG YOU STATION SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005806695.jpg",
+   "field": "total",
+   "expected": "4.10",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557187.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "ADJUSTMENT NOTE",
+   "flagged": true
+  },
+  {
+   "file": "X51005757308.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757308.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757308.jpg",
+   "field": "total",
+   "expected": "21.50",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005288570.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005288570.jpg",
+   "field": "supplier_name",
+   "expected": "SECURE PARKING CORPORATION S/B",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005288570.jpg",
+   "field": "total",
+   "expected": "1.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005763999.jpg",
+   "field": "supplier_name",
+   "expected": "SEGI CASH & CARRY SDN. BHD.",
+   "got": "\u201cWis",
+   "flagged": true
+  },
+  {
+   "file": "X51005763999.jpg",
+   "field": "total",
+   "expected": "674.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339638.jpg",
+   "field": "supplier_name",
+   "expected": "AIK HUAT HARDWARE ENTERPRISE (SETIA ALAM) SDN BHD",
+   "got": "hed",
+   "flagged": true
+  },
+  {
+   "file": "X51007339638.jpg",
+   "field": "total",
+   "expected": "28.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757220.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-05",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757220.jpg",
+   "field": "supplier_name",
+   "expected": "AEON CO. (M) BHD",
+   "got": "SRD FLR, AEGN. TAMAN, MALURT SC",
+   "flagged": true
+  },
+  {
+   "file": "X51005757220.jpg",
+   "field": "total",
+   "expected": "81.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007231346.jpg",
+   "field": "invoice_date",
+   "expected": "2018-05-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007231346.jpg",
+   "field": "supplier_name",
+   "expected": "DE JELITA STESEN MINYAK",
+   "got": "Ss",
+   "flagged": true
+  },
+  {
+   "file": "X51006387931.jpg",
+   "field": "supplier_name",
+   "expected": "AMANO MALAYSIA SDN BHD",
+   "got": "TEMASYA INDUSTRIAL",
+   "flagged": true
+  },
+  {
+   "file": "X51006619790.jpg",
+   "field": "supplier_name",
+   "expected": "YIN MA (M) SDN.BHD.",
+   "got": "YIN WA (M)",
+   "flagged": true
+  },
+  {
+   "file": "X51006619790.jpg",
+   "field": "total",
+   "expected": "14.50",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339159.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51005746206.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-21",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005746206.jpg",
+   "field": "supplier_name",
+   "expected": "PANA JAYA ENTERPRISE",
+   "got": "PANA JAYA ENTERPAISE",
+   "flagged": true
+  },
+  {
+   "file": "X51005746206.jpg",
+   "field": "total",
+   "expected": "105.00",
+   "got": "99.06",
+   "flagged": true
+  },
+  {
+   "file": "X51005757292.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-18",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757292.jpg",
+   "field": "supplier_name",
+   "expected": "MR. D.I.Y. (M) SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757292.jpg",
+   "field": "total",
+   "expected": "6.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005705729.jpg",
+   "field": "total",
+   "expected": "94.60",
+   "got": "89.26",
+   "flagged": true
+  },
+  {
+   "file": "X51006350737.jpg",
+   "field": "total",
+   "expected": "14.65",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006414427.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": "Aouo/2",
+   "flagged": true
+  },
+  {
+   "file": "X51009447842.jpg",
+   "field": "supplier_name",
+   "expected": "PASARAYA BORONG PINTAR SDN BHD",
+   "got": "PASARAYA BORONG PINTAR",
+   "flagged": true
+  },
+  {
+   "file": "X51005677327.jpg",
+   "field": "invoice_date",
+   "expected": "2018-02-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005677327.jpg",
+   "field": "total",
+   "expected": "36.04",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005365187.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005365187.jpg",
+   "field": "total",
+   "expected": "31.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757282.jpg",
+   "field": "invoice_date",
+   "expected": "2017-09-12",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005757282.jpg",
+   "field": "supplier_name",
+   "expected": "TSH POWER HARDWARE TRADING",
+   "got": "tebe",
+   "flagged": true
+  },
+  {
+   "file": "X51005757282.jpg",
+   "field": "total",
+   "expected": "24.50",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005710963.jpg",
+   "field": "supplier_name",
+   "expected": "TS TOOLS HARDWARE & MACHINERY SDN BHD",
+   "got": "T Sim Sap",
+   "flagged": true
+  },
+  {
+   "file": "X51006556723.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-03",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556723.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "ADJUSTMENT NOTE",
+   "flagged": true
+  },
+  {
+   "file": "X51006332641.jpg",
+   "field": "invoice_date",
+   "expected": "2017-02-11",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006332641.jpg",
+   "field": "supplier_name",
+   "expected": "YONG CEN ENTERPRISE",
+   "got": "UF",
+   "flagged": true
+  },
+  {
+   "file": "X51006332641.jpg",
+   "field": "total",
+   "expected": "19.10",
+   "got": "48.70",
+   "flagged": true
+  },
+  {
+   "file": "X51005746204.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-27",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005746204.jpg",
+   "field": "supplier_name",
+   "expected": "BEMED (SP) SDN BHD.",
+   "got": "BENMED (SP) SDN. BHD.",
+   "flagged": true
+  },
+  {
+   "file": "X51005746204.jpg",
+   "field": "total",
+   "expected": "308.70",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008099086.jpg",
+   "field": "invoice_date",
+   "expected": "2018-06-29",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51008099086.jpg",
+   "field": "total",
+   "expected": "7.20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007846290.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005715007.jpg",
+   "field": "supplier_name",
+   "expected": "KAISON FURNISHING SDN BHD",
+   "got": "KATSON FURNISHING SDN BHD",
+   "flagged": true
+  },
+  {
+   "file": "X51005715007.jpg",
+   "field": "total",
+   "expected": "18.70",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568885.jpg",
+   "field": "invoice_date",
+   "expected": "2017-07-10",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006438346.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-05",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006438346.jpg",
+   "field": "supplier_name",
+   "expected": "HIGH FIVE ENTERPRISE",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006438346.jpg",
+   "field": "total",
+   "expected": "95.48",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007231341.jpg",
+   "field": "supplier_name",
+   "expected": "UNIHAKKA INTERNATIONAL SDN BHD",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005301666.jpg",
+   "field": "total",
+   "expected": "278.80",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556829.jpg",
+   "field": "invoice_date",
+   "expected": "2017-09-24",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006556829.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "(KI",
+   "flagged": true
+  },
+  {
+   "file": "X51005705759.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-01",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005705759.jpg",
+   "field": "supplier_name",
+   "expected": "MYDIN MART SRI MUDA",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005705759.jpg",
+   "field": "total",
+   "expected": "109.90",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724626.jpg",
+   "field": "invoice_date",
+   "expected": "2018-04-02",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005724626.jpg",
+   "field": "total",
+   "expected": "270.30",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339127.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51005444040.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-09",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006335818.jpg",
+   "field": "supplier_name",
+   "expected": "SEGI CASH & CARRY SDN.BHD",
+   "got": "VoOUCnER",
+   "flagged": true
+  },
+  {
+   "file": "X51006335818.jpg",
+   "field": "total",
+   "expected": "27.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005711443.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-23",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005719863.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-12",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568866.jpg",
+   "field": "invoice_date",
+   "expected": "2017-08-20",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005568866.jpg",
+   "field": "supplier_name",
+   "expected": "POPULAR BOOK CO. (M) SDN BHD",
+   "got": "CO.",
+   "flagged": true
+  },
+  {
+   "file": "X51005719889.jpg",
+   "field": "invoice_date",
+   "expected": "2018-01-04",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51005719889.jpg",
+   "field": "supplier_name",
+   "expected": "HENG KEE DELIGHTS BAK KUT TEH.",
+   "got": "NO31",
+   "flagged": true
+  },
+  {
+   "file": "X51006619784.jpg",
+   "field": "invoice_date",
+   "expected": "2016-06-07",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619784.jpg",
+   "field": "supplier_name",
+   "expected": "SECURITY & OA TRADING",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006619784.jpg",
+   "field": "total",
+   "expected": "399.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006557507.jpg",
+   "field": "supplier_name",
+   "expected": "GARDENIA BAKERIES (KL) SDN BHD",
+   "got": "(KL. SDN",
+   "flagged": true
+  },
+  {
+   "file": "X51006008081.jpg",
+   "field": "invoice_date",
+   "expected": "2018-03-19",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008081.jpg",
+   "field": "total",
+   "expected": "226.60",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51006008166.jpg",
+   "field": "supplier_name",
+   "expected": "FLORISM DE ART",
+   "got": "168, JALAN BUKIT BINTANG",
+   "flagged": true
+  },
+  {
+   "file": "X51006008166.jpg",
+   "field": "total",
+   "expected": "750.00",
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "X51007339109.jpg",
+   "field": "supplier_name",
+   "expected": "SANYU STATIONERY SHOP",
+   "got": "SANYO STATIONERY SHOP",
+   "flagged": true
+  },
+  {
+   "file": "X51007339109.jpg",
+   "field": "total",
+   "expected": "8.70",
+   "got": "8.76",
+   "flagged": true
+  }
+ ]
+}

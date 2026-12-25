@@ -1,16 +1,18 @@
 """Measure the system on labelled documents, through the real API and worker processes.
 
-  python -m eval.run synthetic | holdout | fresh | unseen | public-dev | public-test | large
+  python -m eval.run synthetic | holdout | fresh | unseen | public-dev | public-test | receipts-dev | receipts-test | large
 
 Uses its own database (docintel_eval) and data folder. Writes eval/results/<name>.json.
 """
 
 import argparse
+import datetime as dt
 import hashlib
 import io
 import json
 import multiprocessing as mp
 import platform
+import random
 import re
 import secrets
 import statistics
@@ -64,6 +66,42 @@ def load_public(split: str) -> list[tuple[str, bytes, dict]]:
         out.append((f"public-{split}-{n:02}.jpg", _image(row["image"]["bytes"]),
                     label | {"group": "Public invoices", "invoices": [invoice | {"items": items}], "expect_failure": False, "expected_codes": []}))  # fmt: skip
     return out
+
+
+def load_receipts(part: str) -> list[tuple[str, bytes, dict]]:
+    """100 of the 361 test receipts of SROIE (ICDAR 2019), as packaged by jsdnrs/ICDAR2019-SROIE.
+
+    `dev` was used to improve the rules, `test` was not looked at. Only company, date and total are labelled.
+    """
+    import pyarrow.parquet as pq
+
+    rows = {
+        hashlib.sha256(r["image"]["bytes"]).hexdigest(): r for r in pq.read_table(DATA / "sroie" / "test.parquet").to_pylist()
+    }
+    names = sorted(rows)
+    random.Random(20261229).shuffle(names)
+    out = []
+    for name in names[:100] if part == "dev" else names[100:200]:
+        truth = rows[name]["entities"]
+        invoice = dict.fromkeys(FIELDS) | {
+            "invoice_date": _day_first(truth["date"]), "supplier_name": truth["company"], "total": parse_amount(truth["total"] or "", True),
+        }  # fmt: skip
+        label = {"unlabelled": [f for f in FIELDS if invoice[f] is None] + ["items"], "group": "Receipts from shops"}
+        out.append((f"{rows[name]['key']}.jpg", rows[name]["image"]["bytes"],
+                    label | {"invoices": [invoice | {"items": []}], "expect_failure": False, "expected_codes": []}))  # fmt: skip
+    return out
+
+
+def _day_first(text: str | None) -> str | None:
+    """The receipts are from Malaysia, so 03/04/2018 is 3 April."""
+    text = re.sub(r"\s*([-/.])\s*", r"\1", (text or "").strip().upper())
+    for form in ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%d.%m.%y", "%Y-%m-%d", "%Y/%m/%d", "%Y%m%d", "%d%m%Y",
+                 "%d %b %Y", "%d %B %Y", "%d-%b-%Y", "%d-%b-%y", "%d/%b/%Y", "%d %b %y", "%b %d, %Y", "%b %d,%Y", "%d%b%Y"):  # fmt: skip
+        try:
+            return dt.datetime.strptime(text, form).date().isoformat()
+        except ValueError:
+            pass
+    return None
 
 
 def _image(data: bytes) -> bytes:
@@ -334,13 +372,26 @@ def summary(g: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("dataset", choices=["synthetic", "holdout", "fresh", "unseen", "public-dev", "public-test", "large"])
+    parser.add_argument(
+        "dataset",
+        choices=[
+            "synthetic",
+            "holdout",
+            "fresh",
+            "unseen",
+            "public-dev",
+            "public-test",
+            "receipts-dev",
+            "receipts-test",
+            "large",
+        ],
+    )
     parser.add_argument("--workers", type=int, default=settings.workers)
     parser.add_argument("--name")
     args = parser.parse_args()
     files = {"synthetic": load_synthetic, "large": load_large,
         "holdout": lambda: load_synthetic("holdout"), "fresh": lambda: load_synthetic("fresh"), "unseen": lambda: load_synthetic("unseen"), "public-dev": lambda: load_public("validation"),
-             "public-test": lambda: load_public("test")}[args.dataset]()  # fmt: skip
+             "public-test": lambda: load_public("test"), "receipts-dev": lambda: load_receipts("dev"), "receipts-test": lambda: load_receipts("test")}[args.dataset]()  # fmt: skip
     report = run(args.name or args.dataset, files, args.workers)
     print(f"{'group':34} docs  read  perfect  fields  missing  wrong(not flagged)  median s")
     for name, g in [*report["groups"].items(), ("ALL", report["all"])]:
