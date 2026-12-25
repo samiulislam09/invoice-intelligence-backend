@@ -48,4 +48,4 @@ Main instructions given by the candidate:
 
 > can you please test the internal features and find if there any mismatch. add end to end test for everything.
 
-The candidate also gave the assignment text again and asked for a check of what was missing.
+The candidate also gave the assignment text again and asked more than once for a check of what was missing.

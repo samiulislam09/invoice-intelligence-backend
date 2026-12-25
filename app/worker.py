@@ -18,7 +18,8 @@ def work(stop) -> None:
     from . import jobs
     from .pipeline import run_job
 
-    while not stop.is_set():
+    parent = mp.parent_process()
+    while not stop.is_set() and parent.is_alive():
         try:
             job = jobs.claim()
             if job is None:
@@ -35,8 +36,15 @@ def main() -> None:
     migrate()
     ctx = mp.get_context("spawn")
     stop = ctx.Event()
-    signal.signal(signal.SIGTERM, lambda *_: stop.set())
-    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    stopping = False
+
+    def on_signal(*_) -> None:
+        # Not stop.set(): it takes a lock, and a second signal would wait for the first one forever.
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
 
     def start(n: int):
         process = ctx.Process(target=work, args=(stop,), name=f"worker-{n}")
@@ -45,12 +53,13 @@ def main() -> None:
 
     workers = [start(n) for n in range(settings.workers)]
     print(f"{len(workers)} workers running", flush=True)
-    while not stop.is_set():
+    while not stopping:
         time.sleep(0.5)
         for n, process in enumerate(workers):
-            if not process.is_alive() and not stop.is_set():
+            if not process.is_alive() and not stopping:
                 print(f"worker-{n} exited with code {process.exitcode}, restarting", flush=True)
                 workers[n] = start(n)
+    stop.set()
     for process in workers:
         process.join(timeout=30)
         if process.is_alive():

@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **214 passed**, none failed or skipped, 34 s.
+25 December 2026, `python -m pytest -n 6`: **216 passed**, none failed or skipped, 26 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -249,6 +249,13 @@ API, workers and an empty database in Chrome, without Gemini.
 - `test_problems_are_flagged_for_review[changes8-line_mismatch]`
 - `test_problems_are_flagged_for_review[changes9-line_amount_missing]`
 - `test_rounding_is_tolerated`
+
+</details>
+
+<details><summary><code>tests/test_worker.py</code>: 2 passed</summary>
+
+- `test_workers_do_not_outlive_their_parent`
+- `test_workers_stop_after_several_signals`
 
 </details>
 
