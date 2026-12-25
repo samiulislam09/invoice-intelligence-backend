@@ -1,6 +1,6 @@
 # Test results
 
-25 December 2026, `python -m pytest -n 6`: **241 passed**, none failed or skipped, 46 s.
+25 December 2026, `python -m pytest -n 6`: **242 passed**, none failed or skipped, 47 s.
 
 Gemini is replaced by a stand-in here, so these tests don't show how the live service behaves. Live runs are in the
 [evaluation](evaluation.md#with-gemini).
@@ -32,8 +32,9 @@ API, workers and an empty database in Chrome, without Gemini.
 
 </details>
 
-<details><summary><code>tests/test_api.py</code>: 43 passed</summary>
+<details><summary><code>tests/test_api.py</code>: 44 passed</summary>
 
+- `test_a_browser_can_upload_with_a_ticket`
 - `test_a_clash_with_a_worker_asks_to_try_again[correct]`
 - `test_a_clash_with_a_worker_asks_to_try_again[delete]`
 - `test_a_corrected_supplier_is_suggested_next_time`

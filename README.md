@@ -28,7 +28,7 @@ Measured on an Intel Mac with 6 workers. How, on which data, and where it is wea
 | Readable documents processed | 116 of 116. All 5 damaged files were refused with a reason |
 | 1,000-page PDF | 7 s digital, 167 s scanned |
 | Cross-check of 200 invoices | 20 of 20 planted differences found, for PDF, scanned PDF and Excel |
-| Automated tests | 241 here, 37 in the browser: [results](docs/test-results.md) |
+| Automated tests | 242 here, 37 in the browser: [results](docs/test-results.md) |
 
 **The weak spots are real shop receipts and poor scans** (82.3% of fields with rules only). Creased, faded receipts from hundreds
 of shops are much harder than tidy invoices, so expect to correct some of them by hand.
@@ -78,7 +78,7 @@ the picture of such a page. A supplier name you corrected once is suggested the 
 | Interface | Next.js, TypeScript, shadcn/ui | Its server keeps the API key away from the browser |
 
 More: [architecture, scaling and security](docs/architecture.md) · [database schema](docs/database.md) ·
-[design decisions](docs/design.md) · [AI prompts and disclosure](docs/ai-disclosure.md) · [walkthrough script](docs/walkthrough.md)
+[design decisions](docs/design.md) · [AI prompts and disclosure](docs/ai-disclosure.md) · [walkthrough script](docs/walkthrough.md) · [hosting](docs/deploy.md)
 
 ### Vector search
 
