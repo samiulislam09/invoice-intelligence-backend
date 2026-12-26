@@ -128,6 +128,12 @@ The setup was tested on an Intel Mac. It is also written for Apple Silicon and L
 `GEMINI_API_KEY`, and restart. Google may use free-tier content to improve its products, so don't send confidential
 documents. Set `LLM_REQUESTS_PER_MINUTE` and `LLM_REQUESTS_PER_DAY` to the limits AI Studio shows for your account.
 
+**Groq (backup):** create a free key in the [Groq console](https://console.groq.com/keys) and put it in `.env` as
+`GROQ_API_KEY`. Groq takes over when Gemini fails or its daily quota is used up, and works alone if there is no Gemini key.
+It gets one invoice per request and one request a minute, because its free tier allows few tokens a minute. Raise
+`GROQ_REQUESTS_PER_MINUTE` if your [limits](https://console.groq.com/settings/limits) allow more. Its accuracy was not measured:
+all results here are with Gemini or without AI.
+
 **Accounts:** every user sees only their own documents. In a database from before there were accounts, the first person
 to sign up gets the existing documents.
 
@@ -139,6 +145,7 @@ to sign up gets the existing documents.
 | Setting | Default | |
 |---|---|---|
 | `GEMINI_API_KEY` | empty | Turns Gemini on |
+| `GROQ_API_KEY` | empty | Turns Groq on as the backup |
 | `WORKERS` | 6 | Worker processes. More is faster, up to the number of cores |
 | `ALLOW_SIGNUP` | true | `false` stops new accounts |
 | `MAX_UPLOAD_MB`, `MAX_PAGES` | 500, 5000 | Limits per file |

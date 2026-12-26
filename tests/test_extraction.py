@@ -345,6 +345,37 @@ def test_llm_request_and_response():
     assert sent["store"] is False and sent["response_format"]["schema"] == llm.SCHEMA
 
 
+def test_groq_request_and_response():
+    sent = {}
+
+    def handler(request):
+        sent.update(json.loads(request.content))
+        text = json.dumps({"documents": [{"id": "0", "line_items": []}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": text}}]})
+
+    assert "0" in llm.ask([llm.Request("0", PAGES, b"png")], fake_api(handler), "groq")
+    assert sent["messages"][1]["content"][-1]["image_url"]["url"].startswith("data:image/png;base64,")
+
+    assert "amounts and quantities too" in sent["messages"][0]["content"]  # without it live amounts came back empty
+
+    def objects(node):
+        if isinstance(node, dict):
+            yield from [node] if node.get("type") == "object" else []
+            node = list(node.values())
+        for child in node if isinstance(node, list) else []:
+            yield from objects(child)
+
+    found = list(objects(sent["response_format"]["json_schema"]["schema"]))
+    assert found and all(o["additionalProperties"] is False and set(o["required"]) == set(o["properties"]) for o in found)
+
+
+@pytest.mark.parametrize("body", [{"choices": []}, {"choices": [{"message": {"content": '{"documents": ['}}]}])
+def test_groq_answer_that_is_cut_off(body):
+    with pytest.raises(llm.LLMError) as e:
+        llm.ask([llm.Request("0", PAGES)], fake_api(lambda _: httpx.Response(200, json=body)), "groq")
+    assert e.value.retry_after == 5
+
+
 @pytest.mark.parametrize(
     "response,retry",
     [

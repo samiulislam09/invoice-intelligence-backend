@@ -161,6 +161,7 @@ CREATE TABLE IF NOT EXISTS llm_calls (          -- shared rate limit across work
   id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE llm_calls ADD COLUMN IF NOT EXISTS provider text NOT NULL DEFAULT 'gemini';
 CREATE INDEX IF NOT EXISTS llm_calls_created_idx ON llm_calls (created_at);
 
 CREATE TABLE IF NOT EXISTS crosschecks (

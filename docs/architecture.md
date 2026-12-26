@@ -43,7 +43,8 @@ flowchart TD
 - **Leases.** If a worker dies, another takes its job when the lease runs out. Workers that exit are restarted.
 - **Partial failure.** Ten pages that can't be read cost ten pages, not the document. Which ones is shown.
 - **Three attempts** with growing pauses for unexpected errors. Corrupted or locked files fail at once with a reason.
-- **Gemini is optional at runtime too.** Without a key, quota or connection, the rule results stand and are flagged.
+- **Gemini is optional at runtime too.** If it fails or its daily quota is used up, Groq takes over when it has a key. Without
+  either, the rule results stand and are flagged.
 - **Reprocessing** raises `documents.run`. Late results of an older run are dropped.
 
 ## Speed and scale

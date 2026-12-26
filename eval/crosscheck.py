@@ -62,7 +62,13 @@ def main() -> None:
         ids = {f: client.post("/api/documents", files=[("files", (f, d))]).json()[0]["document_id"] for f, d, _ in files}
         while client.get("/api/stats").json()["jobs_waiting"]:
             time.sleep(0.5)
-        report = {"invoices": COUNT, "seed": args.seed, "gemini": bool(settings.gemini_api_key), "comparisons": {}}
+        report = {
+            "invoices": COUNT,
+            "seed": args.seed,
+            "gemini": bool(settings.gemini_api_key),
+            "groq": bool(settings.groq_api_key),
+            "comparisons": {},
+        }
         for file, truth in expected.items():
             started = time.perf_counter()
             check = client.post(

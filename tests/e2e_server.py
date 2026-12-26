@@ -88,7 +88,7 @@ def main() -> None:
         (data_dir / part).symlink_to(settings.data_dir / part)
     env = os.environ | {
         "DATABASE_URL": f"{base.rsplit('/', 1)[0]}/{name}", "DATA_DIR": str(data_dir), "API_KEY": os.environ["E2E_API_KEY"],
-        "GEMINI_API_KEY": "", "WORKERS": "4", "SIGNUPS_PER_HOUR": "10000", "ALLOW_SIGNUP": "true",
+        "GEMINI_API_KEY": "", "GROQ_API_KEY": "", "WORKERS": "4", "SIGNUPS_PER_HOUR": "10000", "ALLOW_SIGNUP": "true",
     }  # fmt: skip
     running = []
 

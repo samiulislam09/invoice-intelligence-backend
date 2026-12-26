@@ -24,6 +24,7 @@ def database(tmp_path_factory):
     settings.database_url = f"{base.rsplit('/', 1)[0]}/{name}"
     settings.api_key = KEY
     settings.gemini_api_key = ""
+    settings.groq_api_key = ""
     tessdata, models = settings.tessdata_dir, settings.models_dir
     settings.data_dir = tmp_path_factory.mktemp("data")
     settings.tessdata_dir.symlink_to(tessdata)

@@ -18,6 +18,7 @@ Needs Docker, and Caddy in a Docker network.
    | `MAX_UPLOAD_MB`, `MAX_PAGES` | For example `100` and `1500` |
    | `ALLOW_SIGNUP` | `false` once the accounts you need exist |
    | `GEMINI_API_KEY` | Optional |
+   | `GROQ_API_KEY` | Optional backup for Gemini |
 
 2. `cd deploy && docker compose up -d --build`
 3. Add the address to the Caddyfile and reload Caddy:

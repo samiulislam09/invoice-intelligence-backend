@@ -318,6 +318,7 @@ def measure_extraction(name: str, files: list, client, workers: int) -> dict:
                     misses.append({"file": file, "field": "false flag", "got": [i["message"] for i in x["issues"]]})
     report = {
         "name": name, "documents": len(files), "workers": workers, "gemini": settings.gemini_model if settings.gemini_api_key else False,
+        "groq": settings.groq_model if settings.groq_api_key else False,
         "machine": f"{platform.system()} {platform.machine()}, {mp.cpu_count()} threads",
         "dataset_sha256": hashlib.sha256(b"".join(hashlib.sha256(d).digest() for _, d, _ in files)).hexdigest()[:16],
         "upload_seconds": round(uploaded, 2), "seconds_until_everything_done": round(everything, 1),

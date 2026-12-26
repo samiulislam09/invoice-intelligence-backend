@@ -2,6 +2,8 @@
 
 ## AI in the product
 Gemini (`gemini-3.5-flash-lite`, free tier) is called only for invoices where the rules left a gap or were unsure.
+If Gemini fails or its daily quota is used up, and a Groq key is set, Groq (`qwen/qwen3.8-27b`) gets the same prompt plus a description of the
+JSON format (`GROQ_FORMAT`), one invoice at a time with at most 6,000 characters of text. Its answers go through the same checks. Its accuracy was not measured.
 
 - **Prompt:** [`app/extract/prompt.md`](../app/extract/prompt.md), used word for word.
 - **Input:** the prompt, then up to five invoices, each as `<document id="...">` with page numbers and text. For scans of up

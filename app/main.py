@@ -64,7 +64,7 @@ def stats(owner: Owner) -> dict:
         "documents": {r["status"]: r["n"] for r in documents_},
         "invoices": {r["status"]: r["n"] for r in invoices_},
         "jobs_waiting": queue,
-        "llm_enabled": bool(settings.gemini_api_key),
+        "llm_enabled": bool(settings.gemini_api_key or settings.groq_api_key),
     }
 
 

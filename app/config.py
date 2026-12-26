@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     llm_requests_per_day: int = 200
     llm_invoices_per_request: int = 5
 
+    # Takes over when Gemini fails or its quota is used up. Works alone too. The model must accept images.
+    groq_api_key: str = ""
+    groq_model: str = "qwen/qwen3.8-27b"
+    groq_requests_per_minute: int = 1  # the free tier's 8,000 tokens a minute are about one scanned invoice
+    groq_requests_per_day: int = 100
+
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     review_confidence: float = 0.7
 

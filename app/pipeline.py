@@ -169,7 +169,7 @@ def extract(job: dict) -> None:
     if not invoices:
         invoices = [Invoice(1, rows[-1]["page_no"])]  # gives a person something to fill in
 
-    use_llm = bool(settings.gemini_api_key)
+    providers = llm.providers()
     with tx() as conn:
         jobs.finish(conn, job)
         conn.execute("DELETE FROM invoices WHERE document_id = %s", (document["id"],))
@@ -185,7 +185,7 @@ def extract(job: dict) -> None:
             ):
                 unclear.append(str(invoice_id))
         error = f"{len(failed)} of {len(rows)} pages could not be read: {_ranges(failed)}." if failed else None
-        llm_status = "none" if not unclear else "pending" if use_llm else "skipped"
+        llm_status = "none" if not unclear else "pending" if providers else "skipped"
         conn.execute(
             "UPDATE documents SET error = %s, llm_status = %s, finished_at = now() WHERE id = %s",
             (error, llm_status, document["id"]),
@@ -195,12 +195,10 @@ def extract(job: dict) -> None:
         if error:
             log_event(conn, document["id"], "extract", error)
         jobs.enqueue(conn, document["id"], job["run"], "index", priority=7)
-        if use_llm:
-            step = settings.llm_invoices_per_request
-            for i in range(0, len(unclear), step):
-                jobs.enqueue(conn, document["id"], job["run"], "enrich", {"invoices": unclear[i : i + step]}, 6)
+        if providers:
+            _enqueue_enrich(conn, job, unclear, providers[0])
         elif unclear:
-            log_event(conn, document["id"], "extract", f"{len(unclear)} invoice(s) were unclear. No Gemini key is set.")
+            log_event(conn, document["id"], "extract", f"{len(unclear)} invoice(s) were unclear. No Gemini or Groq key is set.")
 
 
 def _extract_pages(rows: list[dict]) -> list[Invoice]:
@@ -237,16 +235,39 @@ def _ranges(numbers: list[int]) -> str:
     return text + (" and more" if len(out) > 10 else "")
 
 
+def _enqueue_enrich(conn, job: dict, invoices: list[str], provider: str) -> None:
+    step = llm.batch_size(provider)
+    for i in range(0, len(invoices), step):
+        payload = {"invoices": invoices[i : i + step], "provider": provider}
+        jobs.enqueue(conn, job["document_id"], job["run"], "enrich", payload, 6)
+
+
+def _fall_back(job: dict, provider: str, reason: str) -> bool:
+    """Hand the job over to Groq. False when Groq has no key or is the one that failed."""
+    if provider == "groq" or "groq" not in llm.providers():
+        return False
+    with tx() as conn:
+        jobs.finish(conn, job, "failed", reason)
+        _enqueue_enrich(conn, job, job["payload"]["invoices"], "groq")
+        log_event(conn, job["document_id"], "enrich", f"{reason} Groq takes over.")
+    return True
+
+
 def enrich(job: dict) -> None:
-    wait = jobs.reserve_llm_call()
+    provider = job["payload"].get("provider", "gemini")
+    name = llm.NAMES[provider]
+    wait = jobs.reserve_llm_call(provider)
     if wait > 0:
-        jobs.retry(job, wait, "Waiting for the Gemini rate limit.", count_attempt=False)
+        jobs.retry(job, wait, f"Waiting for the {name} rate limit.", count_attempt=False)
         return
     if wait < 0:
+        reason = f"Daily {name} quota used up."
+        if _fall_back(job, provider, reason):
+            return
         with tx() as conn:
-            jobs.finish(conn, job, "failed", "Daily Gemini quota used up.")
+            jobs.finish(conn, job, "failed", reason)
             conn.execute("UPDATE documents SET llm_status = 'skipped' WHERE id = %s", (job["document_id"],))
-            log_event(conn, job["document_id"], "enrich", "Daily Gemini quota used up. Reprocess tomorrow to try again.")
+            log_event(conn, job["document_id"], "enrich", f"{reason} Reprocess tomorrow to try again.")
         return
 
     requests, images, scanned = [], set(), set()
@@ -272,8 +293,10 @@ def enrich(job: dict) -> None:
                 images.add(invoice_id)
             requests.append(request)
     try:
-        answers = llm.ask(requests) if requests else {}
+        answers = llm.ask(requests, provider=provider) if requests else {}
     except llm.LLMError as e:
+        if _fall_back(job, provider, str(e)):
+            return
         if e.retry_after is not None and job["attempts"] < settings.job_max_attempts:
             jobs.retry(job, e.retry_after, str(e))
         else:
@@ -304,7 +327,7 @@ def enrich(job: dict) -> None:
             filled += len(changed)
             write_invoice(conn, request.id, invoice)
             check_invoice(conn, request.id, invoice)
-        log_event(conn, document["id"], "enrich", f"Gemini checked {len(requests)} invoice(s) and filled {filled} field(s).")
+        log_event(conn, document["id"], "enrich", f"{name} checked {len(requests)} invoice(s) and filled {filled} field(s).")
         left = conn.execute(
             "SELECT 1 FROM jobs WHERE document_id = %s AND run = %s AND type = 'enrich' AND status IN ('queued','running')",
             (document["id"], job["run"]),

@@ -56,20 +56,26 @@ def retry(job: dict, delay: float, error: str, count_attempt: bool = True) -> No
         )
 
 
-def reserve_llm_call() -> float:
-    """Take one call from the shared quota. Returns 0 when granted, seconds to wait, or -1 if today's quota is used up."""
+def reserve_llm_call(provider: str = "gemini") -> float:
+    """Take one call from the provider's quota. Returns 0 when granted, seconds to wait, or -1 if today's is used up."""
+    per_minute, per_day = (
+        (settings.groq_requests_per_minute, settings.groq_requests_per_day)
+        if provider == "groq"
+        else (settings.llm_requests_per_minute, settings.llm_requests_per_day)
+    )
     with tx() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(727003)")
         used = conn.execute(
             """SELECT count(*) AS day, count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute,
                  extract(epoch FROM min(created_at) FILTER (WHERE created_at > now() - interval '1 minute')
                    + interval '1 minute' - now()) AS wait
-               FROM llm_calls WHERE created_at > now() - interval '1 day'"""
+               FROM llm_calls WHERE provider = %s AND created_at > now() - interval '1 day'""",
+            (provider,),
         ).fetchone()
-        if used["day"] >= settings.llm_requests_per_day:
+        if used["day"] >= per_day:
             return -1
-        if used["minute"] >= settings.llm_requests_per_minute:
+        if used["minute"] >= per_minute:
             return max(1.0, float(used["wait"]))
         conn.execute("DELETE FROM llm_calls WHERE created_at < now() - interval '2 days'")
-        conn.execute("INSERT INTO llm_calls DEFAULT VALUES")
+        conn.execute("INSERT INTO llm_calls (provider) VALUES (%s)", (provider,))
         return 0

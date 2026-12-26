@@ -1,4 +1,4 @@
-"""Gemini fills in what the rules could not read with confidence.
+"""Gemini, or Groq when Gemini fails, fills in what the rules could not read with confidence.
 
 The model is not trusted: a value is used only if its quote is really in the document.
 """
@@ -19,11 +19,23 @@ from .rules import balances
 from .types import AMOUNT_FIELDS, FIELDS, REQUIRED, Invoice, Item, Value
 from .values import SYMBOLS, find_currency, infer_day_first, parse_amount, parse_date, uses_comma_decimal
 
-URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+NAMES = {"gemini": "Gemini", "groq": "Groq"}
 PROMPT = Path(__file__).with_name("prompt.md").read_text()
 SCAN_CONFIDENCE = 0.6  # below the review threshold
 CONFIRMED = 0.9  # read the same from the text and from the image
 MAX_CHARS = 14_000  # per invoice; keeps five invoices well inside one request
+GROQ_MAX_CHARS = 6_000  # with an image and the answer this has to fit 8,000 tokens a minute
+GROQ_MAX_TOKENS = 2_500
+# Groq enforces the schema but doesn't show it to the model, which then tries to write amounts as bare numbers and fails.
+GROQ_FORMAT = """
+Answer with JSON only. Every value is a JSON string in double quotes, amounts and quantities too; only `page` is a number.
+A field: {"value": "1234.50", "quote": "Total 1,234.50", "page": 1}, or null.
+A line item: {"description": "Paper A4", "quantity": "2", "unit_price": "4.50", "amount": "9.00"}.
+Use null for what is not printed.
+The answer: {"documents": [{"id": "<id of the document>", <every field>, "line_items": [...]}]}.
+The fields are: """ + ", ".join(FIELDS)
 
 _FIELD = {
     "anyOf": [
@@ -94,19 +106,49 @@ def needs_llm(invoice: Invoice, threshold: float, receipt: bool = False) -> bool
     )
 
 
-def _document_text(request: Request) -> str:
+def _document(request: Request, limit: int) -> str:
     parts = [f"[page {n}]\n{text}" for n, text in request.pages.items()]
     text = "\n".join(parts)
-    if len(text) > MAX_CHARS:  # headers are at the start and totals at the end
-        text = text[: MAX_CHARS // 2] + "\n[... pages omitted ...]\n" + text[-MAX_CHARS // 2 :]
-    return text.replace("</document", "< /document")
+    if len(text) > limit:  # headers are at the start and totals at the end
+        text = text[: limit // 2] + "\n[... pages omitted ...]\n" + text[-limit // 2 :]
+    text = text.replace("</document", "< /document")
+    return f'<document id="{request.id}">\n{text}\n</document>'
 
 
-def ask(requests: list[Request], client: httpx.Client | None = None) -> dict[str, dict]:
+def providers() -> list[str]:
+    """The services that have a key, in the order they are tried."""
+    keys = {"gemini": settings.gemini_api_key, "groq": settings.groq_api_key}
+    return [name for name, key in keys.items() if key]
+
+
+def batch_size(provider: str) -> int:
+    return 1 if provider == "groq" else settings.llm_invoices_per_request
+
+
+def ask(requests: list[Request], client: httpx.Client | None = None, provider: str = "gemini") -> dict[str, dict]:
     """One API call for several invoices. Returns the raw answers by request id."""
+    name = NAMES[provider]
+    url, headers, body = _groq_call(requests) if provider == "groq" else _gemini_call(requests)
+    try:
+        response = (client or httpx).post(url, json=body, headers=headers, timeout=90)
+    except httpx.HTTPError as e:
+        raise LLMError(f"{name} can't be reached ({type(e).__name__}).", retry_after=20) from None
+    if response.status_code == 429 or response.status_code >= 500:
+        raise LLMError(f"{name} is busy or out of quota (HTTP {response.status_code}).", _retry_delay(response))
+    if response.status_code >= 400:
+        raise LLMError(f"{name} refused the request (HTTP {response.status_code}): {_error_text(response)}")
+    try:
+        data = response.json()
+        text = data["choices"][0]["message"]["content"] if provider == "groq" else _gemini_text(data)
+        return {str(d["id"]): d for d in json.loads(text)["documents"]}
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise LLMError(f"{name} returned an answer that isn't valid JSON.", retry_after=5) from None
+
+
+def _gemini_call(requests: list[Request]) -> tuple[str, dict, dict]:
     parts = [{"type": "text", "text": PROMPT}]
     for r in requests:
-        parts.append({"type": "text", "text": f'<document id="{r.id}">\n{_document_text(r)}\n</document>'})
+        parts.append({"type": "text", "text": _document(r, MAX_CHARS)})
         if r.image:
             parts.append({"type": "text", "text": f"Image of document {r.id}:"})
             parts.append({"type": "image", "mime_type": "image/png", "data": base64.b64encode(r.image).decode()})
@@ -117,27 +159,49 @@ def ask(requests: list[Request], client: httpx.Client | None = None) -> dict[str
         "response_format": {"type": "text", "mime_type": "application/json", "schema": SCHEMA},
         "generation_config": {"thinking_level": "low"},
     }
-    headers = {"x-goog-api-key": settings.gemini_api_key, "Api-Revision": "2026-05-20"}
-    try:
-        response = (client or httpx).post(URL, json=body, headers=headers, timeout=90)
-    except httpx.HTTPError as e:
-        raise LLMError(f"Gemini can't be reached ({type(e).__name__}).", retry_after=20) from None
-    if response.status_code == 429 or response.status_code >= 500:
-        raise LLMError(f"Gemini is busy or out of quota (HTTP {response.status_code}).", _retry_delay(response))
-    if response.status_code >= 400:
-        raise LLMError(f"Gemini refused the request (HTTP {response.status_code}): {_error_text(response)}")
-    try:
-        data = response.json()
-        text = "".join(
-            c["text"]
-            for step in data["steps"]
-            if step.get("type") == "model_output"
-            for c in step.get("content", [])
-            if c.get("type") == "text"
-        )
-        return {str(d["id"]): d for d in json.loads(text)["documents"]}
-    except (KeyError, TypeError, ValueError):
-        raise LLMError("Gemini returned an answer that isn't valid JSON.", retry_after=5) from None
+    return GEMINI_URL, {"x-goog-api-key": settings.gemini_api_key, "Api-Revision": "2026-05-20"}, body
+
+
+def _gemini_text(data: dict) -> str:
+    return "".join(
+        c["text"]
+        for step in data["steps"]
+        if step.get("type") == "model_output"
+        for c in step.get("content", [])
+        if c.get("type") == "text"
+    )
+
+
+def _groq_call(requests: list[Request]) -> tuple[str, dict, dict]:
+    parts = []
+    for r in requests:
+        parts.append({"type": "text", "text": _document(r, GROQ_MAX_CHARS)})
+        if r.image:
+            parts.append({"type": "text", "text": f"Image of document {r.id}:"})
+            url = f"data:image/png;base64,{base64.b64encode(r.image).decode()}"
+            parts.append({"type": "image_url", "image_url": {"url": url}})
+    body = {
+        "model": settings.groq_model,
+        "messages": [{"role": "system", "content": PROMPT + GROQ_FORMAT}, {"role": "user", "content": parts}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "documents", "strict": True, "schema": _strict(SCHEMA)},
+        },
+        "reasoning_effort": "none",
+        "temperature": 0,
+        "max_completion_tokens": GROQ_MAX_TOKENS,
+    }
+    return GROQ_URL, {"Authorization": f"Bearer {settings.groq_api_key}"}, body
+
+
+def _strict(schema):
+    """The same schema with additionalProperties: false on every object, which Groq's strict mode asks for."""
+    if isinstance(schema, list):
+        return [_strict(s) for s in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {k: _strict(v) for k, v in schema.items()}
+    return out | {"additionalProperties": False} if schema.get("type") == "object" else out
 
 
 def _retry_delay(response: httpx.Response) -> float:

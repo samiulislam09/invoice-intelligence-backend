@@ -100,7 +100,7 @@ erDiagram
     jsonb result }
 ```
 
-`llm_calls` (not drawn) counts Gemini requests so that all workers share one rate limit. `login_attempts` (not drawn)
+`llm_calls` (not drawn) counts requests to Gemini and Groq so that all workers share one rate limit for each. `login_attempts` (not drawn)
 holds the wrong passwords of the last 15 minutes.
 
 ## Choices

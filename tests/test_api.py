@@ -347,7 +347,7 @@ def gemini(monkeypatch, handler):
     monkeypatch.setattr(jobs, "retry", _retry_now(jobs.retry))
     fake = httpx.Client(transport=httpx.MockTransport(handler))
     real = llm.ask
-    monkeypatch.setattr(llm, "ask", lambda requests: real(requests, fake))
+    monkeypatch.setattr(llm, "ask", lambda requests, provider: real(requests, fake, provider))
 
 
 def reply(request, **fields):
@@ -389,6 +389,83 @@ def test_gemini_daily_quota(client, work, monkeypatch):
     monkeypatch.setattr(settings, "llm_requests_per_day", 0)
     document = process(client, work, data=pdf_bytes({"number": ""}))
     assert client.get(f"/api/documents/{document}").json()["llm_status"] == "skipped"
+
+
+def with_groq(monkeypatch, on_gemini, on_groq):
+    """Both keys are set. Returns the list of hosts that were called."""
+    called = []
+
+    def handler(request):
+        called.append(request.url.host)
+        return on_groq(request) if request.url.host == "api.groq.com" else on_gemini(request)
+
+    gemini(monkeypatch, handler)
+    monkeypatch.setattr(settings, "groq_api_key", "g")
+    monkeypatch.setattr(settings, "groq_requests_per_minute", 100)
+    return called
+
+
+def groq_reply(request, number="ZX-9"):
+    prompt = json.loads(request.content)["messages"][1]["content"][0]["text"]
+    found = {"value": number, "quote": number, "page": 1}
+    text = json.dumps({"documents": [{"id": prompt.split('"')[1], "line_items": [], "invoice_number": found}]})
+    return httpx.Response(200, json={"choices": [{"message": {"content": text}}]})
+
+
+GEMINI, GROQ = "generativelanguage.googleapis.com", "api.groq.com"
+GAP = {"number": "", "supplier": "Order ref ZX-9"}
+
+
+@pytest.mark.parametrize("status", [400, 429, 503])
+def test_groq_takes_over_when_gemini_fails(client, work, monkeypatch, status):
+    called = with_groq(monkeypatch, lambda r: httpx.Response(status), groq_reply)
+    document = process(client, work, data=pdf_bytes(GAP))
+    assert called == [GEMINI, GROQ]
+    assert invoices(client, document)[0]["invoice_number"] == "ZX-9"
+    assert client.get(f"/api/documents/{document}").json()["llm_status"] == "done"
+
+
+def test_groq_takes_over_when_the_gemini_quota_is_used_up(client, work, monkeypatch):
+    called = with_groq(monkeypatch, lambda r: pytest.fail("called"), groq_reply)
+    monkeypatch.setattr(settings, "llm_requests_per_day", 0)
+    document = process(client, work, data=pdf_bytes(GAP))
+    assert called == [GROQ] and invoices(client, document)[0]["invoice_number"] == "ZX-9"
+
+
+def test_groq_is_not_called_while_gemini_works(client, work, monkeypatch):
+    called = with_groq(monkeypatch, lambda r: reply(r, invoice_number=("ZX-9", "ZX-9")), groq_reply)
+    process(client, work, data=pdf_bytes(GAP))
+    assert called == [GEMINI]
+
+
+def test_groq_works_without_a_gemini_key(client, work, monkeypatch):
+    called = with_groq(monkeypatch, lambda r: pytest.fail("called"), groq_reply)
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    document = process(client, work, data=pdf_bytes(GAP))
+    assert called == [GROQ] and invoices(client, document)[0]["invoice_number"] == "ZX-9"
+
+
+def test_groq_gets_one_invoice_per_request(client, work, monkeypatch):
+    called = with_groq(monkeypatch, lambda r: httpx.Response(503), groq_reply)
+    monkeypatch.setattr(llm, "needs_llm", lambda *a: True)
+    document = process(client, work, data=pdf_bytes({"number": "M-1"}, {"number": "M-2"}, {"number": "M-3"}))
+    assert called == [GEMINI, GROQ, GROQ, GROQ]
+    assert client.get(f"/api/documents/{document}").json()["llm_status"] == "done"
+
+
+def test_rule_results_stay_when_both_services_fail(client, work, monkeypatch):
+    called = with_groq(monkeypatch, lambda r: httpx.Response(503), lambda r: httpx.Response(503))
+    document = process(client, work, data=pdf_bytes({"number": ""}))
+    body = client.get(f"/api/documents/{document}").json()
+    assert called == [GEMINI, GROQ, GROQ, GROQ]
+    assert body["llm_status"] == "failed" and body["status"] == "needs_review"
+    assert invoices(client, document)[0]["total"] == "220.00"
+
+
+def test_each_service_has_its_own_quota(client, monkeypatch):
+    monkeypatch.setattr(settings, "llm_requests_per_minute", 1)
+    assert jobs.reserve_llm_call("gemini") == 0 and jobs.reserve_llm_call("groq") == 0
+    assert jobs.reserve_llm_call("gemini") > 0 and jobs.reserve_llm_call("groq") > 0
 
 
 def test_gemini_minute_limit(client, monkeypatch):
